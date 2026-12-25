@@ -19,7 +19,7 @@ class HomeScreen extends ConsumerWidget {
       appBar: AppBar(
         titleSpacing: 20,
         title: Text(
-          'SpeedMath',
+          'MathSupreme',
           style: AppTheme.numericTextStyle.copyWith(
             fontSize: 22,
             fontWeight: FontWeight.bold,

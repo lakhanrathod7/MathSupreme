@@ -14,20 +14,20 @@ void main() async {
       overrides: [
         localStorageServiceProvider.overrideWithValue(localStorageService),
       ],
-      child: const SpeedMathApp(),
+      child: const MathSupremeApp(),
     ),
   );
 }
 
-class SpeedMathApp extends ConsumerWidget {
-  const SpeedMathApp({super.key});
+class MathSupremeApp extends ConsumerWidget {
+  const MathSupremeApp({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final userProfile = ref.watch(userProvider);
 
     return MaterialApp.router(
-      title: 'SpeedMath',
+      title: 'MathSupreme',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,

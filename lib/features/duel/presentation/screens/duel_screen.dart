@@ -1,5 +1,6 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/math_engine/math_question_engine.dart';
@@ -14,11 +15,11 @@ class DuelScreen extends StatefulWidget {
 }
 
 class _DuelScreenState extends State<DuelScreen> {
-  int _player1Score = 0;
-  int _player2Score = 0;
-  int _targetPoints = 5;
-  String _selectedTopic = 'Addition';
+  // Screen territory flex (out of 100 total)
+  int _player1Flex = 50;
+  int _player2Flex = 50;
 
+  String _selectedTopic = 'Addition';
   late MathQuestion _currentQuestion;
   bool _isGameOver = false;
   String _winnerName = '';
@@ -26,7 +27,16 @@ class _DuelScreenState extends State<DuelScreen> {
   @override
   void initState() {
     super.initState();
+    // Enable Fullscreen Immersive Sticky Mode (Hides status bar & navigation bar)
+    SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
     _nextQuestion();
+  }
+
+  @override
+  void dispose() {
+    // Restore System UI Overlay when leaving duel
+    SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+    super.dispose();
   }
 
   void _nextQuestion() {
@@ -47,19 +57,33 @@ class _DuelScreenState extends State<DuelScreen> {
 
     setState(() {
       if (player == 1) {
-        _player1Score += isCorrect ? 1 : -1;
-        if (_player1Score < 0) _player1Score = 0;
+        if (isCorrect) {
+          _player1Flex += 4; // Winner gains +4% territory
+        } else {
+          // Double penalty (-8%) for wrong answer!
+          _player1Flex -= 8;
+        }
       } else {
-        _player2Score += isCorrect ? 1 : -1;
-        if (_player2Score < 0) _player2Score = 0;
+        if (isCorrect) {
+          _player1Flex -= 4; // P2 wins -> P1 loses 4%
+        } else {
+          // Double penalty: P2 wrong -> P1 gains 8%
+          _player1Flex += 8;
+        }
       }
 
-      if (_player1Score >= _targetPoints) {
+      // Clamp limits (0 to 100)
+      if (_player1Flex > 100) _player1Flex = 100;
+      if (_player1Flex < 0) _player1Flex = 0;
+      _player2Flex = 100 - _player1Flex;
+
+      // Win Condition: 100% Territory Dominance
+      if (_player1Flex >= 100) {
         _isGameOver = true;
-        _winnerName = 'PLAYER 1 WINS! 🏆';
-      } else if (_player2Score >= _targetPoints) {
+        _winnerName = 'PLAYER 1 DOMINATES & WINS! 🏆';
+      } else if (_player2Flex >= 100) {
         _isGameOver = true;
-        _winnerName = 'PLAYER 2 WINS! 🏆';
+        _winnerName = 'PLAYER 2 DOMINATES & WINS! 🏆';
       }
     });
 
@@ -76,7 +100,7 @@ class _DuelScreenState extends State<DuelScreen> {
           builder: (context, setDialogState) {
             return AlertDialog(
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-              title: const Text('Duel Match Options', style: TextStyle(fontWeight: FontWeight.bold)),
+              title: const Text('Duel Territory Options', style: TextStyle(fontWeight: FontWeight.bold)),
               content: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -93,26 +117,6 @@ class _DuelScreenState extends State<DuelScreen> {
                       if (val != null) setDialogState(() => _selectedTopic = val);
                     },
                   ),
-                  const SizedBox(height: 16),
-                  const Text('Target Score', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-                  const SizedBox(height: 6),
-                  Row(
-                    children: [5, 10, 15].map((pts) {
-                      final isSel = _targetPoints == pts;
-                      return Expanded(
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 2),
-                          child: ChoiceChip(
-                            selected: isSel,
-                            label: Text('$pts Pts'),
-                            selectedColor: AppColors.primaryBlue,
-                            labelStyle: TextStyle(color: isSel ? Colors.white : null),
-                            onSelected: (_) => setDialogState(() => _targetPoints = pts),
-                          ),
-                        ),
-                      );
-                    }).toList(),
-                  ),
                 ],
               ),
               actions: [
@@ -120,13 +124,13 @@ class _DuelScreenState extends State<DuelScreen> {
                   onPressed: () {
                     Navigator.pop(context);
                     setState(() {
-                      _player1Score = 0;
-                      _player2Score = 0;
+                      _player1Flex = 50;
+                      _player2Flex = 50;
                       _isGameOver = false;
                     });
                     _nextQuestion();
                   },
-                  child: const Text('Apply & Restart'),
+                  child: const Text('Apply & Restart Match'),
                 ),
               ],
             );
@@ -140,13 +144,6 @@ class _DuelScreenState extends State<DuelScreen> {
   Widget build(BuildContext context) {
     if (_isGameOver) {
       return Scaffold(
-        appBar: AppBar(
-          leading: IconButton(
-            icon: const Icon(Icons.arrow_back_ios_new_rounded),
-            onPressed: () => context.pop(),
-          ),
-          title: const Text('Match Finished'),
-        ),
         body: Center(
           child: Padding(
             padding: const EdgeInsets.all(24.0),
@@ -157,6 +154,7 @@ class _DuelScreenState extends State<DuelScreen> {
                 const SizedBox(height: 16),
                 Text(
                   _winnerName,
+                  textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                         fontWeight: FontWeight.bold,
                         color: AppColors.primaryBlue,
@@ -164,8 +162,8 @@ class _DuelScreenState extends State<DuelScreen> {
                 ),
                 const SizedBox(height: 10),
                 Text(
-                  'Final Score: P1 ($_player1Score) - P2 ($_player2Score)',
-                  style: AppTheme.numericTextStyle.copyWith(fontSize: 18, fontWeight: FontWeight.bold),
+                  'Territory Dominance: P1 ($_player1Flex%) - P2 ($_player2Flex%)',
+                  style: AppTheme.numericTextStyle.copyWith(fontSize: 16, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 32),
                 SizedBox(
@@ -173,8 +171,8 @@ class _DuelScreenState extends State<DuelScreen> {
                   child: ElevatedButton(
                     onPressed: () {
                       setState(() {
-                        _player1Score = 0;
-                        _player2Score = 0;
+                        _player1Flex = 50;
+                        _player2Flex = 50;
                         _isGameOver = false;
                       });
                       _nextQuestion();
@@ -187,6 +185,11 @@ class _DuelScreenState extends State<DuelScreen> {
                     child: const Text('Play Rematch', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
                   ),
                 ),
+                const SizedBox(height: 12),
+                TextButton(
+                  onPressed: () => context.pop(),
+                  child: const Text('Exit Duel'),
+                ),
               ],
             ),
           ),
@@ -195,125 +198,285 @@ class _DuelScreenState extends State<DuelScreen> {
     }
 
     return Scaffold(
-      appBar: AppBar(
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded),
-          onPressed: () => context.pop(),
-        ),
-        title: Text('Math Duel ($_selectedTopic)'),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.tune_rounded),
-            tooltip: 'Match Options',
-            onPressed: _showSettingsDialog,
-          ),
-          const SizedBox(width: 8),
-        ],
-      ),
-      body: SafeArea(
-        child: Column(
-          children: [
-            // TOP HALF: PLAYER 1 (Rotated 180° for 2-player face-to-face play)
-            Expanded(
-              child: Transform.rotate(
-                angle: pi,
+      backgroundColor: Colors.black,
+      body: Stack(
+        children: [
+          // BACKGROUND LAYER: DYNAMIC TUG-OF-WAR TERRITORY BAR
+          Column(
+            children: [
+              // Player 1 Territory Background (Blue)
+              AnimatedExpanded(
+                flex: _player1Flex,
                 child: Container(
-                  color: AppColors.primaryBlue.withOpacity(0.08),
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    children: [
-                      Row(
+                  width: double.infinity,
+                  color: const Color(0xFF1E3A8A), // Deep Vibrant Blue
+                ),
+              ),
+              // Territory Boundary Line
+              Container(
+                height: 4,
+                color: AppColors.rewardGold,
+              ),
+              // Player 2 Territory Background (Crimson)
+              AnimatedExpanded(
+                flex: _player2Flex,
+                child: Container(
+                  width: double.infinity,
+                  color: const Color(0xFF991B1B), // Deep Vibrant Crimson
+                ),
+              ),
+            ],
+          ),
+
+          // FOREGROUND LAYER: FIXED STATIONARY PLAYER CONTROLS (NEVER SCROLL OR MOVE!)
+          SafeArea(
+            child: Column(
+              children: [
+                // TOP HALF: PLAYER 1 (Rotated 180°, Fixed Position)
+                Expanded(
+                  child: Transform.rotate(
+                    angle: pi,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                      child: Column(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Text('PLAYER 1', style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.primaryBlue, fontSize: 16)),
-                          Text('Score: $_player1Score / $_targetPoints', style: AppTheme.numericTextStyle.copyWith(fontWeight: FontWeight.bold, fontSize: 18)),
+                          // Header Controls
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Row(
+                                children: [
+                                  IconButton(
+                                    icon: const Icon(Icons.close_rounded, color: Colors.white70, size: 22),
+                                    onPressed: () => context.pop(),
+                                  ),
+                                  IconButton(
+                                    icon: const Icon(Icons.tune_rounded, color: Colors.white, size: 22),
+                                    onPressed: _showSettingsDialog,
+                                  ),
+                                ],
+                              ),
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                decoration: BoxDecoration(
+                                  color: Colors.black.withOpacity(0.3),
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: Text(
+                                  'P1: $_player1Flex%',
+                                  style: AppTheme.numericTextStyle.copyWith(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 16,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+
+                          // Fixed Equation Expression
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              _currentQuestion.expression,
+                              style: AppTheme.numericTextStyle.copyWith(
+                                fontSize: 32,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+
+                          // Fixed 2x2 Option Buttons Grid
+                          GridView.builder(
+                            shrinkWrap: true,
+                            physics: const NeverScrollableScrollPhysics(),
+                            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                              crossAxisCount: 2,
+                              childAspectRatio: 2.3,
+                              crossAxisSpacing: 10,
+                              mainAxisSpacing: 10,
+                            ),
+                            itemCount: _currentQuestion.options.length,
+                            itemBuilder: (context, idx) {
+                              final opt = _currentQuestion.options[idx];
+                              return ElevatedButton(
+                                onPressed: () => _handlePlayerTap(1, opt),
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: Colors.white.withOpacity(0.2),
+                                  foregroundColor: Colors.white,
+                                  elevation: 2,
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                ),
+                                child: Text(
+                                  opt,
+                                  style: AppTheme.numericTextStyle.copyWith(
+                                    color: Colors.white,
+                                    fontSize: 20,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
                         ],
                       ),
-                      const Spacer(),
-                      Text(
-                        _currentQuestion.expression,
-                        style: AppTheme.numericTextStyle.copyWith(fontSize: 34, fontWeight: FontWeight.bold),
-                      ),
-                      const Spacer(),
-                      GridView.builder(
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 2,
-                          childAspectRatio: 2.2,
-                          crossAxisSpacing: 10,
-                          mainAxisSpacing: 10,
-                        ),
-                        itemCount: _currentQuestion.options.length,
-                        itemBuilder: (context, idx) {
-                          final opt = _currentQuestion.options[idx];
-                          return ElevatedButton(
-                            onPressed: () => _handlePlayerTap(1, opt),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: AppColors.primaryBlue,
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                            ),
-                            child: Text(opt, style: AppTheme.numericTextStyle.copyWith(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)),
-                          );
-                        },
-                      ),
-                    ],
+                    ),
                   ),
                 ),
-              ),
-            ),
 
-            const Divider(height: 3, thickness: 3, color: AppColors.rewardGold),
-
-            // BOTTOM HALF: PLAYER 2
-            Expanded(
-              child: Container(
-                color: AppColors.warmIndigo.withOpacity(0.08),
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  children: [
-                    Row(
+                // BOTTOM HALF: PLAYER 2 (Right side up, Fixed Position)
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    child: Column(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text('PLAYER 2', style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.warmIndigo, fontSize: 16)),
-                        Text('Score: $_player2Score / $_targetPoints', style: AppTheme.numericTextStyle.copyWith(fontWeight: FontWeight.bold, fontSize: 18)),
+                        // Header Controls
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Row(
+                              children: [
+                                IconButton(
+                                  icon: const Icon(Icons.close_rounded, color: Colors.white70, size: 22),
+                                  onPressed: () => context.pop(),
+                                ),
+                                IconButton(
+                                  icon: const Icon(Icons.tune_rounded, color: Colors.white, size: 22),
+                                  onPressed: _showSettingsDialog,
+                                ),
+                              ],
+                            ),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                              decoration: BoxDecoration(
+                                color: Colors.black.withOpacity(0.3),
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Text(
+                                'P2: $_player2Flex%',
+                                style: AppTheme.numericTextStyle.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 16,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+
+                        // Fixed Equation Expression
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            _currentQuestion.expression,
+                            style: AppTheme.numericTextStyle.copyWith(
+                              fontSize: 32,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+
+                        // Fixed 2x2 Option Buttons Grid
+                        GridView.builder(
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: 2,
+                            childAspectRatio: 2.3,
+                            crossAxisSpacing: 10,
+                            mainAxisSpacing: 10,
+                          ),
+                          itemCount: _currentQuestion.options.length,
+                          itemBuilder: (context, idx) {
+                            final opt = _currentQuestion.options[idx];
+                            return ElevatedButton(
+                              onPressed: () => _handlePlayerTap(2, opt),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: Colors.white.withOpacity(0.2),
+                                foregroundColor: Colors.white,
+                                elevation: 2,
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                              ),
+                              child: Text(
+                                opt,
+                                style: AppTheme.numericTextStyle.copyWith(
+                                  color: Colors.white,
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            );
+                          },
+                        ),
                       ],
                     ),
-                    const Spacer(),
-                    Text(
-                      _currentQuestion.expression,
-                      style: AppTheme.numericTextStyle.copyWith(fontSize: 34, fontWeight: FontWeight.bold),
-                    ),
-                    const Spacer(),
-                    GridView.builder(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: 2,
-                        childAspectRatio: 2.2,
-                        crossAxisSpacing: 10,
-                        mainAxisSpacing: 10,
-                      ),
-                      itemCount: _currentQuestion.options.length,
-                      itemBuilder: (context, idx) {
-                        final opt = _currentQuestion.options[idx];
-                        return ElevatedButton(
-                          onPressed: () => _handlePlayerTap(2, opt),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.warmIndigo,
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                          ),
-                          child: Text(opt, style: AppTheme.numericTextStyle.copyWith(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)),
-                        );
-                      },
-                    ),
-                  ],
+                  ),
                 ),
-              ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
+    );
+  }
+}
+
+class AnimatedExpanded extends StatelessWidget {
+  final int flex;
+  final Widget child;
+
+  const AnimatedExpanded({
+    super.key,
+    required this.flex,
+    required this.child,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedFlexible(
+      flex: flex,
+      child: child,
+    );
+  }
+}
+
+class AnimatedFlexible extends ImplicitlyAnimatedWidget {
+  final int flex;
+  final Widget child;
+
+  const AnimatedFlexible({
+    super.key,
+    required this.flex,
+    required this.child,
+    super.duration = const Duration(milliseconds: 350),
+    super.curve = Curves.easeInOutCubic,
+  });
+
+  @override
+  ImplicitlyAnimatedWidgetState<AnimatedFlexible> createState() => _AnimatedFlexibleState();
+}
+
+class _AnimatedFlexibleState extends AnimatedWidgetBaseState<AnimatedFlexible> {
+  IntTween? _flexTween;
+
+  @override
+  void forEachTween(TweenVisitor<dynamic> visitor) {
+    _flexTween = visitor(
+      _flexTween,
+      widget.flex,
+      (dynamic value) => IntTween(begin: value as int),
+    ) as IntTween?;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      flex: _flexTween?.evaluate(animation) ?? widget.flex,
+      child: widget.child,
     );
   }
 }
