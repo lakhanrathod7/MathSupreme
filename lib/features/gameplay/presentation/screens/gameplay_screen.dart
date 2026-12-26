@@ -258,7 +258,8 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen> {
       totalTimeSeconds: _totalTimeTaken.toDouble(),
     );
 
-    if (_adventureLevel != null && result.accuracyPercentage >= 50) {
+    // ENFORCE 70% PASSING ACCURACY TO UNLOCK NEXT LEVEL
+    if (_adventureLevel != null && result.accuracyPercentage >= 70.0) {
       notifier.completeLevel(_adventureLevel!.id);
     }
 

@@ -21,7 +21,7 @@ class LevelResultsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isPassed = result.accuracyPercentage >= 50;
+    final isPassed = result.accuracyPercentage >= 70.0;
 
     return Scaffold(
       appBar: AppBar(
@@ -53,9 +53,11 @@ class LevelResultsScreen extends StatelessWidget {
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: Text(
-                        isPassed ? 'LEVEL PASSED 🎉' : 'KEEP PRACTICING 💪',
+                        isPassed ? 'LEVEL PASSED 🎉 (Next Level Unlocked!)' : 'REQUIRES 70% ACCURACY TO UNLOCK NEXT LEVEL 💪',
+                        textAlign: TextAlign.center,
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
+                          fontSize: 12,
                           color: isPassed ? AppColors.successGreen : AppColors.errorRed,
                         ),
                       ),
@@ -71,7 +73,7 @@ class LevelResultsScreen extends StatelessWidget {
                         color: isPassed ? AppColors.successGreen : AppColors.errorRed,
                       ),
                     ),
-                    const Text('Accuracy', style: TextStyle(color: AppColors.secondaryText)),
+                    const Text('Accuracy (70% Target)', style: TextStyle(color: AppColors.secondaryText)),
                   ],
                 ),
               ),

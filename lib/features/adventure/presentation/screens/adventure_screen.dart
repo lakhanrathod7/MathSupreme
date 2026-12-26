@@ -51,6 +51,8 @@ class _AdventureScreenState extends ConsumerState<AdventureScreen>
   @override
   Widget build(BuildContext context) {
     final user = ref.watch(userProvider);
+    final levels = AdventureData.levels;
+    final completedCount = levels.where((l) => user.completedLevelIds.contains(l.id)).length;
 
     return Scaffold(
       appBar: AppBar(
@@ -59,126 +61,101 @@ class _AdventureScreenState extends ConsumerState<AdventureScreen>
           onPressed: () => context.pop(),
         ),
         title: const Text('Adventure Map'),
+        actions: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            margin: const EdgeInsets.only(right: 16),
+            decoration: BoxDecoration(
+              color: AppColors.primaryBlue.withOpacity(0.12),
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Row(
+              children: [
+                const Icon(Icons.map_rounded, size: 16, color: AppColors.primaryBlue),
+                const SizedBox(width: 6),
+                Text(
+                  '$completedCount/${levels.length}',
+                  style: AppTheme.numericTextStyle.copyWith(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 14,
+                    color: AppColors.primaryBlue,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
       body: MathBackground(
         child: SafeArea(
-          child: Column(
-            children: [
-              // Adventure Header Banner
-              Container(
-                width: double.infinity,
-                margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFF2563EB), Color(0xFF172554)],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Row(
-                  children: [
-                    const CircleAvatar(
-                      backgroundColor: Colors.white24,
-                      child: Icon(Icons.explore_rounded, color: Colors.white, size: 22),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: const [
-                          Text(
-                            'Mixed Arithmetic Journey',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 15,
-                            ),
-                          ),
-                          Text(
-                            '50 levels progressing from Easy to Expert!',
-                            style: TextStyle(color: Colors.white70, fontSize: 11),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+          child: SingleChildScrollView(
+            physics: const BouncingScrollPhysics(),
+            reverse: true, // Start Level 1 at the bottom, winding upwards
+            padding: const EdgeInsets.symmetric(vertical: 24),
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final mapWidth = constraints.maxWidth;
+                final nodeCount = levels.length;
+                const rowHeight = 115.0;
+                final totalMapHeight = nodeCount * rowHeight;
 
-              // Winding Map Vertical Scroll
-              Expanded(
-                child: SingleChildScrollView(
-                  physics: const BouncingScrollPhysics(),
-                  reverse: true,
-                  padding: const EdgeInsets.symmetric(vertical: 24),
-                  child: LayoutBuilder(
-                    builder: (context, constraints) {
-                      final mapWidth = constraints.maxWidth;
-                      final nodeCount = AdventureData.levels.length;
-                      const rowHeight = 110.0;
-                      final totalMapHeight = nodeCount * rowHeight;
+                final List<Offset> nodePositions = List.generate(nodeCount, (i) {
+                  final y = totalMapHeight - (i * rowHeight) - (rowHeight / 2);
+                  double xRatio = 0.5;
+                  if (i % 4 == 0) xRatio = 0.5;
+                  if (i % 4 == 1) xRatio = 0.76;
+                  if (i % 4 == 2) xRatio = 0.5;
+                  if (i % 4 == 3) xRatio = 0.24;
 
-                      final List<Offset> nodePositions = List.generate(nodeCount, (i) {
-                        final y = totalMapHeight - (i * rowHeight) - (rowHeight / 2);
-                        double xRatio = 0.5;
-                        if (i % 4 == 0) xRatio = 0.5;
-                        if (i % 4 == 1) xRatio = 0.75;
-                        if (i % 4 == 2) xRatio = 0.5;
-                        if (i % 4 == 3) xRatio = 0.25;
+                  return Offset(mapWidth * xRatio, y);
+                });
 
-                        return Offset(mapWidth * xRatio, y);
-                      });
-
-                      return SizedBox(
-                        width: mapWidth,
-                        height: totalMapHeight,
-                        child: Stack(
-                          children: [
-                            CustomPaint(
-                              size: Size(mapWidth, totalMapHeight),
-                              painter: WindingMapPainter(
-                                nodePositions: nodePositions,
-                                pathColor: AppColors.primaryBlue,
-                              ),
-                            ),
-
-                            ...List.generate(nodeCount, (index) {
-                              final level = AdventureData.levels[index];
-                              final pos = nodePositions[index];
-                              final isFirst = index == 0;
-                              final prevLevelCompleted = index == 0
-                                  ? true
-                                  : user.completedLevelIds.contains(AdventureData.levels[index - 1].id);
-                              final isUnlocked = isFirst || prevLevelCompleted || level.isUnlocked;
-                              final isCompleted = user.completedLevelIds.contains(level.id);
-
-                              final updatedLevel = level.copyWith(
-                                isUnlocked: isUnlocked,
-                              );
-
-                              return Positioned(
-                                left: pos.dx - 36,
-                                top: pos.dy - 36,
-                                child: _LevelNodeWidget(
-                                  level: updatedLevel,
-                                  isUnlocked: isUnlocked,
-                                  isCompleted: isCompleted,
-                                  worldColor: AppColors.primaryBlue,
-                                  pulseAnimation: _pulseController,
-                                  onTap: () => _showLevelDetails(updatedLevel, isUnlocked),
-                                ),
-                              );
-                            }),
-                          ],
+                return SizedBox(
+                  width: mapWidth,
+                  height: totalMapHeight,
+                  child: Stack(
+                    children: [
+                      // Winding Path Custom Painter
+                      CustomPaint(
+                        size: Size(mapWidth, totalMapHeight),
+                        painter: WindingMapPainter(
+                          nodePositions: nodePositions,
+                          pathColor: AppColors.primaryBlue,
                         ),
-                      );
-                    },
+                      ),
+
+                      // Level Nodes
+                      ...List.generate(nodeCount, (index) {
+                        final level = levels[index];
+                        final pos = nodePositions[index];
+                        final isFirst = index == 0;
+                        final prevLevelCompleted = index == 0
+                            ? true
+                            : user.completedLevelIds.contains(levels[index - 1].id);
+                        final isUnlocked = isFirst || prevLevelCompleted || level.isUnlocked;
+                        final isCompleted = user.completedLevelIds.contains(level.id);
+
+                        final updatedLevel = level.copyWith(
+                          isUnlocked: isUnlocked,
+                        );
+
+                        return Positioned(
+                          left: pos.dx - 36,
+                          top: pos.dy - 36,
+                          child: _EnhancedLevelNodeWidget(
+                            level: updatedLevel,
+                            isUnlocked: isUnlocked,
+                            isCompleted: isCompleted,
+                            pulseAnimation: _pulseController,
+                            onTap: () => _showLevelDetails(updatedLevel, isUnlocked),
+                          ),
+                        );
+                      }),
+                    ],
                   ),
-                ),
-              ),
-            ],
+                );
+              },
+            ),
           ),
         ),
       ),
@@ -186,19 +163,17 @@ class _AdventureScreenState extends ConsumerState<AdventureScreen>
   }
 }
 
-class _LevelNodeWidget extends StatelessWidget {
+class _EnhancedLevelNodeWidget extends StatelessWidget {
   final AdventureLevel level;
   final bool isUnlocked;
   final bool isCompleted;
-  final Color worldColor;
   final Animation<double> pulseAnimation;
   final VoidCallback onTap;
 
-  const _LevelNodeWidget({
+  const _EnhancedLevelNodeWidget({
     required this.level,
     required this.isUnlocked,
     required this.isCompleted,
-    required this.worldColor,
     required this.pulseAnimation,
     required this.onTap,
   });
@@ -206,6 +181,7 @@ class _LevelNodeWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isCurrentPlayable = isUnlocked && !isCompleted;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return GestureDetector(
       onTap: onTap,
@@ -219,24 +195,27 @@ class _LevelNodeWidget extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
+                // Node Circle
                 Container(
-                  width: 60,
-                  height: 60,
+                  width: 64,
+                  height: 64,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: !isUnlocked
-                        ? Colors.grey.shade400
-                        : (isCompleted ? worldColor : Colors.white),
+                    gradient: !isUnlocked
+                        ? LinearGradient(colors: [Colors.grey.shade400, Colors.grey.shade600])
+                        : (isCompleted
+                            ? const LinearGradient(colors: [Color(0xFF2563EB), Color(0xFF1D4ED8)])
+                            : LinearGradient(colors: [Colors.white, Colors.grey.shade100])),
                     border: Border.all(
                       color: !isUnlocked
                           ? Colors.grey.shade500
-                          : worldColor,
+                          : (isCurrentPlayable ? AppColors.warmAmber : AppColors.primaryBlue),
                       width: isCurrentPlayable ? 4 : 3,
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: (isUnlocked ? worldColor : Colors.black).withOpacity(0.2),
-                        blurRadius: 8,
+                        color: (isCurrentPlayable ? AppColors.warmAmber : (isUnlocked ? AppColors.primaryBlue : Colors.black)).withOpacity(isCurrentPlayable ? 0.4 : 0.2),
+                        blurRadius: isCurrentPlayable ? 12 : 8,
                         offset: const Offset(0, 4),
                       ),
                     ],
@@ -245,18 +224,30 @@ class _LevelNodeWidget extends StatelessWidget {
                     child: _buildNodeContent(),
                   ),
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: 4),
 
+                // Pill Tag Label
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                   decoration: BoxDecoration(
-                    color: isUnlocked ? AppColors.darkNavy : Colors.grey.shade600,
-                    borderRadius: BorderRadius.circular(6),
+                    color: isCompleted
+                        ? AppColors.primaryBlue
+                        : (isUnlocked
+                            ? (isDark ? AppColors.darkCardSurface : AppColors.darkNavy)
+                            : Colors.grey.shade600),
+                    borderRadius: BorderRadius.circular(8),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.1),
+                        blurRadius: 4,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
                   ),
                   child: Text(
                     'Lvl ${level.levelNumber}',
                     style: AppTheme.numericTextStyle.copyWith(
-                      fontSize: 10,
+                      fontSize: 11,
                       fontWeight: FontWeight.bold,
                       color: Colors.white,
                     ),
@@ -279,7 +270,7 @@ class _LevelNodeWidget extends StatelessWidget {
       return Icon(
         Icons.workspace_premium_rounded,
         color: isCompleted ? Colors.white : AppColors.errorRed,
-        size: 28,
+        size: 30,
       );
     }
 
@@ -287,16 +278,16 @@ class _LevelNodeWidget extends StatelessWidget {
       return Icon(
         Icons.card_giftcard_rounded,
         color: isCompleted ? Colors.white : AppColors.rewardGold,
-        size: 26,
+        size: 28,
       );
     }
 
     return Text(
       '${level.levelNumber}',
       style: AppTheme.numericTextStyle.copyWith(
-        fontSize: 20,
+        fontSize: 22,
         fontWeight: FontWeight.bold,
-        color: isCompleted ? Colors.white : worldColor,
+        color: isCompleted ? Colors.white : AppColors.primaryBlue,
       ),
     );
   }

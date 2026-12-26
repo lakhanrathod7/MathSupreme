@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../core/constants/app_colors.dart';
 
 class MainShellScreen extends StatelessWidget {
   final StatefulNavigationShell navigationShell;
@@ -22,6 +23,7 @@ class MainShellScreen extends StatelessWidget {
       body: navigationShell,
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
+          color: Theme.of(context).cardTheme.color,
           boxShadow: [
             BoxShadow(
               color: Colors.black.withOpacity(0.06),
@@ -35,8 +37,11 @@ class MainShellScreen extends StatelessWidget {
           onTap: _onTapTab,
           selectedFontSize: 12,
           unselectedFontSize: 12,
-          iconSize: 24,
+          iconSize: 22,
+          selectedItemColor: AppColors.primaryBlue,
+          unselectedItemColor: AppColors.secondaryText,
           type: BottomNavigationBarType.fixed,
+          elevation: 0,
           items: const [
             BottomNavigationBarItem(
               icon: Icon(Icons.home_outlined),
@@ -44,19 +49,19 @@ class MainShellScreen extends StatelessWidget {
               label: 'Home',
             ),
             BottomNavigationBarItem(
-              icon: Icon(Icons.explore_outlined),
-              activeIcon: Icon(Icons.explore_rounded),
-              label: 'Adventure',
+              icon: Icon(Icons.bar_chart_outlined),
+              activeIcon: Icon(Icons.bar_chart_rounded),
+              label: 'Progress',
             ),
             BottomNavigationBarItem(
-              icon: Icon(Icons.sports_esports_outlined),
-              activeIcon: Icon(Icons.sports_esports_rounded),
-              label: 'Games',
+              icon: Icon(Icons.workspace_premium_outlined),
+              activeIcon: Icon(Icons.workspace_premium_rounded),
+              label: 'Achievements',
             ),
             BottomNavigationBarItem(
-              icon: Icon(Icons.lightbulb_outline_rounded),
-              activeIcon: Icon(Icons.lightbulb_rounded),
-              label: 'Tricks',
+              icon: Icon(Icons.person_outline_rounded),
+              activeIcon: Icon(Icons.person_rounded),
+              label: 'Profile',
             ),
           ],
         ),

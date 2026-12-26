@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import '../../features/shell/presentation/screens/main_shell_screen.dart';
 import '../../features/home/presentation/screens/home_screen.dart';
 import '../../features/tables/presentation/screens/tables_list_screen.dart';
 import '../../features/tables/presentation/screens/table_detail_screen.dart';
@@ -10,11 +11,11 @@ import '../../features/games/presentation/screens/games_screen.dart';
 import '../../features/tricks/presentation/screens/tricks_list_screen.dart';
 import '../../features/tricks/presentation/screens/trick_detail_screen.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
+import '../../features/progress/presentation/screens/progress_screen.dart';
+import '../../features/achievements/presentation/screens/achievements_screen.dart';
 import '../../features/gameplay/presentation/screens/gameplay_screen.dart';
 import '../../features/gameplay/presentation/screens/level_results_screen.dart';
-import '../../features/achievements/presentation/screens/achievements_screen.dart';
 import '../../features/duel/presentation/screens/duel_screen.dart';
-import '../../features/leaderboard/presentation/screens/leaderboard_screen.dart';
 import '../../features/custom_quiz/presentation/screens/custom_quiz_screen.dart';
 import '../../features/survival/presentation/screens/survival_screen.dart';
 import '../../features/zen/presentation/screens/zen_screen.dart';
@@ -29,40 +30,80 @@ class AppRouter {
     navigatorKey: _rootNavigatorKey,
     initialLocation: '/home',
     routes: [
-      GoRoute(
-        path: '/home',
-        builder: (context, state) => const HomeScreen(),
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, navigationShell) {
+          return MainShellScreen(navigationShell: navigationShell);
+        },
+        branches: [
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/home',
+                builder: (context, state) => const HomeScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/progress',
+                builder: (context, state) => const ProgressScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/achievements',
+                builder: (context, state) => const AchievementsScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/profile',
+                builder: (context, state) => const ProfileScreen(),
+              ),
+            ],
+          ),
+        ],
       ),
+
+      // Stack Sub-Routes
       GoRoute(
         path: '/adventure',
+        parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) => const AdventureScreen(),
       ),
       GoRoute(
         path: '/duel',
+        parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) => const DuelScreen(),
       ),
       GoRoute(
-        path: '/leaderboard',
-        builder: (context, state) => const LeaderboardScreen(),
-      ),
-      GoRoute(
         path: '/custom-quiz',
+        parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) => const CustomQuizScreen(),
       ),
       GoRoute(
         path: '/survival',
+        parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) => const SurvivalScreen(),
       ),
       GoRoute(
         path: '/zen',
+        parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) => const ZenScreen(),
       ),
       GoRoute(
         path: '/tables',
+        parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) => const TablesListScreen(),
       ),
       GoRoute(
         path: '/tables/detail',
+        parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) {
           final number = state.extra as int;
           return TableDetailScreen(tableNumber: number);
@@ -70,10 +111,12 @@ class AppRouter {
       ),
       GoRoute(
         path: '/squares',
+        parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) => const SquaresListScreen(),
       ),
       GoRoute(
         path: '/squares/detail',
+        parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) {
           final args = state.extra;
           return SquareDetailScreen(detailArgs: args);
@@ -81,25 +124,25 @@ class AppRouter {
       ),
       GoRoute(
         path: '/games',
+        parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) => const GamesScreen(),
       ),
       GoRoute(
         path: '/tricks',
+        parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) => const TricksListScreen(),
       ),
       GoRoute(
         path: '/tricks/detail',
+        parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) {
           final trick = state.extra as MathTrick;
           return TrickDetailScreen(trick: trick);
         },
       ),
       GoRoute(
-        path: '/profile',
-        builder: (context, state) => const ProfileScreen(),
-      ),
-      GoRoute(
         path: '/gameplay',
+        parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) {
           final args = (state.extra as Map<String, dynamic>?) ?? {};
           return GameplayScreen(gameArgs: args);
@@ -107,6 +150,7 @@ class AppRouter {
       ),
       GoRoute(
         path: '/gameplay/results',
+        parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) {
           final args = state.extra as Map<String, dynamic>;
           return LevelResultsScreen(
@@ -116,10 +160,6 @@ class AppRouter {
             topic: args['topic'] as String,
           );
         },
-      ),
-      GoRoute(
-        path: '/achievements',
-        builder: (context, state) => const AchievementsScreen(),
       ),
     ],
   );
