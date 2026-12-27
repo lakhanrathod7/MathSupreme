@@ -60,29 +60,32 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         titleSpacing: 20,
         title: Row(
           children: [
-            // Appbar M Logo Image
-            Image.asset(
-              'assets/images/appbar_m_logo.png',
-              width: 36,
-              height: 36,
-              fit: BoxFit.contain,
-              errorBuilder: (context, error, stackTrace) => Container(
-                width: 34,
-                height: 34,
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFF2563EB), Color(0xFF9333EA)],
+            // Appbar App Logo Image
+            ClipRRect(
+              borderRadius: BorderRadius.circular(10),
+              child: Image.asset(
+                'assets/images/app_logo.png',
+                width: 38,
+                height: 38,
+                fit: BoxFit.cover,
+                errorBuilder: (context, error, stackTrace) => Container(
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                      colors: [Color(0xFF2563EB), Color(0xFF9333EA)],
+                    ),
+                    borderRadius: BorderRadius.circular(10),
                   ),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                alignment: Alignment.center,
-                child: const Text(
-                  'M',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w900,
-                    fontSize: 20,
-                    fontStyle: FontStyle.italic,
+                  alignment: Alignment.center,
+                  child: const Text(
+                    'M',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w900,
+                      fontSize: 20,
+                      fontStyle: FontStyle.italic,
+                    ),
                   ),
                 ),
               ),
@@ -93,12 +96,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  'MathSupreme',
+                  'Math Supreme',
                   style: AppTheme.numericTextStyle.copyWith(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w800,
+                    fontSize: 19,
+                    fontWeight: FontWeight.w900,
                     color: isDark ? Colors.white : AppColors.darkNavy,
-                    letterSpacing: -0.5,
+                    letterSpacing: -0.4,
                   ),
                 ),
                 const Text(
@@ -127,7 +130,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 const Text('🔥', style: TextStyle(fontSize: 13)),
                 const SizedBox(width: 4),
                 Text(
-                  '${user.streak} Days',
+                  '${user.streak}',
                   style: AppTheme.numericTextStyle.copyWith(
                     fontWeight: FontWeight.bold,
                     fontSize: 13,

@@ -27,7 +27,7 @@ class MathSupremeApp extends ConsumerWidget {
     final userProfile = ref.watch(userProvider);
 
     return MaterialApp.router(
-      title: 'MathSupreme',
+      title: 'Math Supreme',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
