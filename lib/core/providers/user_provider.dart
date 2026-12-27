@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../local_storage/local_storage_service.dart';
+import '../models/math_skill_type.dart';
+import '../models/skill_performance.dart';
 import '../models/user_profile.dart';
 
 final localStorageServiceProvider = Provider<LocalStorageService>((ref) {
@@ -34,13 +36,57 @@ class UserNotifier extends StateNotifier<UserProfile> {
   }
 
   Future<void> completeLevel(String levelId) async {
+    await completeLevelWithStars(levelId, 1);
+  }
+
+  Future<void> completeLevelWithStars(
+    String levelId,
+    int starsEarned,
+  ) async {
     final currentCompleted = List<String>.from(state.completedLevelIds);
     if (!currentCompleted.contains(levelId)) {
       currentCompleted.add(levelId);
     }
+
+    final updatedStars = Map<String, int>.from(state.levelStarsMap);
+    final previousStars = updatedStars[levelId] ?? 0;
+    if (starsEarned > previousStars) {
+      updatedStars[levelId] = starsEarned;
+    }
+
     state = state.copyWith(
       completedLevelIds: currentCompleted,
+      levelStarsMap: updatedStars,
     );
+    await _storage.saveUserProfile(state);
+  }
+
+  Future<void> recordSkillAttempt(
+    MathSkillType skill,
+    bool isCorrect,
+    double timeSeconds, {
+    String? mistakeDetail,
+  }) async {
+    final perfs = Map<MathSkillType, SkillPerformance>.from(state.skillPerformances);
+    final currentPerf = perfs[skill] ?? SkillPerformance(skill: skill);
+
+    final updatedAttempts = currentPerf.totalAttempts + 1;
+    final updatedCorrect = currentPerf.correctCount + (isCorrect ? 1 : 0);
+    final updatedTime = currentPerf.totalTimeSeconds + timeSeconds;
+    final mistakes = List<String>.from(currentPerf.recentMistakes);
+    if (!isCorrect && mistakeDetail != null) {
+      mistakes.add(mistakeDetail);
+      if (mistakes.length > 10) mistakes.removeAt(0);
+    }
+
+    perfs[skill] = currentPerf.copyWith(
+      totalAttempts: updatedAttempts,
+      correctCount: updatedCorrect,
+      totalTimeSeconds: updatedTime,
+      recentMistakes: mistakes,
+    );
+
+    state = state.copyWith(skillPerformances: perfs);
     await _storage.saveUserProfile(state);
   }
 

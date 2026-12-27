@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/models/adventure_level.dart';
 import '../../../../core/models/quiz_result.dart';
+import '../../../../core/models/rank_system.dart';
 import '../../../../core/theme/app_theme.dart';
 
 class LevelResultsScreen extends StatelessWidget {
@@ -10,6 +11,9 @@ class LevelResultsScreen extends StatelessWidget {
   final AdventureLevel? level;
   final String mode;
   final String topic;
+  final int stars;
+  final bool wasPromoted;
+  final RankInfo? newRank;
 
   const LevelResultsScreen({
     super.key,
@@ -17,6 +21,9 @@ class LevelResultsScreen extends StatelessWidget {
     this.level,
     required this.mode,
     required this.topic,
+    this.stars = 0,
+    this.wasPromoted = false,
+    this.newRank,
   });
 
   @override
@@ -33,7 +40,47 @@ class LevelResultsScreen extends StatelessWidget {
           padding: const EdgeInsets.all(20),
           child: Column(
             children: [
-              // Header Card
+              // Rank Promotion Banner
+              if (wasPromoted && newRank != null) ...[
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(20),
+                  margin: const EdgeInsets.only(bottom: 20),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [newRank!.primaryColor, newRank!.badgeColor],
+                    ),
+                    borderRadius: BorderRadius.circular(20),
+                    boxShadow: [
+                      BoxShadow(
+                        color: newRank!.primaryColor.withOpacity(0.4),
+                        blurRadius: 14,
+                        offset: const Offset(0, 6),
+                      ),
+                    ],
+                  ),
+                  child: Column(
+                    children: [
+                      const Text('🏆 RANK PROMOTION! 🏆', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 16)),
+                      const SizedBox(height: 8),
+                      Icon(newRank!.icon, size: 54, color: Colors.white),
+                      const SizedBox(height: 8),
+                      Text(
+                        'PROMOTED TO ${newRank!.fullRankTitle.toUpperCase()}!',
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 20),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        'Next Rank Goal: Reach Level ${newRank!.endLevel + 1}',
+                        style: const TextStyle(color: Colors.white70, fontSize: 12),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+
+              // Header Card with 3 Stars
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(24),
@@ -46,14 +93,31 @@ class LevelResultsScreen extends StatelessWidget {
                 ),
                 child: Column(
                   children: [
+                    // 3 Star Display
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: List.generate(3, (index) {
+                        final isEarned = index < stars;
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 4),
+                          child: Icon(
+                            isEarned ? Icons.star_rounded : Icons.star_outline_rounded,
+                            size: 42,
+                            color: isEarned ? const Color(0xFFFBBF24) : Colors.grey.shade400,
+                          ),
+                        );
+                      }),
+                    ),
+                    const SizedBox(height: 12),
+
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                       decoration: BoxDecoration(
                         color: isPassed ? AppColors.successGreen.withOpacity(0.12) : AppColors.errorRed.withOpacity(0.12),
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: Text(
-                        isPassed ? 'LEVEL PASSED 🎉 (Next Level Unlocked!)' : 'REQUIRES 70% ACCURACY TO UNLOCK NEXT LEVEL 💪',
+                        isPassed ? 'LEVEL COMPLETED 🎉' : 'REQUIRES 70% ACCURACY TO PASS 💪',
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
@@ -73,7 +137,7 @@ class LevelResultsScreen extends StatelessWidget {
                         color: isPassed ? AppColors.successGreen : AppColors.errorRed,
                       ),
                     ),
-                    const Text('Accuracy (70% Target)', style: TextStyle(color: AppColors.secondaryText)),
+                    const Text('Accuracy Target: 70%', style: TextStyle(color: AppColors.secondaryText)),
                   ],
                 ),
               ),
@@ -161,7 +225,7 @@ class LevelResultsScreen extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                   ),
-                  child: Text(mode == 'adventure' ? 'Back to Adventure Map' : 'Back to Home'),
+                  child: Text(mode == 'adventure' ? 'Back to Level Map' : 'Back to Home'),
                 ),
               ),
             ],

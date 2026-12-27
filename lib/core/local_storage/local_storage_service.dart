@@ -1,4 +1,7 @@
+import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../models/math_skill_type.dart';
+import '../models/skill_performance.dart';
 import '../models/user_profile.dart';
 
 class LocalStorageService {
@@ -13,7 +16,9 @@ class LocalStorageService {
   static const String _keyHapticsEnabled = 'haptics_enabled';
   static const String _keyDarkMode = 'dark_mode';
   static const String _keyCompletedLevels = 'completed_levels';
+  static const String _keyLevelStarsMap = 'level_stars_json';
   static const String _keyUnlockedAchievements = 'unlocked_achievements';
+  static const String _keySkillPerfMap = 'skill_perf_json';
 
   final SharedPreferences _prefs;
 
@@ -38,6 +43,30 @@ class LocalStorageService {
     final completedLevels = _prefs.getStringList(_keyCompletedLevels) ?? [];
     final unlockedAchievements = _prefs.getStringList(_keyUnlockedAchievements) ?? [];
 
+    // Parse Level Stars Map
+    final starsJsonStr = _prefs.getString(_keyLevelStarsMap) ?? '{}';
+    final Map<String, int> levelStarsMap = {};
+    try {
+      final decoded = json.decode(starsJsonStr) as Map<String, dynamic>;
+      decoded.forEach((k, v) {
+        levelStarsMap[k] = (v as num).toInt();
+      });
+    } catch (_) {}
+
+    // Parse Skill Performance Map
+    final perfJsonStr = _prefs.getString(_keySkillPerfMap) ?? '{}';
+    final Map<MathSkillType, SkillPerformance> skillPerformances = {};
+    try {
+      final decoded = json.decode(perfJsonStr) as Map<String, dynamic>;
+      decoded.forEach((k, v) {
+        final skill = MathSkillType.values.firstWhere(
+          (s) => s.name == k,
+          orElse: () => MathSkillType.additionSubtraction,
+        );
+        skillPerformances[skill] = SkillPerformance.fromJson(v as Map<String, dynamic>);
+      });
+    } catch (_) {}
+
     return UserProfile(
       name: name,
       avatar: avatar,
@@ -50,7 +79,9 @@ class LocalStorageService {
       hapticsEnabled: hapticsEnabled,
       isDarkMode: isDarkMode,
       completedLevelIds: completedLevels,
+      levelStarsMap: levelStarsMap,
       unlockedAchievementIds: unlockedAchievements,
+      skillPerformances: skillPerformances,
     );
   }
 
@@ -67,6 +98,17 @@ class LocalStorageService {
     await _prefs.setBool(_keyDarkMode, profile.isDarkMode);
     await _prefs.setStringList(_keyCompletedLevels, profile.completedLevelIds);
     await _prefs.setStringList(_keyUnlockedAchievements, profile.unlockedAchievementIds);
+
+    // Encode Stars Map
+    final starsJsonStr = json.encode(profile.levelStarsMap);
+    await _prefs.setString(_keyLevelStarsMap, starsJsonStr);
+
+    // Encode Skill Performance Map
+    final Map<String, dynamic> perfMapJson = {};
+    profile.skillPerformances.forEach((k, v) {
+      perfMapJson[k.name] = v.toJson();
+    });
+    await _prefs.setString(_keySkillPerfMap, json.encode(perfMapJson));
   }
 
   int getGameHighScore(String gameId) {

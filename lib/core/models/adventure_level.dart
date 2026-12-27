@@ -1,8 +1,9 @@
+import 'math_skill_type.dart';
+
 enum LevelType { normal, reward, boss }
 
 class AdventureLevel {
   final String id;
-  final String worldId;
   final int levelNumber;
   final String title;
   final String topic;
@@ -13,10 +14,11 @@ class AdventureLevel {
   final LevelType type;
   final bool isUnlocked;
   final int highScore;
+  final int stars; // 0 to 3
+  final List<MathSkillType> skillsPool;
 
   const AdventureLevel({
     required this.id,
-    required this.worldId,
     required this.levelNumber,
     required this.title,
     required this.topic,
@@ -27,15 +29,17 @@ class AdventureLevel {
     this.type = LevelType.normal,
     this.isUnlocked = false,
     this.highScore = 0,
+    this.stars = 0,
+    this.skillsPool = const [MathSkillType.additionSubtraction],
   });
 
   AdventureLevel copyWith({
     bool? isUnlocked,
     int? highScore,
+    int? stars,
   }) {
     return AdventureLevel(
       id: id,
-      worldId: worldId,
       levelNumber: levelNumber,
       title: title,
       topic: topic,
@@ -46,6 +50,8 @@ class AdventureLevel {
       type: type,
       isUnlocked: isUnlocked ?? this.isUnlocked,
       highScore: highScore ?? this.highScore,
+      stars: stars ?? this.stars,
+      skillsPool: skillsPool,
     );
   }
 }

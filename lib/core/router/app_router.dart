@@ -22,6 +22,7 @@ import '../../features/zen/presentation/screens/zen_screen.dart';
 import '../models/adventure_level.dart';
 import '../models/math_trick.dart';
 import '../models/quiz_result.dart';
+import '../models/rank_system.dart';
 
 final GlobalKey<NavigatorState> _rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'root');
 
@@ -158,6 +159,9 @@ class AppRouter {
             level: args['level'] as AdventureLevel?,
             mode: args['mode'] as String,
             topic: args['topic'] as String,
+            stars: (args['stars'] as int?) ?? 0,
+            wasPromoted: (args['wasPromoted'] as bool?) ?? false,
+            newRank: args['newRank'] as RankInfo?,
           );
         },
       ),

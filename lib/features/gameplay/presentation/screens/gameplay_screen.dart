@@ -6,7 +6,9 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/math_engine/math_question_engine.dart';
 import '../../../../core/models/adventure_level.dart';
 import '../../../../core/models/math_question.dart';
+import '../../../../core/models/math_skill_type.dart';
 import '../../../../core/models/quiz_result.dart';
+import '../../../../core/models/rank_system.dart';
 import '../../../../core/providers/user_provider.dart';
 import '../../../../core/shared_widgets/math_background.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -72,14 +74,32 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen> {
   }
 
   void _initQuestions() {
+    final user = ref.read(userProvider);
     final count = _adventureLevel?.questionCount ?? 10;
     final diff = _adventureLevel?.difficulty ?? 'Medium';
-    _questions = MathQuestionEngine.generateQuestions(
-      topic: _topic,
-      difficulty: diff,
-      count: count,
-      tableNumber: _tableNumber,
-    );
+
+    if (_mode == 'adventure' && _adventureLevel != null) {
+      // Build adaptive weights map from user's skill performances
+      final Map<MathSkillType, double> weights = {};
+      user.skillPerformances.forEach((skill, perf) {
+        double weight = 1.0 + ((100 - perf.accuracyPercentage) / 20);
+        weights[skill] = weight;
+      });
+
+      _questions = MathQuestionEngine.generateMixedAdventureQuestions(
+        skillsPool: _adventureLevel!.skillsPool,
+        difficulty: diff,
+        count: count,
+        adaptiveSkillWeights: weights,
+      );
+    } else {
+      _questions = MathQuestionEngine.generateQuestions(
+        topic: _topic,
+        difficulty: diff,
+        count: count,
+        tableNumber: _tableNumber,
+      );
+    }
   }
 
   void _startTimer() {
@@ -134,6 +154,15 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen> {
       _isAnswerCorrect = isCorrect;
     });
 
+    final notifier = ref.read(userProvider.notifier);
+    final skill = _getSkillForTopic(currentQ.topic);
+    notifier.recordSkillAttempt(
+      skill,
+      isCorrect,
+      5.0,
+      mistakeDetail: isCorrect ? null : '${currentQ.expression} (Selected $answer, Correct ${currentQ.correctAnswer})',
+    );
+
     if (isCorrect) {
       _correctCount++;
       Future.delayed(const Duration(milliseconds: 700), () {
@@ -147,6 +176,23 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen> {
       ));
       _showExplanationSheet(currentQ);
     }
+  }
+
+  MathSkillType _getSkillForTopic(String topic) {
+    final t = topic.toLowerCase();
+    if (t.contains('addition') || t.contains('subtraction')) return MathSkillType.additionSubtraction;
+    if (t.contains('multiplication') || t.contains('division')) return MathSkillType.multiplicationDivision;
+    if (t.contains('table')) return MathSkillType.multiplicationTables;
+    if (t.contains('square root')) return MathSkillType.squareRoots;
+    if (t.contains('square')) return MathSkillType.squares;
+    if (t.contains('percentage')) return MathSkillType.percentages;
+    if (t.contains('fraction') || t.contains('decimal')) return MathSkillType.fractionsDecimals;
+    if (t.contains('missing')) return MathSkillType.missingNumbers;
+    if (t.contains('bodmas')) return MathSkillType.bodmas;
+    if (t.contains('ratio')) return MathSkillType.ratiosProportions;
+    if (t.contains('average')) return MathSkillType.averages;
+    if (t.contains('power')) return MathSkillType.powersExponents;
+    return MathSkillType.mentalShortcuts;
   }
 
   void _showExplanationSheet(MathQuestion question) {
@@ -258,9 +304,31 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen> {
       totalTimeSeconds: _totalTimeTaken.toDouble(),
     );
 
-    // ENFORCE 70% PASSING ACCURACY TO UNLOCK NEXT LEVEL
-    if (_adventureLevel != null && result.accuracyPercentage >= 70.0) {
-      notifier.completeLevel(_adventureLevel!.id);
+    int stars = 0;
+    final acc = result.accuracyPercentage;
+    if (acc >= 95.0) {
+      stars = 3;
+    } else if (acc >= 85.0) {
+      stars = 2;
+    } else if (acc >= 70.0) {
+      stars = 1;
+    }
+
+    bool wasPromoted = false;
+    RankInfo? newRank;
+
+    if (_adventureLevel != null && stars > 0) {
+      final currentLevelNum = _adventureLevel!.levelNumber;
+      final currentRank = RankSystem.getRankForLevel(currentLevelNum);
+
+      notifier.completeLevelWithStars(_adventureLevel!.id, stars);
+
+      // Check if completing this level promotes the player to a new rank!
+      final nextRank = RankSystem.getRankForLevel(currentLevelNum + 1);
+      if (currentLevelNum == currentRank.endLevel && nextRank.rankNumber != currentRank.rankNumber) {
+        wasPromoted = true;
+        newRank = nextRank;
+      }
     }
 
     context.pushReplacement('/gameplay/results', extra: {
@@ -268,6 +336,9 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen> {
       'level': _adventureLevel,
       'mode': _mode,
       'topic': _topic,
+      'stars': stars,
+      'wasPromoted': wasPromoted,
+      'newRank': newRank,
     });
   }
 
@@ -383,7 +454,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen> {
                           borderRadius: BorderRadius.circular(10),
                         ),
                         child: Text(
-                          _topic.toUpperCase(),
+                          currentQ.topic.toUpperCase(),
                           style: const TextStyle(
                             fontSize: 10,
                             fontWeight: FontWeight.bold,

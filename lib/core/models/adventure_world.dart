@@ -8,6 +8,9 @@ class AdventureWorld {
   final String description;
   final IconData icon;
   final Color primaryColor;
+  final Color secondaryColor;
+  final int startLevel;
+  final int endLevel;
   final List<AdventureLevel> levels;
 
   const AdventureWorld({
@@ -17,6 +20,9 @@ class AdventureWorld {
     required this.description,
     required this.icon,
     required this.primaryColor,
+    this.secondaryColor = Colors.blueAccent,
+    required this.startLevel,
+    required this.endLevel,
     required this.levels,
   });
 

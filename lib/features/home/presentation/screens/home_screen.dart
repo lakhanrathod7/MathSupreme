@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -7,11 +8,48 @@ import '../../../../core/shared_widgets/illustrations_3d.dart';
 import '../../../../core/shared_widgets/math_background.dart';
 import '../../../../core/theme/app_theme.dart';
 
-class HomeScreen extends ConsumerWidget {
+class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends ConsumerState<HomeScreen> {
+  late PageController _pageController;
+  int _currentPage = 0;
+  Timer? _autoScrollTimer;
+
+  static const int _virtualInitialPage = 3000; // Start at large multiple of 3 for infinite loop
+
+  @override
+  void initState() {
+    super.initState();
+    _pageController = PageController(initialPage: _virtualInitialPage, viewportFraction: 0.98);
+    _startAutoScroll();
+  }
+
+  void _startAutoScroll() {
+    _autoScrollTimer?.cancel();
+    _autoScrollTimer = Timer.periodic(const Duration(seconds: 4), (timer) {
+      if (_pageController.hasClients) {
+        _pageController.nextPage(
+          duration: const Duration(milliseconds: 600),
+          curve: Curves.easeInOutCubic,
+        );
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _autoScrollTimer?.cancel();
+    _pageController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final user = ref.watch(userProvider);
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
@@ -62,7 +100,7 @@ class HomeScreen extends ConsumerWidget {
                   ),
                 ),
                 const Text(
-                  'Learn • Practice • Excel',
+                  'Learn • Play • Master',
                   style: TextStyle(
                     fontSize: 10,
                     color: AppColors.secondaryText,
@@ -79,6 +117,7 @@ class HomeScreen extends ConsumerWidget {
             decoration: BoxDecoration(
               color: const Color(0xFFFFF7ED),
               borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: const Color(0xFFFDBA74).withOpacity(0.5), width: 1),
             ),
             child: Row(
               children: [
@@ -104,25 +143,34 @@ class HomeScreen extends ConsumerWidget {
           const SizedBox(width: 12),
         ],
       ),
+
+      // 3D GLOWING CONVEX FLOATING ACTION BUTTON
       floatingActionButton: Container(
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(80),
+          shape: BoxShape.circle,
+          gradient: const LinearGradient(
+            colors: [Color(0xFF818CF8), Color(0xFF6366F1), Color(0xFF4F46E5)],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+          border: Border.all(color: Colors.white.withOpacity(0.6), width: 2.5),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF6366F1).withOpacity(0.4),
-              blurRadius: 14,
-              offset: const Offset(0, 4),
+              color: const Color(0xFF4F46E5 ).withOpacity(0.5),
+              blurRadius: 18,
+              offset: const Offset(0, 6),
             ),
           ],
         ),
         child: FloatingActionButton(
           onPressed: () => context.push('/adventure'),
-          backgroundColor: const Color(0xFF6366F1),
-          elevation: 4,
+          backgroundColor: Colors.transparent,
+          elevation: 0,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(80)),
-          child: const Icon(Icons.sports_esports_rounded, color: Colors.white, size: 26),
+          child: const Icon(Icons.sports_esports_rounded, color: Colors.white, size: 28),
         ),
       ),
+
       body: MathBackground(
         child: SafeArea(
           child: SingleChildScrollView(
@@ -130,92 +178,59 @@ class HomeScreen extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // 1. HERO DAILY SPEED CHALLENGE BANNER
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(20),
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [Color(0xFF1E1B4B), Color(0xFF312E81), Color(0xFF4338CA)],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
+                // 1. AUTO-SCROLLING 3D HERO BANNERS (COMPACT SLEEK HEIGHT, 3 CARDS)
+                Column(
+                  children: [
+                    SizedBox(
+                      height: 165,
+                      child: PageView.builder(
+                        controller: _pageController,
+                        onPageChanged: (idx) {
+                          setState(() {
+                            _currentPage = idx % 3;
+                          });
+                        },
+                        itemBuilder: (context, virtualIdx) {
+                          final realIdx = virtualIdx % 3;
+                          return Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 4),
+                            child: _buildBannerItem(context, realIdx),
+                          );
+                        },
+                      ),
                     ),
-                    borderRadius: BorderRadius.circular(24),
-                    boxShadow: [
-                      BoxShadow(
-                        color: const Color(0xFF312E81).withOpacity(0.3),
-                        blurRadius: 16,
-                        offset: const Offset(0, 6),
-                      ),
-                    ],
-                  ),
-                  child: Stack(
-                    children: [
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                            decoration: BoxDecoration(
-                              color: Colors.white.withOpacity(0.15),
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: const [
-                                Text('🔥 ', style: TextStyle(fontSize: 10)),
-                                Text(
-                                  'Keep Going!',
-                                  style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          RichText(
-                            text: TextSpan(
-                              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900, height: 1.1),
-                              children: const [
-                                TextSpan(text: 'Daily Speed\n', style: TextStyle(color: Colors.white)),
-                                TextSpan(text: 'Challenge', style: TextStyle(color: Color(0xFFFBBF24))),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(height: 6),
-                          const Text(
-                            '10 Mixed Questions • Test speed\n& accuracy',
-                            style: TextStyle(color: Colors.white70, fontSize: 11, height: 1.2),
-                          ),
-                          const SizedBox(height: 14),
-                          ElevatedButton.icon(
-                            onPressed: () => context.push('/gameplay', extra: {'mode': 'daily'}),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.white,
-                              foregroundColor: const Color(0xFF1E1B4B),
-                              elevation: 2,
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-                            ),
-                            icon: const Text('Start', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
-                            label: const Icon(Icons.arrow_forward_rounded, size: 16),
-                          ),
-                        ],
-                      ),
-                      Positioned(
-                        right: -10,
-                        bottom: -10,
-                        child: const Illustration3D(type: 'trophy_3d', size: 180),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 24),
 
-                // 2. QUICK PRACTICE SECTION (WITH 3D PNG SYMBOL ICONS & PIPE LINE ACCENT)
+                    const SizedBox(height: 8),
+
+                    // Page Indicator Dots
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: List.generate(3, (index) {
+                        final isSelected = _currentPage == index;
+                        return AnimatedContainer(
+                          duration: const Duration(milliseconds: 300),
+                          margin: const EdgeInsets.symmetric(horizontal: 4),
+                          width: isSelected ? 20 : 7,
+                          height: 7,
+                          decoration: BoxDecoration(
+                            color: isSelected ? const Color(0xFF4534E7) : AppColors.lightBorder,
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                        );
+                      }),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 20),
+
+                // 2. QUICK PRACTICE SECTION
                 _buildSectionHeader(
                   context,
                   title: 'Quick Practice',
-
+                  trailing: TextButton(
+                    onPressed: () => context.push('/gameplay', extra: {'mode': 'practice'}),
+                    child: const Text('Jump In ➔', style: TextStyle(color: AppColors.primaryBlue, fontWeight: FontWeight.bold, fontSize: 12)),
+                  ),
                 ),
                 const SizedBox(height: 12),
                 Row(
@@ -229,7 +244,7 @@ class HomeScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: 28),
 
-                // 3. STUDY MODULES SECTION (WITH WATERMARK MATH SYMBOLS)
+                // 3. STUDY MODULES SECTION
                 _buildSectionHeader(context, title: 'Study Modules'),
                 const SizedBox(height: 12),
                 Row(
@@ -270,7 +285,7 @@ class HomeScreen extends ConsumerWidget {
                         subtitle: '6 Guides',
                         iconWidget: const Icon(Icons.lightbulb_rounded, color: Colors.white, size: 20),
                         gradientColors: [const Color(0xFF0284C7), const Color(0xFF059669)],
-                        watermarkSymbol: '🤓',
+                        watermarkSymbol: '🔬',
                         onTap: () => context.push('/tricks'),
                       ),
                     ),
@@ -278,7 +293,7 @@ class HomeScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: 28),
 
-                // 4. SPECIAL GAME MODES SECTION WITH BACKGROUND IMAGES & PIPE LINE ACCENT
+                // 4. SPECIAL GAME MODES SECTION
                 _buildSectionHeader(context, title: 'Special Game Modes'),
                 const SizedBox(height: 12),
                 Row(
@@ -314,18 +329,6 @@ class HomeScreen extends ConsumerWidget {
                     Expanded(
                       child: _buildSpecialGameCard(
                         context,
-                        title: 'Custom Quiz',
-                        subtitle: 'Build custom tests',
-                        illustrationType: 'target_3d',
-                        bgImage: 'cystomquiz_background',
-                        gradientColors: [const Color(0xFF2563EB), const Color(0xFF1D4ED8)],
-                        onTap: () => context.push('/custom-quiz'),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: _buildSpecialGameCard(
-                        context,
                         title: 'Zen Mode',
                         subtitle: 'Untimed practice',
                         illustrationType: 'zen_3d',
@@ -334,11 +337,24 @@ class HomeScreen extends ConsumerWidget {
                         onTap: () => context.push('/zen'),
                       ),
                     ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: _buildSpecialGameCard(
+                        context,
+                        title: 'Custom Quiz',
+                        subtitle: 'Build custom tests',
+                        illustrationType: 'target_3d',
+                        bgImage: 'cystomquiz_background',
+                        gradientColors: [const Color(0xFF2563EB), const Color(0xFF1D4ED8)],
+                        onTap: () => context.push('/custom-quiz'),
+                      ),
+                    ),
+
                   ],
                 ),
                 const SizedBox(height: 28),
 
-                // 5. MORE MINI-GAMES SECTION (WITH TINTED BACKGROUND COLORS & WATERMARK SYMBOLS)
+                // 5. MORE MINI-GAMES SECTION
                 _buildSectionHeader(
                   context,
                   title: 'More Mini-Games',
@@ -365,7 +381,7 @@ class HomeScreen extends ConsumerWidget {
                       illustrationType: 'pie_chart_3d',
                       btnColor: const Color(0xFF2563EB),
                       topic: 'Percentage',
-                      watermarkSymbol: '💯',
+                      watermarkSymbols: const ['%', '÷', '×'],
                     ),
                     _build3DMiniGameCard(
                       context,
@@ -374,7 +390,7 @@ class HomeScreen extends ConsumerWidget {
                       illustrationType: 'question_box_3d',
                       btnColor: const Color(0xFF10B981),
                       topic: 'Missing Number',
-                      watermarkSymbol: '⁉️',
+                      watermarkSymbols: const ['?', '+', '−'],
                     ),
                     _build3DMiniGameCard(
                       context,
@@ -383,7 +399,7 @@ class HomeScreen extends ConsumerWidget {
                       illustrationType: 'balance_scale_3d',
                       btnColor: const Color(0xFFEA580C),
                       topic: 'True/False',
-                      watermarkSymbol: '🤷',
+                      watermarkSymbols: const ['=', '≠', '+'],
                     ),
                     _build3DMiniGameCard(
                       context,
@@ -392,7 +408,7 @@ class HomeScreen extends ConsumerWidget {
                       illustrationType: 'math_puzzle_3d',
                       btnColor: const Color(0xFF8B5CF6),
                       topic: 'Squares',
-                      watermarkSymbol: '🧩',
+                      watermarkSymbols: const ['x²', '√', '%'],
                     ),
                     _build3DMiniGameCard(
                       context,
@@ -401,7 +417,7 @@ class HomeScreen extends ConsumerWidget {
                       illustrationType: 'stopwatch_3d',
                       btnColor: const Color(0xFF0D9488),
                       topic: 'Mental Maths',
-                      watermarkSymbol: '🏃‍➡️ 🏃‍➡️ 🏃‍➡️',
+                      watermarkSymbols: const ['⏱', '×', '+'],
                     ),
                     _build3DMiniGameCard(
                       context,
@@ -410,7 +426,7 @@ class HomeScreen extends ConsumerWidget {
                       illustrationType: 'dice_3d',
                       btnColor: const Color(0xFF1D4ED8),
                       topic: 'Mental Maths',
-                      watermarkSymbol: '🎯',
+                      watermarkSymbols: const ['🎲', '÷', '='],
                     ),
                   ],
                 ),
@@ -421,6 +437,126 @@ class HomeScreen extends ConsumerWidget {
         ),
       ),
     );
+  }
+
+  Widget _buildHeroBannerCard(
+    BuildContext context, {
+    required String badgeText,
+    required String titlePrefix,
+    required String titleHighlight,
+    required String subtitle,
+    required String buttonText,
+    required String illustrationType,
+    required List<Color> gradientColors,
+    required VoidCallback onTapButton,
+  }) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: gradientColors,
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(22),
+
+      ),
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(0.15),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Text(
+                  badgeText,
+                  style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold),
+                ),
+              ),
+              const SizedBox(height: 6),
+              RichText(
+                text: TextSpan(
+                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, height: 1.1),
+                  children: [
+                    TextSpan(text: titlePrefix, style: const TextStyle(color: Colors.white)),
+                    TextSpan(text: titleHighlight, style: const TextStyle(color: Color(0xFFFBBF24))),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                subtitle,
+                style: const TextStyle(color: Colors.white70, fontSize: 10.5),
+              ),
+              const SizedBox(height: 10),
+              ElevatedButton(
+                onPressed: onTapButton,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.white,
+                  foregroundColor: gradientColors.first,
+                  elevation: 3,
+                  shadowColor: Colors.black38,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                ),
+                child: Text(buttonText, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+              ),
+            ],
+          ),
+          Positioned(
+            right: -10,
+            bottom: -10,
+            child: Illustration3D(type: illustrationType, size: 95),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildBannerItem(BuildContext context, int realIndex) {
+    if (realIndex == 0) {
+      return _buildHeroBannerCard(
+        context,
+        badgeText: '🔥 Keep Going!',
+        titlePrefix: 'Daily Speed ',
+        titleHighlight: 'Challenge',
+        subtitle: '10 Mixed Questions • Test speed & accuracy',
+        buttonText: 'Start ➔',
+        illustrationType: 'trophy_3d',
+        gradientColors: const [Color(0xFF1E1B4B), Color(0xFF312E81), Color(0xFF4338CA)],
+        onTapButton: () => context.push('/gameplay', extra: {'mode': 'daily'}),
+      );
+    } else if (realIndex == 1) {
+      return _buildHeroBannerCard(
+        context,
+        badgeText: '⚔️ Split-Screen VS',
+        titlePrefix: '2-Player Duel ',
+        titleHighlight: 'Battle',
+        subtitle: 'Face-to-face territory battle with friends!',
+        buttonText: 'Play Duel ➔',
+        illustrationType: 'swords_3d',
+        gradientColors: const [Color(0xFF881337), Color(0xFFBE123C), Color(0xFFE11D48)],
+        onTapButton: () => context.push('/duel'),
+      );
+    } else {
+      return _buildHeroBannerCard(
+        context,
+        badgeText: '🍃 Zero Pressure',
+        titlePrefix: 'Zen Relaxed ',
+        titleHighlight: 'Mode',
+        subtitle: 'Untimed math practice with calming vibes.',
+        buttonText: 'Relax & Play ➔',
+        illustrationType: 'zen_3d',
+        gradientColors: const [Color(0xFF047857), Color(0xFF0D9488), Color(0xFF10B981)],
+        onTapButton: () => context.push('/zen'),
+      );
+    }
   }
 
   Widget _buildSectionHeader(BuildContext context, {required String title, Widget? trailing}) {
@@ -463,24 +599,35 @@ class HomeScreen extends ConsumerWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Material(
-          color: bg,
-          shape: const CircleBorder(),
-          elevation: 2,
-          shadowColor: color.withOpacity(0.3),
-          child: InkWell(
-            customBorder: const CircleBorder(),
-            onTap: () {
-              context.push('/gameplay', extra: {
-                'topic': topic,
-                'mode': 'practice',
-              });
-            },
-            child: Container(
-              width: 58,
-              height: 58,
-              alignment: Alignment.center,
-              child: Illustration3D(type: iconType, size: 40),
+        Container(
+          width: 62,
+          height: 62,
+          decoration: BoxDecoration(
+            color: bg,
+            shape: BoxShape.circle,
+            border: Border.all(color: Colors.white.withOpacity(0.8), width: 2),
+            boxShadow: [
+              BoxShadow(
+                color: color.withOpacity(0.3),
+                blurRadius: 12,
+                offset: const Offset(0, 5),
+              ),
+            ],
+          ),
+          child: Material(
+            color: Colors.transparent,
+            shape: const CircleBorder(),
+            child: InkWell(
+              customBorder: const CircleBorder(),
+              onTap: () {
+                context.push('/gameplay', extra: {
+                  'topic': topic,
+                  'mode': 'practice',
+                });
+              },
+              child: Center(
+                child: Illustration3D(type: iconType, size: 42),
+              ),
             ),
           ),
         ),
@@ -513,11 +660,14 @@ class HomeScreen extends ConsumerWidget {
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(20),
+        border: Border(
+          top: BorderSide(color: Colors.white.withOpacity(0.3), width: 1.5),
+        ),
         boxShadow: [
           BoxShadow(
-            color: gradientColors.first.withOpacity(0.3),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
+            color: gradientColors.first.withOpacity(0.35),
+            blurRadius: 12,
+            offset: const Offset(0, 5),
           ),
         ],
       ),
@@ -597,11 +747,14 @@ class HomeScreen extends ConsumerWidget {
       decoration: BoxDecoration(
         gradient: LinearGradient(colors: gradientColors),
         borderRadius: BorderRadius.circular(18),
+        border: Border(
+          top: BorderSide(color: Colors.white.withOpacity(0.3), width: 1.5),
+        ),
         boxShadow: [
           BoxShadow(
-            color: gradientColors.first.withOpacity(0.25),
+            color: gradientColors.first.withOpacity(0.3),
             blurRadius: 10,
-            offset: const Offset(0, 3),
+            offset: const Offset(0, 4),
           ),
         ],
       ),
@@ -665,7 +818,7 @@ class HomeScreen extends ConsumerWidget {
     required String illustrationType,
     required Color btnColor,
     required String topic,
-    required String watermarkSymbol,
+    required List<String> watermarkSymbols,
   }) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final cardBgColor = isDark ? AppColors.darkCardSurface : btnColor.withOpacity(0.06);
@@ -675,31 +828,59 @@ class HomeScreen extends ConsumerWidget {
         color: cardBgColor,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: btnColor.withOpacity(0.3),
+          color: btnColor.withOpacity(0.35),
           width: 1.5,
         ),
         boxShadow: [
           BoxShadow(
-            color: btnColor.withOpacity(isDark ? 0.2 : 0.08),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
+            color: btnColor.withOpacity(isDark ? 0.2 : 0.1),
+            blurRadius: 14,
+            offset: const Offset(0, 5),
           ),
         ],
       ),
       child: Stack(
         children: [
-          Positioned(
-            right: 12,
-            top: 8,
-            child: Text(
-              watermarkSymbol,
-              style: TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.w900,
-                color: btnColor.withOpacity(0.14),
+          // Multiple Scattered Background Math Watermark Symbols
+          if (watermarkSymbols.isNotEmpty)
+            Positioned(
+              right: 12,
+              top: 8,
+              child: Text(
+                watermarkSymbols[0],
+                style: TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.w900,
+                  color: btnColor.withOpacity(0.14),
+                ),
               ),
             ),
-          ),
+          if (watermarkSymbols.length > 1)
+            Positioned(
+              right: 48,
+              top: 36,
+              child: Text(
+                watermarkSymbols[1],
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w900,
+                  color: btnColor.withOpacity(0.10),
+                ),
+              ),
+            ),
+          if (watermarkSymbols.length > 2)
+            Positioned(
+              right: 18,
+              bottom: 48,
+              child: Text(
+                watermarkSymbols[2],
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w900,
+                  color: btnColor.withOpacity(0.08),
+                ),
+              ),
+            ),
           Material(
             color: Colors.transparent,
             child: InkWell(
@@ -719,7 +900,7 @@ class HomeScreen extends ConsumerWidget {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Illustration3D(type: illustrationType, size: 55),
+                        Illustration3D(type: illustrationType, size: 40),
                       ],
                     ),
                     Column(
@@ -751,8 +932,17 @@ class HomeScreen extends ConsumerWidget {
                       padding: const EdgeInsets.symmetric(vertical: 8),
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
-                        color: btnColor,
+                        gradient: LinearGradient(
+                          colors: [btnColor, btnColor.withOpacity(0.85)],
+                        ),
                         borderRadius: BorderRadius.circular(12),
+                        boxShadow: [
+                          BoxShadow(
+                            color: btnColor.withOpacity(0.3),
+                            blurRadius: 6,
+                            offset: const Offset(0, 3),
+                          ),
+                        ],
                       ),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,

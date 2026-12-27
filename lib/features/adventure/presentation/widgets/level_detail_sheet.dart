@@ -58,7 +58,7 @@ class LevelDetailSheet extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       level.title,
-                      style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
                             fontWeight: FontWeight.bold,
                           ),
                     ),
@@ -143,7 +143,7 @@ class LevelDetailSheet extends StatelessWidget {
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
               ),
               child: Text(
-                isUnlocked ? 'Start Level' : 'Locked (Complete Previous Level)',
+                isUnlocked ? 'Start Level ➔' : 'Locked (Complete Level ${level.levelNumber - 1})',
                 style: const TextStyle(
                   color: Colors.white,
                   fontSize: 16,
