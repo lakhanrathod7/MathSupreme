@@ -1,84 +1,116 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import '../../../../core/constants/app_colors.dart';
-import '../../../../core/shared_widgets/math_background.dart';
-import '../../../../core/theme/app_theme.dart';
 
-class SquaresListScreen extends StatefulWidget {
+import '../../../../core/constants/app_colors.dart';
+import '../../../../core/providers/user_provider.dart';
+import '../../../../core/shared_widgets/math_background.dart';
+import '../../../../core/shared_widgets/neumorphic_3d_card.dart';
+
+class SquaresListScreen extends ConsumerStatefulWidget {
   const SquaresListScreen({super.key});
 
   @override
-  State<SquaresListScreen> createState() => _SquaresListScreenState();
+  ConsumerState<SquaresListScreen> createState() => _SquaresListScreenState();
 }
 
-class _SquaresListScreenState extends State<SquaresListScreen> {
+class _SquaresListScreenState extends ConsumerState<SquaresListScreen> {
   bool _isSearching = false;
   String _searchQuery = '';
-  int _squaresRange = 0; // 0: All, 1: 1-25, 2: 26-50, 3: 51-75, 4: 76-100
+
+  int _squaresRange = 0;
   int _rootsRange = 0;
 
-  List<int> get _filteredSquares {
-    List<int> list = List.generate(100, (index) => index + 1); // 1 to 100
+  static const List<(int, int)> _ranges = [
+    (1, 100),
+    (1, 25),
+    (26, 50),
+    (51, 75),
+    (76, 100),
+  ];
 
-    if (_squaresRange == 1) list = list.where((n) => n >= 1 && n <= 25).toList();
-    if (_squaresRange == 2) list = list.where((n) => n >= 26 && n <= 50).toList();
-    if (_squaresRange == 3) list = list.where((n) => n >= 51 && n <= 75).toList();
-    if (_squaresRange == 4) list = list.where((n) => n >= 76 && n <= 100).toList();
+  List<int> _filterNumbers(int range) {
+    final (min, max) = _ranges[range];
 
-    if (_searchQuery.trim().isNotEmpty) {
-      final queryNum = int.tryParse(_searchQuery.trim());
-      if (queryNum != null) {
-        list = list.where((n) => n == queryNum || (n * n).toString().contains(_searchQuery.trim()) || n.toString().contains(_searchQuery.trim())).toList();
-      } else {
-        list = list.where((n) => n.toString().contains(_searchQuery.trim())).toList();
-      }
+    var list = List.generate(100, (index) => index + 1)
+        .where((number) => number >= min && number <= max)
+        .toList();
+
+    final query = _searchQuery.trim();
+
+    if (query.isNotEmpty) {
+      list = list.where((number) {
+        return number.toString().contains(query) ||
+            (number * number).toString().contains(query);
+      }).toList();
     }
+
     return list;
   }
 
-  List<int> get _filteredRoots {
-    List<int> list = List.generate(100, (index) => index + 1); // 1 to 100
+  List<int> get _filteredSquares => _filterNumbers(_squaresRange);
 
-    if (_rootsRange == 1) list = list.where((n) => n >= 1 && n <= 25).toList();
-    if (_rootsRange == 2) list = list.where((n) => n >= 26 && n <= 50).toList();
-    if (_rootsRange == 3) list = list.where((n) => n >= 51 && n <= 75).toList();
-    if (_rootsRange == 4) list = list.where((n) => n >= 76 && n <= 100).toList();
-
-    if (_searchQuery.trim().isNotEmpty) {
-      final queryNum = int.tryParse(_searchQuery.trim());
-      if (queryNum != null) {
-        list = list.where((n) => n == queryNum || (n * n).toString().contains(_searchQuery.trim()) || n.toString().contains(_searchQuery.trim())).toList();
-      } else {
-        list = list.where((n) => n.toString().contains(_searchQuery.trim())).toList();
-      }
-    }
-    return list;
-  }
+  List<int> get _filteredRoots => _filterNumbers(_rootsRange);
 
   @override
   Widget build(BuildContext context) {
+    final user = ref.watch(userProvider);
+    final notifier = ref.read(userProvider.notifier);
+
+    final isDark = user.isDarkMode;
+
+    final foreground = isDark ? Colors.white : AppColors.darkNavy;
+    final background = isDark ? AppColors.darkBackground : AppColors.lightBackground;
+
     return DefaultTabController(
       length: 2,
       child: Scaffold(
+        backgroundColor: background,
         appBar: AppBar(
+          backgroundColor: background,
+          surfaceTintColor: Colors.transparent,
+          elevation: 0,
+          scrolledUnderElevation: 0,
           leading: IconButton(
-            icon: const Icon(Icons.arrow_back_ios_new_rounded),
+            icon: Icon(
+              Icons.arrow_back_ios_new_rounded,
+              color: foreground,
+              size: 20,
+            ),
             onPressed: () => context.pop(),
           ),
           title: _isSearching
               ? TextField(
                   autofocus: true,
                   keyboardType: TextInputType.number,
-                  onChanged: (val) => setState(() => _searchQuery = val),
-                  decoration: const InputDecoration(
-                    hintText: 'Search number (1 to 100)...',
+                  style: TextStyle(
+                    color: foreground,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  onChanged: (value) {
+                    setState(() => _searchQuery = value);
+                  },
+                  decoration: InputDecoration(
+                    hintText: 'Search number or square...',
+                    hintStyle: TextStyle(
+                      color: isDark ? AppColors.darkSecondaryText : AppColors.secondaryText,
+                      fontSize: 14,
+                    ),
                     border: InputBorder.none,
                   ),
                 )
-              : const Text('Squares & Square Roots'),
+              : Text(
+                  'Squares & Roots',
+                  style: TextStyle(
+                    color: foreground,
+                    fontSize: 19,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.4,
+                  ),
+                ),
           actions: [
             IconButton(
-              icon: Icon(_isSearching ? Icons.close_rounded : Icons.search_rounded),
               tooltip: 'Search',
               onPressed: () {
                 setState(() {
@@ -86,53 +118,105 @@ class _SquaresListScreenState extends State<SquaresListScreen> {
                   if (!_isSearching) _searchQuery = '';
                 });
               },
+              icon: Icon(
+                _isSearching ? Icons.close_rounded : Icons.search_rounded,
+                color: foreground,
+              ),
             ),
             IconButton(
-              icon: const Icon(Icons.quiz_outlined),
-              tooltip: 'Practice Quiz',
+              tooltip: 'Practice quiz',
               onPressed: () {
-                context.push('/gameplay', extra: {
-                  'topic': 'Squares & Roots',
-                  'mode': 'practice',
-                });
+                context.push(
+                  '/gameplay',
+                  extra: {
+                    'topic': 'Squares & Roots',
+                    'mode': 'practice',
+                  },
+                );
               },
+              icon: Icon(
+                Icons.quiz_outlined,
+                color: foreground,
+              ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: 4),
           ],
-          bottom: TabBar(
-            indicatorColor: AppColors.accentPurple,
-            labelColor: AppColors.accentPurple,
-            unselectedLabelColor: AppColors.secondaryText,
-            indicatorWeight: 3,
-            tabs: const [
-              Tab(
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text('x²', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-                    SizedBox(width: 8),
-                    Text('Squares (1–100)'),
+          bottom: PreferredSize(
+            preferredSize: const Size.fromHeight(56),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Container(
+                height: 46,
+                decoration: BoxDecoration(
+                  color: isDark ? AppColors.darkCardSurface : const Color(0xFFEEF0F7),
+                  borderRadius: BorderRadius.circular(15),
+                ),
+                child: TabBar(
+                  indicatorSize: TabBarIndicatorSize.tab,
+                  dividerColor: Colors.transparent,
+                  indicator: BoxDecoration(
+                    color: isDark ? const Color(0xFF34415B) : Colors.white,
+                    borderRadius: BorderRadius.circular(12),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(
+                          isDark ? 0.12 : 0.06,
+                        ),
+                        blurRadius: 5,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
+                  ),
+                  labelColor: isDark ? Colors.white : AppColors.primaryBlue,
+                  unselectedLabelColor: isDark ? AppColors.darkSecondaryText : AppColors.secondaryText,
+                  labelStyle: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w800,
+                  ),
+                  tabs: const [
+                    Tab(
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            'x²',
+                            style: TextStyle(
+                              fontSize: 19,
+                              fontWeight: FontWeight.w900,
+                            ),
+                          ),
+                          SizedBox(width: 7),
+                          Text('Squares'),
+                        ],
+                      ),
+                    ),
+                    Tab(
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            '√x',
+                            style: TextStyle(
+                              fontSize: 19,
+                              fontWeight: FontWeight.w900,
+                            ),
+                          ),
+                          SizedBox(width: 7),
+                          Text('Square Roots'),
+                        ],
+                      ),
+                    ),
                   ],
                 ),
               ),
-              Tab(
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text('√x', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-                    SizedBox(width: 8),
-                    Text('Square Roots'),
-                  ],
-                ),
-              ),
-            ],
+            ),
           ),
         ),
         body: MathBackground(
           child: TabBarView(
             children: [
-              _buildSquaresTab(context),
-              _buildRootsTab(context),
+              _buildSquaresTab(context, isDark),
+              _buildRootsTab(context, isDark),
             ],
           ),
         ),
@@ -140,66 +224,45 @@ class _SquaresListScreenState extends State<SquaresListScreen> {
     );
   }
 
-  Widget _buildSquaresTab(BuildContext context) {
+  // SQUARES TAB
+
+  Widget _buildSquaresTab(BuildContext context, bool isDark) {
     final numbers = _filteredSquares;
 
     return SafeArea(
       child: Column(
         children: [
-          const SizedBox(height: 8),
-
-          // Filter Chips
-          SizedBox(
-            height: 38,
-            child: ListView(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              children: [
-                _buildSquaresChip(0, 'All (1–100)'),
-                _buildSquaresChip(1, '1–25'),
-                _buildSquaresChip(2, '26–50'),
-                _buildSquaresChip(3, '51–75'),
-                _buildSquaresChip(4, '76–100'),
-              ],
-            ),
+          const SizedBox(height: 15),
+          _buildRangeFilters(
+            selectedRange: _squaresRange,
+            accentColor: const Color(0xFF7041D9),
+            isDark: isDark,
+            onSelected: (index) {
+              setState(() => _squaresRange = index);
+            },
           ),
-          const SizedBox(height: 8),
-
-          // Ultra Compact 3-Column Grid
+          const SizedBox(height: 12),
           Expanded(
             child: numbers.isEmpty
-                ? const Center(child: Text('No match found.'))
+                ? _buildEmptyState(isDark)
                 : GridView.builder(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    physics: const BouncingScrollPhysics(),
+                    padding: const EdgeInsets.fromLTRB(16, 7, 16, 26),
                     gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                       crossAxisCount: 3,
-                      childAspectRatio: 2.2,
-                      crossAxisSpacing: 8,
-                      mainAxisSpacing: 8,
+                      childAspectRatio: 2.1,
+                      crossAxisSpacing: 12,
+                      mainAxisSpacing: 15,
                     ),
                     itemCount: numbers.length,
                     itemBuilder: (context, index) {
                       final number = numbers[index];
                       final square = number * number;
+                      final cardColor = AppColors.getTable3DColor(number - 1);
 
-                      return Card(
-                        margin: EdgeInsets.zero,
-                        child: InkWell(
-                          borderRadius: BorderRadius.circular(12),
-                          onTap: () {
-                            context.push('/squares/detail', extra: {'type': 'square', 'number': number});
-                          },
-                          child: Center(
-                            child: Text(
-                              '$number² = $square',
-                              style: AppTheme.numericTextStyle.copyWith(
-                                fontSize: 13,
-                                fontWeight: FontWeight.bold,
-                                color: Theme.of(context).textTheme.bodyLarge?.color,
-                              ),
-                            ),
-                          ),
-                        ),
+                      return _buildNumberCard(
+                        baseColor: cardColor,
+                        equation: '$number² = $square',
                       );
                     },
                   ),
@@ -209,66 +272,45 @@ class _SquaresListScreenState extends State<SquaresListScreen> {
     );
   }
 
-  Widget _buildRootsTab(BuildContext context) {
+  // SQUARE ROOTS TAB
+
+  Widget _buildRootsTab(BuildContext context, bool isDark) {
     final numbers = _filteredRoots;
 
     return SafeArea(
       child: Column(
         children: [
-          const SizedBox(height: 8),
-
-          // Filter Chips
-          SizedBox(
-            height: 38,
-            child: ListView(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              children: [
-                _buildRootsChip(0, 'All (1–100)'),
-                _buildRootsChip(1, '1–25'),
-                _buildRootsChip(2, '26–50'),
-                _buildRootsChip(3, '51–75'),
-                _buildRootsChip(4, '76–100'),
-              ],
-            ),
+          const SizedBox(height: 15),
+          _buildRangeFilters(
+            selectedRange: _rootsRange,
+            accentColor: const Color(0xFF0891B2),
+            isDark: isDark,
+            onSelected: (index) {
+              setState(() => _rootsRange = index);
+            },
           ),
-          const SizedBox(height: 8),
-
-          // Ultra Compact 3-Column Grid
+          const SizedBox(height: 12),
           Expanded(
             child: numbers.isEmpty
-                ? const Center(child: Text('No match found.'))
+                ? _buildEmptyState(isDark)
                 : GridView.builder(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    physics: const BouncingScrollPhysics(),
+                    padding: const EdgeInsets.fromLTRB(16, 7, 16, 26),
                     gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                       crossAxisCount: 3,
-                      childAspectRatio: 2.2,
-                      crossAxisSpacing: 8,
-                      mainAxisSpacing: 8,
+                      childAspectRatio: 2.1,
+                      crossAxisSpacing: 12,
+                      mainAxisSpacing: 15,
                     ),
                     itemCount: numbers.length,
                     itemBuilder: (context, index) {
                       final number = numbers[index];
                       final square = number * number;
+                      final cardColor = AppColors.getTable3DColor(number - 1);
 
-                      return Card(
-                        margin: EdgeInsets.zero,
-                        child: InkWell(
-                          borderRadius: BorderRadius.circular(12),
-                          onTap: () {
-                            context.push('/squares/detail', extra: {'type': 'root', 'number': number});
-                          },
-                          child: Center(
-                            child: Text(
-                              '√$square = $number',
-                              style: AppTheme.numericTextStyle.copyWith(
-                                fontSize: 13,
-                                fontWeight: FontWeight.bold,
-                                color: Theme.of(context).textTheme.bodyLarge?.color,
-                              ),
-                            ),
-                          ),
-                        ),
+                      return _buildNumberCard(
+                        baseColor: cardColor,
+                        equation: '√$square = $number',
                       );
                     },
                   ),
@@ -278,30 +320,172 @@ class _SquaresListScreenState extends State<SquaresListScreen> {
     );
   }
 
-  Widget _buildSquaresChip(int index, String label) {
-    final isSelected = _squaresRange == index;
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 3),
-      child: ChoiceChip(
-        selected: isSelected,
-        label: Text(label, style: const TextStyle(fontSize: 11)),
-        selectedColor: AppColors.accentPurple,
-        labelStyle: TextStyle(color: isSelected ? Colors.white : null),
-        onSelected: (_) => setState(() => _squaresRange = index),
+  // REUSABLE 3D NUMBER CARD WITH PURE WHITE HIGH-CONTRAST TEXT
+
+  Widget _buildNumberCard({
+    required Color baseColor,
+    required String equation,
+  }) {
+    return Neumorphic3DCard(
+      baseColor: baseColor,
+      borderRadius: 18,
+      child: Text(
+        equation,
+        textAlign: TextAlign.center,
+        style: const TextStyle(
+          fontSize: 14,
+          fontWeight: FontWeight.w900,
+          color: Colors.white,
+          letterSpacing: 0.1,
+          shadows: [
+            Shadow(
+              color: Colors.black54,
+              offset: Offset(0, 1.5),
+              blurRadius: 3,
+            ),
+          ],
+        ),
       ),
     );
   }
 
-  Widget _buildRootsChip(int index, String label) {
-    final isSelected = _rootsRange == index;
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 3),
-      child: ChoiceChip(
-        selected: isSelected,
-        label: Text(label, style: const TextStyle(fontSize: 11)),
-        selectedColor: const Color(0xFF0284C7),
-        labelStyle: TextStyle(color: isSelected ? Colors.white : null),
-        onSelected: (_) => setState(() => _rootsRange = index),
+  // RANGE FILTERS
+
+  Widget _buildRangeFilters({
+    required int selectedRange,
+    required Color accentColor,
+    required bool isDark,
+    required ValueChanged<int> onSelected,
+  }) {
+    const labels = [
+      'All (1–100)',
+      '1–25',
+      '26–50',
+      '51–75',
+      '76–100',
+    ];
+
+    return SizedBox(
+      height: 40,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        itemCount: labels.length,
+        separatorBuilder: (_, __) => const SizedBox(width: 8),
+        itemBuilder: (context, index) {
+          final isSelected = selectedRange == index;
+
+          return GestureDetector(
+            onTap: () => onSelected(index),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
+              curve: Curves.easeOutCubic,
+              padding: const EdgeInsets.symmetric(
+                horizontal: 14,
+                vertical: 9,
+              ),
+              decoration: BoxDecoration(
+                color: isSelected
+                    ? accentColor
+                    : isDark
+                        ? AppColors.darkCardSurface
+                        : Colors.white,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: isSelected
+                      ? accentColor
+                      : isDark
+                          ? AppColors.darkBorder
+                          : AppColors.lightBorder,
+                ),
+                boxShadow: [
+                  if (isSelected)
+                    BoxShadow(
+                      color: accentColor.withOpacity(0.20),
+                      blurRadius: 8,
+                      offset: const Offset(0, 3),
+                    ),
+                ],
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (isSelected) ...[
+                    const Icon(
+                      Icons.check_rounded,
+                      size: 14,
+                      color: Colors.white,
+                    ),
+                    const SizedBox(width: 5),
+                  ],
+                  Text(
+                    labels[index],
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w800,
+                      color: isSelected
+                          ? Colors.white
+                          : isDark
+                              ? Colors.white
+                              : AppColors.darkNavy,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  // EMPTY STATE
+
+  Widget _buildEmptyState(bool isDark) {
+    final secondaryColor = isDark
+        ? AppColors.darkSecondaryText
+        : AppColors.secondaryText;
+
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                color: isDark ? AppColors.darkCardSurface : Colors.white,
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
+                ),
+              ),
+              child: Icon(
+                Icons.search_off_rounded,
+                size: 38,
+                color: secondaryColor,
+              ),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              'No matching numbers found',
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w800,
+                color: isDark ? Colors.white : AppColors.darkNavy,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              'Try another number or range.',
+              style: TextStyle(
+                fontSize: 12,
+                color: secondaryColor,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

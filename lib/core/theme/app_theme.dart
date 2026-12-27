@@ -1,14 +1,17 @@
+
 import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+
 import '../constants/app_colors.dart';
 
 class AppTheme {
   AppTheme._();
 
   static TextStyle get numericTextStyle => GoogleFonts.plusJakartaSans(
-        fontFeatures: const [FontFeature.tabularFigures()],
-      );
+    fontFeatures: const [FontFeature.tabularFigures()],
+  );
 
   static ThemeData lightTheme = ThemeData(
     useMaterial3: true,
@@ -23,7 +26,9 @@ class AppTheme {
       onSecondary: Colors.white,
       onSurface: AppColors.darkNavy,
     ),
-    textTheme: GoogleFonts.plusJakartaSansTextTheme(ThemeData.light().textTheme).copyWith(
+    textTheme: GoogleFonts.plusJakartaSansTextTheme(
+      ThemeData.light().textTheme,
+    ).copyWith(
       displayLarge: GoogleFonts.plusJakartaSans(
         color: AppColors.darkNavy,
         fontWeight: FontWeight.bold,
@@ -50,15 +55,21 @@ class AppTheme {
       elevation: 0,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: AppColors.lightBorder, width: 1),
+        side: const BorderSide(
+          color: AppColors.lightBorder,
+          width: 1,
+        ),
       ),
     ),
     appBarTheme: AppBarTheme(
       backgroundColor: AppColors.lightBackground,
+      surfaceTintColor: Colors.transparent,
       elevation: 0,
       scrolledUnderElevation: 0,
       centerTitle: false,
-      iconTheme: const IconThemeData(color: AppColors.darkNavy),
+      iconTheme: const IconThemeData(
+        color: AppColors.darkNavy,
+      ),
       titleTextStyle: GoogleFonts.plusJakartaSans(
         color: AppColors.darkNavy,
         fontSize: 20,
@@ -70,7 +81,7 @@ class AppTheme {
       selectedItemColor: AppColors.primaryBlue,
       unselectedItemColor: AppColors.secondaryText,
       type: BottomNavigationBarType.fixed,
-      elevation: 8,
+      elevation: 4,
     ),
   );
 
@@ -86,7 +97,9 @@ class AppTheme {
       onPrimary: Colors.white,
       onSurface: Colors.white,
     ),
-    textTheme: GoogleFonts.plusJakartaSansTextTheme(ThemeData.dark().textTheme).copyWith(
+    textTheme: GoogleFonts.plusJakartaSansTextTheme(
+      ThemeData.dark().textTheme,
+    ).copyWith(
       displayLarge: GoogleFonts.plusJakartaSans(
         color: Colors.white,
         fontWeight: FontWeight.bold,
@@ -105,7 +118,7 @@ class AppTheme {
         color: Colors.white,
       ),
       bodyMedium: GoogleFonts.plusJakartaSans(
-        color: AppColors.secondaryText,
+        color: AppColors.darkSecondaryText,
       ),
     ),
     cardTheme: CardThemeData(
@@ -113,15 +126,21 @@ class AppTheme {
       elevation: 0,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: AppColors.darkBorder, width: 1),
+        side: const BorderSide(
+          color: AppColors.darkBorder,
+          width: 1,
+        ),
       ),
     ),
     appBarTheme: AppBarTheme(
       backgroundColor: AppColors.darkBackground,
+      surfaceTintColor: Colors.transparent,
       elevation: 0,
       scrolledUnderElevation: 0,
       centerTitle: false,
-      iconTheme: const IconThemeData(color: Colors.white),
+      iconTheme: const IconThemeData(
+        color: Colors.white,
+      ),
       titleTextStyle: GoogleFonts.plusJakartaSans(
         color: Colors.white,
         fontSize: 20,
@@ -131,9 +150,9 @@ class AppTheme {
     bottomNavigationBarTheme: const BottomNavigationBarThemeData(
       backgroundColor: AppColors.darkCardSurface,
       selectedItemColor: AppColors.primaryBlue,
-      unselectedItemColor: AppColors.secondaryText,
+      unselectedItemColor: AppColors.darkSecondaryText,
       type: BottomNavigationBarType.fixed,
-      elevation: 8,
+      elevation: 4,
     ),
   );
 }

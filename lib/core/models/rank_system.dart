@@ -50,8 +50,8 @@ class RankSystem {
         endLevel: 50,
         totalLevelsInRank: 50,
         icon: Icons.shield_outlined,
-        primaryColor: Color(0xFF64748B),
-        badgeColor: Color(0xFF94A3B8),
+        primaryColor: Colors.deepPurple,
+        badgeColor: Colors.deepPurpleAccent,
       );
     } else if (levelNumber <= 110) {
       return const RankInfo(

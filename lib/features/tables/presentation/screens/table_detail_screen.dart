@@ -1,10 +1,13 @@
-import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
-import '../../../../core/constants/app_colors.dart';
-import '../../../../core/shared_widgets/math_background.dart';
-import '../../../../core/theme/app_theme.dart';
 
-class TableDetailScreen extends StatelessWidget {
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../../core/constants/app_colors.dart';
+import '../../../../core/providers/user_provider.dart';
+import '../../../../core/shared_widgets/neumorphic_3d_card.dart';
+
+class TableDetailScreen extends ConsumerWidget {
   final int tableNumber;
 
   const TableDetailScreen({
@@ -12,190 +15,362 @@ class TableDetailScreen extends StatelessWidget {
     required this.tableNumber,
   });
 
+  static const int _totalMultipliers = 20;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final user = ref.watch(userProvider);
+    final notifier = ref.read(userProvider.notifier);
+    final isDark = user.isDarkMode;
+
+    final foreground = isDark ? Colors.white : AppColors.darkNavy;
+    final background = isDark
+        ? AppColors.darkBackground
+        : AppColors.lightBackground;
+
     return Scaffold(
+      backgroundColor: background,
       appBar: AppBar(
+        backgroundColor: background,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        scrolledUnderElevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded),
+          icon: Icon(
+            Icons.arrow_back_ios_new_rounded,
+            color: foreground,
+          ),
           onPressed: () => context.pop(),
         ),
-        title: Text('Table of $tableNumber'),
+        title: Text(
+          'Table of $tableNumber',
+          style: TextStyle(
+            color: foreground,
+            fontSize: 20,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
       ),
-      body: MathBackground(
-        child: SafeArea(
-          child: Column(
-            children: [
-              // Clean Header Card
-              Container(
-                width: double.infinity,
-                margin: const EdgeInsets.all(16),
-                padding: const EdgeInsets.all(18),
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFF2563EB), Color(0xFF172554)],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
+
+      body: SafeArea(
+        top: false,
+        child: Column(
+          children: [
+            const SizedBox(height: 5),
+
+            // Compact game options
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: _buildModeCard(
+                      title: 'Practice Quiz',
+                      subtitle: 'Learn at your pace',
+                      icon: Icons.school_rounded,
+                      color: const Color(0xFF7041D9),
+                      isDark: isDark,
+                      onTap: () => _openGame(context, 'practice'),
+                    ),
                   ),
-                  borderRadius: BorderRadius.circular(20),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: _buildModeCard(
+                      title: 'Speed Challenge',
+                      subtitle: '60 second challenge',
+                      icon: Icons.bolt_rounded,
+                      color: const Color(0xFFF07819),
+                      isDark: isDark,
+                      onTap: () => _openGame(context, 'timed'),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            const SizedBox(height: 19),
+
+            // Table heading
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 19),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.functions_rounded,
+                    size: 21,
+                    color: foreground,
+                  ),
+                  const SizedBox(width: 9),
+                  Text(
+                    'Multiplication Table',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w800,
+                      color: foreground,
+                    ),
+                  ),
+                  const Spacer(),
+                  Text(
+                    '1–$_totalMultipliers',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: isDark
+                          ? Colors.white60
+                          : AppColors.secondaryText,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            const SizedBox(height: 12),
+
+            // One equation per row
+            Expanded(
+              child: ListView.separated(
+                physics: const BouncingScrollPhysics(),
+                padding: const EdgeInsets.fromLTRB(18, 2, 18, 20),
+                itemCount: _totalMultipliers,
+                separatorBuilder: (_, __) =>
+                const SizedBox(height: 10),
+                itemBuilder: (context, index) {
+                  final multiplier = index + 1;
+                  final result = tableNumber * multiplier;
+
+                  return _buildEquationCard(
+                    multiplier: multiplier,
+                    result: result,
+                    color: AppColors.getTable3DColor(index),
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // COMPACT GAME OPTIONS
+
+  Widget _buildModeCard({
+    required String title,
+    required String subtitle,
+    required IconData icon,
+    required Color color,
+    required bool isDark,
+    required VoidCallback onTap,
+  }) {
+    return Material(
+      color: Colors.transparent,
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: Ink(
+          height: 68,
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          decoration: BoxDecoration(
+            color: isDark
+                ? AppColors.darkCardSurface
+                : Colors.white,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: isDark
+                  ? AppColors.darkBorder
+                  : const Color(0xFFECEAF0),
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(
+                  isDark ? 0.12 : 0.045,
                 ),
+                blurRadius: 8,
+                offset: const Offset(0, 3),
+              ),
+            ],
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: color.withOpacity(0.13),
+                  borderRadius: BorderRadius.circular(11),
+                ),
+                child: Icon(
+                  icon,
+                  color: color,
+                  size: 20,
+                ),
+              ),
+              const SizedBox(width: 9),
+              Expanded(
                 child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          'Multiplication Table of $tableNumber',
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.2),
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: Text(
-                            '$tableNumber × 10 = ${tableNumber * 10}',
-                            style: AppTheme.numericTextStyle.copyWith(
-                              color: Colors.white,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 12,
-                            ),
-                          ),
-                        ),
-                      ],
+                    Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w800,
+                        color: isDark
+                            ? Colors.white
+                            : AppColors.darkNavy,
+                      ),
                     ),
-                    const SizedBox(height: 14),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: ElevatedButton.icon(
-                            icon: const Icon(Icons.quiz_outlined, size: 18),
-                            label: const Text('Practice Quiz'),
-                            onPressed: () {
-                              context.push('/gameplay', extra: {
-                                'topic': 'Multiplication Tables (1–20)',
-                                'tableNumber': tableNumber,
-                                'mode': 'practice',
-                              });
-                            },
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: AppColors.rewardGold,
-                              foregroundColor: AppColors.darkNavy,
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: OutlinedButton.icon(
-                            icon: const Icon(Icons.timer_outlined, size: 18, color: Colors.white),
-                            label: const Text('60s Speed Game', style: TextStyle(color: Colors.white)),
-                            onPressed: () {
-                              context.push('/gameplay', extra: {
-                                'topic': 'Multiplication Tables (1–20)',
-                                'tableNumber': tableNumber,
-                                'mode': 'timed',
-                              });
-                            },
-                            style: OutlinedButton.styleFrom(
-                              side: const BorderSide(color: Colors.white54),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                            ),
-                          ),
-                        ),
-                      ],
+                    const SizedBox(height: 3),
+                    Text(
+                      subtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 9,
+                        fontWeight: FontWeight.w500,
+                        color: isDark
+                            ? Colors.white60
+                            : AppColors.secondaryText,
+                      ),
                     ),
                   ],
                 ),
               ),
-
-              // Clean Rows 1 to 20
-              Expanded(
-                child: ListView.builder(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  itemCount: 20,
-                  itemBuilder: (context, index) {
-                    final multiplier = index + 1;
-                    final result = tableNumber * multiplier;
-                    final isEvenRow = index % 2 == 0;
-
-                    return Container(
-                      margin: const EdgeInsets.only(bottom: 8),
-                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-                      decoration: BoxDecoration(
-                        color: isEvenRow
-                            ? Theme.of(context).cardTheme.color
-                            : (Theme.of(context).brightness == Brightness.dark
-                                ? AppColors.darkBackground.withOpacity(0.5)
-                                : const Color(0xFFF1F5F9)),
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(
-                          color: Theme.of(context).brightness == Brightness.dark
-                              ? AppColors.darkBorder
-                              : AppColors.lightBorder,
-                          width: 1,
-                        ),
-                      ),
-                      child: Row(
-                        children: [
-                          Container(
-                            width: 30,
-                            alignment: Alignment.center,
-                            child: Text(
-                              '${index + 1}',
-                              style: const TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.bold,
-                                color: AppColors.secondaryText,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                          Text(
-                            '$tableNumber',
-                            style: AppTheme.numericTextStyle.copyWith(
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                              color: AppColors.primaryBlue,
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          const Text('×', style: TextStyle(fontSize: 18, color: AppColors.secondaryText)),
-                          const SizedBox(width: 12),
-                          Text(
-                            '$multiplier',
-                            style: AppTheme.numericTextStyle.copyWith(
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          const Spacer(),
-                          const Text('=', style: TextStyle(fontSize: 18, color: AppColors.secondaryText)),
-                          const SizedBox(width: 16),
-                          Text(
-                            '$result',
-                            style: AppTheme.numericTextStyle.copyWith(
-                              fontSize: 22,
-                              fontWeight: FontWeight.bold,
-                              color: AppColors.primaryBlue,
-                            ),
-                          ),
-                        ],
-                      ),
-                    );
-                  },
-                ),
+              Icon(
+                Icons.chevron_right_rounded,
+                size: 17,
+                color: color,
               ),
             ],
           ),
         ),
       ),
+    );
+  }
+
+  // EQUATION CARD
+
+  Widget _buildEquationCard({
+    required int multiplier,
+    required int result,
+    required Color color,
+  }) {
+    return SizedBox(
+      height: 64,
+      child: Neumorphic3DCard(
+        baseColor: color,
+        borderRadius: 19,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 15),
+          child: Row(
+            children: [
+              // Step number
+              Container(
+                width: 32,
+                height: 32,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(0.20),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Text(
+                  '$multiplier',
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+
+              const SizedBox(width: 14),
+
+              // Equation
+              Expanded(
+                child: Center(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text.rich(
+                      TextSpan(
+                        children: [
+                          TextSpan(
+                            text: '$tableNumber',
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          const TextSpan(
+                            text: '  ×  ',
+                            style: TextStyle(
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                          TextSpan(
+                            text: '$multiplier',
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          const TextSpan(
+                            text: '  =  ',
+                            style: TextStyle(
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                          TextSpan(
+                            text: '$result',
+                            style: const TextStyle(
+                              fontSize: 25,
+                              fontWeight: FontWeight.w900,
+                            ),
+                          ),
+                        ],
+                      ),
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 21,
+                        letterSpacing: 0.2,
+                        shadows: [
+                          Shadow(
+                            color: Colors.black26,
+                            offset: Offset(0, 2),
+                            blurRadius: 3,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+
+              const SizedBox(width: 8),
+
+              Icon(
+                Icons.functions_rounded,
+                size: 19,
+                color: Colors.white.withOpacity(0.75),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  // GAME NAVIGATION
+
+  void _openGame(BuildContext context, String mode) {
+    context.push(
+      '/gameplay',
+      extra: {
+        'topic': 'Multiplication Tables (1–20)',
+        'tableNumber': tableNumber,
+        'mode': mode,
+      },
     );
   }
 }

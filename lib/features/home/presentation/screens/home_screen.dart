@@ -20,7 +20,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   int _currentPage = 0;
   Timer? _autoScrollTimer;
 
-  static const int _virtualInitialPage = 3000; // Start at large multiple of 3 for infinite loop
+  static const int _virtualInitialPage = 3000;
 
   @override
   void initState() {
@@ -51,6 +51,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final user = ref.watch(userProvider);
+    final notifier = ref.read(userProvider.notifier);
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
@@ -58,7 +59,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         titleSpacing: 20,
         title: Row(
           children: [
-            // Appbar M Logo Image or Stylized Ribbon
+            // Appbar M Logo Image
             Image.asset(
               'assets/images/appbar_m_logo.png',
               width: 36,
@@ -112,6 +113,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           ],
         ),
         actions: [
+          // Streak Counter
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
             decoration: BoxDecoration(
@@ -134,13 +136,38 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               ],
             ),
           ),
-          const SizedBox(width: 6),
-          IconButton(
-            icon: const Icon(Icons.settings_outlined),
-            tooltip: 'Settings',
-            onPressed: () => context.push('/profile'),
+          const SizedBox(width: 8),
+
+          // Dark and Light Theme Toggle Option (Replaced Settings Icon)
+          GestureDetector(
+            onTap: () => notifier.toggleDarkMode(),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+              decoration: BoxDecoration(
+                color: isDark ? const Color(0xFF1E293B) : const Color(0xFFFEF3C7),
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(
+                  color: isDark ? const Color(0xFF334155) : const Color(0xFFFDE68A),
+                ),
+              ),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.wb_sunny_rounded,
+                    size: 16,
+                    color: !isDark ? const Color(0xFFD97706) : Colors.grey,
+                  ),
+                  const SizedBox(width: 4),
+                  Icon(
+                    Icons.nightlight_round,
+                    size: 16,
+                    color: isDark ? const Color(0xFF818CF8) : Colors.grey,
+                  ),
+                ],
+              ),
+            ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 14),
         ],
       ),
 
@@ -156,7 +183,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           border: Border.all(color: Colors.white.withOpacity(0.6), width: 2.5),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF4F46E5 ).withOpacity(0.5),
+              color: const Color(0xFF4F46E5).withOpacity(0.5),
               blurRadius: 18,
               offset: const Offset(0, 6),
             ),
@@ -178,7 +205,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // 1. AUTO-SCROLLING 3D HERO BANNERS (COMPACT SLEEK HEIGHT, 3 CARDS)
+                // 1. AUTO-SCROLLING 3D HERO BANNERS
                 Column(
                   children: [
                     SizedBox(
@@ -199,7 +226,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         },
                       ),
                     ),
-
                     const SizedBox(height: 8),
 
                     // Page Indicator Dots
@@ -226,12 +252,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 // 2. QUICK PRACTICE SECTION
                 _buildSectionHeader(
                   context,
-                  title: 'Quick Practice',
-                  trailing: TextButton(
-                    onPressed: () => context.push('/gameplay', extra: {'mode': 'practice'}),
-                    child: const Text('Jump In ➔', style: TextStyle(color: AppColors.primaryBlue, fontWeight: FontWeight.bold, fontSize: 12)),
-                  ),
-                ),
+                  title: 'Quick Practice',),
                 const SizedBox(height: 12),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -293,9 +314,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 ),
                 const SizedBox(height: 28),
 
-                // 4. SPECIAL GAME MODES SECTION
-                _buildSectionHeader(context, title: 'Special Game Modes'),
+                // 4. SPECIAL GAME MODES SECTION WITH "Explore All ➔" ACTION HEADER
+                _buildSectionHeader(
+                  context,
+                  title: 'Special Game Modes',
+                  trailing: TextButton(
+                    onPressed: () => context.push('/games'),
+                    child: const Text('Explore All ➔', style: TextStyle(color: AppColors.primaryBlue, fontWeight: FontWeight.bold, fontSize: 12)),
+                  ),
+                ),
                 const SizedBox(height: 12),
+
+                // 4 Sleek 3D Special Game Mode Cards
                 Row(
                   children: [
                     Expanded(
@@ -349,88 +379,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         onTap: () => context.push('/custom-quiz'),
                       ),
                     ),
-
                   ],
                 ),
-                const SizedBox(height: 28),
-
-                // 5. MORE MINI-GAMES SECTION
-                _buildSectionHeader(
-                  context,
-                  title: 'More Mini-Games',
-                  trailing: TextButton(
-                    onPressed: () => context.push('/games'),
-                    child: const Text('Explore All ➔', style: TextStyle(color: AppColors.primaryBlue, fontWeight: FontWeight.bold, fontSize: 12)),
-                  ),
-                ),
-                const SizedBox(height: 12),
-
-                // 6 Cards Grid
-                GridView.count(
-                  crossAxisCount: 2,
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  crossAxisSpacing: 14,
-                  mainAxisSpacing: 14,
-                  childAspectRatio: 0.95,
-                  children: [
-                    _build3DMiniGameCard(
-                      context,
-                      title: 'Percentage Master',
-                      subtitle: 'Calculate percentages, discounts & more!',
-                      illustrationType: 'pie_chart_3d',
-                      btnColor: const Color(0xFF2563EB),
-                      topic: 'Percentage',
-                      watermarkSymbols: const ['%', '÷', '×'],
-                    ),
-                    _build3DMiniGameCard(
-                      context,
-                      title: 'Missing Number',
-                      subtitle: 'Find the missing term in math sequences.',
-                      illustrationType: 'question_box_3d',
-                      btnColor: const Color(0xFF10B981),
-                      topic: 'Missing Number',
-                      watermarkSymbols: const ['?', '+', '−'],
-                    ),
-                    _build3DMiniGameCard(
-                      context,
-                      title: 'True or False',
-                      subtitle: 'Is the equation correct?',
-                      illustrationType: 'balance_scale_3d',
-                      btnColor: const Color(0xFFEA580C),
-                      topic: 'True/False',
-                      watermarkSymbols: const ['=', '≠', '+'],
-                    ),
-                    _build3DMiniGameCard(
-                      context,
-                      title: 'Number Puzzle',
-                      subtitle: 'Squaring, roots and numbers.',
-                      illustrationType: 'math_puzzle_3d',
-                      btnColor: const Color(0xFF8B5CF6),
-                      topic: 'Squares',
-                      watermarkSymbols: const ['x²', '√', '%'],
-                    ),
-                    _build3DMiniGameCard(
-                      context,
-                      title: 'Speed Rush (60s)',
-                      subtitle: '60 seconds of maximum speed!',
-                      illustrationType: 'stopwatch_3d',
-                      btnColor: const Color(0xFF0D9488),
-                      topic: 'Mental Maths',
-                      watermarkSymbols: const ['⏱', '×', '+'],
-                    ),
-                    _build3DMiniGameCard(
-                      context,
-                      title: 'Mixed Maths Challenge',
-                      subtitle: 'Random questions across all topics.',
-                      illustrationType: 'dice_3d',
-                      btnColor: const Color(0xFF1D4ED8),
-                      topic: 'Mental Maths',
-                      watermarkSymbols: const ['🎲', '÷', '='],
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 100),
+                const SizedBox(height: 80),
               ],
             ),
           ),
@@ -460,7 +411,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(22),
-
       ),
       child: Stack(
         clipBehavior: Clip.none,
@@ -743,18 +693,22 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     required VoidCallback onTap,
   }) {
     return Container(
-      height: 70,
+      height: 74,
       decoration: BoxDecoration(
-        gradient: LinearGradient(colors: gradientColors),
-        borderRadius: BorderRadius.circular(18),
+        gradient: LinearGradient(
+          colors: gradientColors,
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(20),
         border: Border(
-          top: BorderSide(color: Colors.white.withOpacity(0.3), width: 1.5),
+          top: BorderSide(color: Colors.white.withOpacity(0.35), width: 1.5),
         ),
         boxShadow: [
           BoxShadow(
-            color: gradientColors.first.withOpacity(0.3),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
+            color: gradientColors.first.withOpacity(0.35),
+            blurRadius: 12,
+            offset: const Offset(0, 5),
           ),
         ],
       ),
@@ -762,7 +716,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         children: [
           Positioned.fill(
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(18),
+              borderRadius: BorderRadius.circular(20),
               child: Image.asset(
                 'assets/images/$bgImage.png',
                 fit: BoxFit.cover,
@@ -773,14 +727,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           Material(
             color: Colors.transparent,
             child: InkWell(
-              borderRadius: BorderRadius.circular(18),
+              borderRadius: BorderRadius.circular(20),
               onTap: onTap,
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 8.0),
+                padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 10.0),
                 child: Row(
                   children: [
-                    Illustration3D(type: illustrationType, size: 36),
-                    const SizedBox(width: 8),
+                    Illustration3D(type: illustrationType, size: 38),
+                    const SizedBox(width: 10),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -788,174 +742,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         children: [
                           Text(
                             title,
-                            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13),
+                            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
+                          const SizedBox(height: 2),
                           Text(
                             subtitle,
-                            style: const TextStyle(color: Colors.white70, fontSize: 10),
+                            style: const TextStyle(color: Colors.white70, fontSize: 10.5),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _build3DMiniGameCard(
-    BuildContext context, {
-    required String title,
-    required String subtitle,
-    required String illustrationType,
-    required Color btnColor,
-    required String topic,
-    required List<String> watermarkSymbols,
-  }) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final cardBgColor = isDark ? AppColors.darkCardSurface : btnColor.withOpacity(0.06);
-
-    return Container(
-      decoration: BoxDecoration(
-        color: cardBgColor,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: btnColor.withOpacity(0.35),
-          width: 1.5,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: btnColor.withOpacity(isDark ? 0.2 : 0.1),
-            blurRadius: 14,
-            offset: const Offset(0, 5),
-          ),
-        ],
-      ),
-      child: Stack(
-        children: [
-          // Multiple Scattered Background Math Watermark Symbols
-          if (watermarkSymbols.isNotEmpty)
-            Positioned(
-              right: 12,
-              top: 8,
-              child: Text(
-                watermarkSymbols[0],
-                style: TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.w900,
-                  color: btnColor.withOpacity(0.14),
-                ),
-              ),
-            ),
-          if (watermarkSymbols.length > 1)
-            Positioned(
-              right: 48,
-              top: 36,
-              child: Text(
-                watermarkSymbols[1],
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w900,
-                  color: btnColor.withOpacity(0.10),
-                ),
-              ),
-            ),
-          if (watermarkSymbols.length > 2)
-            Positioned(
-              right: 18,
-              bottom: 48,
-              child: Text(
-                watermarkSymbols[2],
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w900,
-                  color: btnColor.withOpacity(0.08),
-                ),
-              ),
-            ),
-          Material(
-            color: Colors.transparent,
-            child: InkWell(
-              borderRadius: BorderRadius.circular(20),
-              onTap: () {
-                context.push('/gameplay', extra: {
-                  'topic': topic,
-                  'mode': 'practice',
-                });
-              },
-              child: Padding(
-                padding: const EdgeInsets.all(12.0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Illustration3D(type: illustrationType, size: 40),
-                      ],
-                    ),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          title,
-                          style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 13,
-                              ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          subtitle,
-                          style: const TextStyle(
-                            fontSize: 10,
-                            color: AppColors.secondaryText,
-                          ),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ],
-                    ),
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.symmetric(vertical: 8),
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [btnColor, btnColor.withOpacity(0.85)],
-                        ),
-                        borderRadius: BorderRadius.circular(12),
-                        boxShadow: [
-                          BoxShadow(
-                            color: btnColor.withOpacity(0.3),
-                            blurRadius: 6,
-                            offset: const Offset(0, 3),
-                          ),
-                        ],
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: const [
-                          Icon(Icons.play_arrow_rounded, color: Colors.white, size: 16),
-                          SizedBox(width: 4),
-                          Text(
-                            'Play',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 12,
-                            ),
                           ),
                         ],
                       ),
