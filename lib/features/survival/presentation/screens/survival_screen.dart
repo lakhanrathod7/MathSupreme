@@ -8,6 +8,7 @@ import '../../../../core/math_engine/math_question_engine.dart';
 import '../../../../core/models/math_question.dart';
 import '../../../../core/providers/user_provider.dart';
 import '../../../../core/shared_widgets/math_background.dart';
+import '../../../../core/shared_widgets/neumorphic_3d_card.dart';
 import '../../../../core/theme/app_theme.dart';
 
 class SurvivalScreen extends ConsumerStatefulWidget {
@@ -112,37 +113,58 @@ class _SurvivalScreenState extends ConsumerState<SurvivalScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     if (_isGameOver) {
       return Scaffold(
-        body: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24.0),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Icon(Icons.favorite_border_rounded, size: 72, color: AppColors.errorRed),
-                const SizedBox(height: 16),
-                Text(
-                  'Game Over',
-                  style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.errorRed,
-                      ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  'Final Survival Score: $_score Pts',
-                  style: AppTheme.numericTextStyle.copyWith(fontSize: 20, fontWeight: FontWeight.bold),
-                ),
-                Text(
-                  'Questions Answered: ${_questionCount - 1}',
-                  style: const TextStyle(color: AppColors.secondaryText),
-                ),
-                const SizedBox(height: 32),
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    onPressed: () {
+        body: MathBackground(
+          child: Center(
+            child: Padding(
+              padding: const EdgeInsets.all(24.0),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Neumorphic3DCard(
+                    gradientColors: [Color(0xFFEF4444), Color(0xFFDC2626)],
+                    borderRadius: 30,
+                    height: 90,
+                    width: 90,
+                    child: Icon(Icons.heart_broken_rounded, size: 50, color: Colors.white),
+                  ),
+                  const SizedBox(height: 20),
+                  const Text(
+                    'Sudden Death Over!',
+                    style: TextStyle(
+                      fontSize: 26,
+                      fontWeight: FontWeight.w900,
+                      color: AppColors.errorRed,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Final Survival Score: $_score Pts',
+                    style: AppTheme.numericTextStyle.copyWith(
+                      fontSize: 22,
+                      fontWeight: FontWeight.w900,
+                      color: isDark ? Colors.white : AppColors.darkNavy,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Questions Cleared: ${_questionCount - 1}',
+                    style: TextStyle(
+                      color: isDark ? Colors.white70 : AppColors.secondaryText,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 32),
+
+                  Neumorphic3DCard(
+                    gradientColors: const [Color(0xFF2563EB), Color(0xFF1D4ED8)],
+                    borderRadius: 20,
+                    height: 54,
+                    onTap: () {
                       setState(() {
                         _hearts = 3;
                         _score = 0;
@@ -151,20 +173,37 @@ class _SurvivalScreenState extends ConsumerState<SurvivalScreen> {
                       });
                       _nextQuestion();
                     },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primaryBlue,
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: const [
+                        Icon(Icons.refresh_rounded, color: Colors.white, size: 24),
+                        SizedBox(width: 8),
+                        Text(
+                          'TRY AGAIN ❤️',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: 0.8,
+                          ),
+                        ),
+                      ],
                     ),
-                    child: const Text('Try Again ❤️', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
                   ),
-                ),
-                const SizedBox(height: 12),
-                TextButton(
-                  onPressed: () => context.pop(),
-                  child: const Text('Back to Home'),
-                ),
-              ],
+                  const SizedBox(height: 14),
+
+                  TextButton(
+                    onPressed: () => context.pop(),
+                    child: Text(
+                      'Back to Games Library',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w800,
+                        color: isDark ? Colors.white70 : AppColors.secondaryText,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -177,85 +216,113 @@ class _SurvivalScreenState extends ConsumerState<SurvivalScreen> {
           icon: const Icon(Icons.arrow_back_ios_new_rounded),
           onPressed: () => context.pop(),
         ),
-        title: const Text('Sudden Death Survival'),
+        title: const Text('Sudden Death Survival 🔥'),
       ),
       body: MathBackground(
         child: SafeArea(
           child: Column(
             children: [
-              // Top Bar (Hearts & Score)
+              // Top 3D Bar (Hearts, Timer & Score)
               Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Row(
-                      children: List.generate(3, (idx) {
-                        return Padding(
-                          padding: const EdgeInsets.only(right: 4),
-                          child: Icon(
-                            idx < _hearts ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-                            color: AppColors.errorRed,
-                            size: 28,
-                          ),
-                        );
-                      }),
-                    ),
-                    Row(
-                      children: [
-                        const Icon(Icons.timer_outlined, size: 18, color: AppColors.secondaryText),
-                        const SizedBox(width: 4),
-                        Text(
-                          '${_secondsRemaining}s',
-                          style: AppTheme.numericTextStyle.copyWith(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 18,
-                            color: _secondsRemaining <= 3 ? AppColors.errorRed : null,
-                          ),
-                        ),
-                      ],
-                    ),
-                    Text(
-                      'Score: $_score',
-                      style: AppTheme.numericTextStyle.copyWith(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 18,
-                        color: AppColors.primaryBlue,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-
-              // Expression Card
-              Expanded(
-                flex: 3,
-                child: Container(
-                  width: double.infinity,
-                  margin: const EdgeInsets.symmetric(horizontal: 16),
-                  padding: const EdgeInsets.all(24),
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).cardTheme.color,
-                    borderRadius: BorderRadius.circular(24),
-                  ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
+                padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 10.0),
+                child: Neumorphic3DCard(
+                  gradientColors: isDark
+                      ? const [Color(0xFF1E293B), Color(0xFF0F172A)]
+                      : const [Color(0xFFFFFFFF), Color(0xFFF1F5F9)],
+                  borderRadius: 20,
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
+                      Row(
+                        children: List.generate(3, (idx) {
+                          return Padding(
+                            padding: const EdgeInsets.only(right: 4),
+                            child: Icon(
+                              idx < _hearts ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+                              color: AppColors.errorRed,
+                              size: 26,
+                            ),
+                          );
+                        }),
+                      ),
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.timer_rounded,
+                            size: 20,
+                            color: _secondsRemaining <= 3 ? AppColors.errorRed : const Color(0xFFF59E0B),
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            '${_secondsRemaining}s',
+                            style: AppTheme.numericTextStyle.copyWith(
+                              fontWeight: FontWeight.w900,
+                              fontSize: 18,
+                              color: _secondsRemaining <= 3 ? AppColors.errorRed : (isDark ? Colors.white : AppColors.darkNavy),
+                            ),
+                          ),
+                        ],
+                      ),
                       Text(
-                        _currentQuestion.expression,
-                        textAlign: TextAlign.center,
+                        'Score: $_score',
                         style: AppTheme.numericTextStyle.copyWith(
-                          fontSize: 40,
-                          fontWeight: FontWeight.bold,
+                          fontWeight: FontWeight.w900,
+                          fontSize: 17,
+                          color: const Color(0xFF2563EB),
                         ),
                       ),
                     ],
                   ),
                 ),
               ),
-              const SizedBox(height: 16),
 
-              // Options
+              // 3D Expression Card
+              Expanded(
+                flex: 3,
+                child: Container(
+                  margin: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Neumorphic3DCard(
+                    gradientColors: const [Color(0xFFDC2626), Color(0xFFB91C1C), Color(0xFF991B1B)],
+                    borderRadius: 26,
+                    padding: const EdgeInsets.all(24),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Text(
+                          'SUDDEN DEATH • DON\'T MISS!',
+                          style: TextStyle(
+                            color: Colors.white70,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 1.2,
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        Text(
+                          _currentQuestion.expression,
+                          textAlign: TextAlign.center,
+                          style: AppTheme.numericTextStyle.copyWith(
+                            fontSize: 42,
+                            fontWeight: FontWeight.w900,
+                            color: Colors.white,
+                            shadows: const [
+                              Shadow(
+                                color: Colors.black38,
+                                offset: Offset(0, 3),
+                                blurRadius: 6,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 18),
+
+              // 3D Option Grid
               Expanded(
                 flex: 4,
                 child: Padding(
@@ -264,25 +331,26 @@ class _SurvivalScreenState extends ConsumerState<SurvivalScreen> {
                     physics: const NeverScrollableScrollPhysics(),
                     gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                       crossAxisCount: 2,
-                      childAspectRatio: 2.2,
-                      crossAxisSpacing: 12,
-                      mainAxisSpacing: 12,
+                      childAspectRatio: 2.1,
+                      crossAxisSpacing: 14,
+                      mainAxisSpacing: 14,
                     ),
                     itemCount: _currentQuestion.options.length,
                     itemBuilder: (context, idx) {
                       final option = _currentQuestion.options[idx];
-                      return ElevatedButton(
-                        onPressed: () => _handleAnswer(option),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.primaryBlue,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                        ),
+                      return Neumorphic3DCard(
+                        gradientColors: const [Color(0xFF2563EB), Color(0xFF1D4ED8)],
+                        borderRadius: 20,
+                        onTap: () => _handleAnswer(option),
                         child: Text(
                           option,
                           style: AppTheme.numericTextStyle.copyWith(
-                            fontSize: 22,
-                            fontWeight: FontWeight.bold,
+                            fontSize: 24,
+                            fontWeight: FontWeight.w900,
                             color: Colors.white,
+                            shadows: const [
+                              Shadow(color: Colors.black38, offset: Offset(0, 1.5), blurRadius: 3),
+                            ],
                           ),
                         ),
                       );

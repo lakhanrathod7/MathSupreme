@@ -6,6 +6,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/providers/user_provider.dart';
 import '../../../../core/shared_widgets/illustrations_3d.dart';
 import '../../../../core/shared_widgets/math_background.dart';
+import '../../../../core/shared_widgets/sky_scene_theme_toggle.dart';
 import '../../../../core/theme/app_theme.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
@@ -136,36 +137,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               ],
             ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: 10),
 
-          // Dark and Light Theme Toggle Option (Replaced Settings Icon)
-          GestureDetector(
-            onTap: () => notifier.toggleDarkMode(),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-              decoration: BoxDecoration(
-                color: isDark ? const Color(0xFF1E293B) : const Color(0xFFFEF3C7),
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(
-                  color: isDark ? const Color(0xFF334155) : const Color(0xFFFDE68A),
-                ),
-              ),
-              child: Row(
-                children: [
-                  Icon(
-                    Icons.wb_sunny_rounded,
-                    size: 16,
-                    color: !isDark ? const Color(0xFFD97706) : Colors.grey,
-                  ),
-                  const SizedBox(width: 4),
-                  Icon(
-                    Icons.nightlight_round,
-                    size: 16,
-                    color: isDark ? const Color(0xFF818CF8) : Colors.grey,
-                  ),
-                ],
-              ),
-            ),
+          // SKY SCENE PILL (Micro-Illustrated Day & Night Theme Toggle matching reference image!)
+          SkySceneThemeToggle(
+            isDarkMode: user.isDarkMode,
+            onToggle: () => notifier.toggleDarkMode(),
           ),
           const SizedBox(width: 14),
         ],
@@ -252,7 +229,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 // 2. QUICK PRACTICE SECTION
                 _buildSectionHeader(
                   context,
-                  title: 'Quick Practice',),
+                  title: 'Quick Practice',
+                ),
                 const SizedBox(height: 12),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceAround,

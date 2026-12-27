@@ -8,6 +8,8 @@ class Neumorphic3DCard extends StatelessWidget {
   final double borderRadius;
   final EdgeInsetsGeometry? padding;
   final EdgeInsetsGeometry? margin;
+  final double? height;
+  final double? width;
 
   const Neumorphic3DCard({
     super.key,
@@ -18,6 +20,8 @@ class Neumorphic3DCard extends StatelessWidget {
     this.borderRadius = 20,
     this.padding,
     this.margin,
+    this.height,
+    this.width,
   });
 
   Color _lighten(Color color, double amount) {
@@ -44,6 +48,103 @@ class Neumorphic3DCard extends StatelessWidget {
           ];
 
     final radius = BorderRadius.circular(borderRadius);
+
+    Widget cardContent = LayoutBuilder(
+      builder: (context, constraints) {
+        final hasBoundedHeight = constraints.hasBoundedHeight && constraints.maxHeight != double.infinity;
+
+        return Stack(
+          clipBehavior: Clip.antiAlias,
+          alignment: Alignment.center,
+          children: [
+            // Glossy top highlight
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              height: 35,
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Colors.white.withOpacity(0.35),
+                        Colors.white.withOpacity(0.08),
+                        Colors.transparent,
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+
+            // Bright upper edge
+            Positioned(
+              top: 2,
+              left: 8,
+              right: 8,
+              child: IgnorePointer(
+                child: Container(
+                  height: 1.5,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(10),
+                    gradient: LinearGradient(
+                      colors: [
+                        Colors.white.withOpacity(0.0),
+                        Colors.white.withOpacity(0.65),
+                        Colors.white.withOpacity(0.0),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+
+            // Inner border overlay
+            Positioned.fill(
+              child: IgnorePointer(
+                child: Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(
+                      borderRadius - 2,
+                    ),
+                    border: Border.all(
+                      color: Colors.white.withOpacity(0.25),
+                      width: 1.2,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+
+            // Main Content Child:
+            // Bounded constraints (e.g. GridView cell) => Positioned.fill for full stretch / Column+Spacer support.
+            // Unbounded constraints (e.g. Column/ListView) => Non-positioned child for natural stack sizing.
+            if (hasBoundedHeight)
+              Positioned.fill(
+                child: Padding(
+                  padding: padding ?? const EdgeInsets.all(4),
+                  child: Align(
+                    alignment: Alignment.center,
+                    child: child,
+                  ),
+                ),
+              )
+            else
+              Padding(
+                padding: padding ?? const EdgeInsets.all(4),
+                child: child,
+              ),
+          ],
+        );
+      },
+    );
+
+    if (height != null || width != null) {
+      cardContent = SizedBox(width: width, height: height, child: cardContent);
+    }
 
     return Container(
       margin: margin,
@@ -99,80 +200,7 @@ class Neumorphic3DCard extends StatelessWidget {
                 ),
               ),
 
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  // Glossy top highlight
-                  Positioned(
-                    top: 0,
-                    left: 0,
-                    right: 0,
-                    height: 35,
-                    child: IgnorePointer(
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [
-                              Colors.white.withOpacity(0.35),
-                              Colors.white.withOpacity(0.08),
-                              Colors.transparent,
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-
-                  // Bright upper edge
-                  Positioned(
-                    top: 2,
-                    left: 8,
-                    right: 8,
-                    child: IgnorePointer(
-                      child: Container(
-                        height: 1.5,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(10),
-                          gradient: LinearGradient(
-                            colors: [
-                              Colors.white.withOpacity(0.0),
-                              Colors.white.withOpacity(0.65),
-                              Colors.white.withOpacity(0.0),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-
-                  // Inner border
-                  Positioned.fill(
-                    child: IgnorePointer(
-                      child: Container(
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(
-                            borderRadius - 2,
-                          ),
-                          border: Border.all(
-                            color: Colors.white.withOpacity(0.25),
-                            width: 1.2,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-
-                  // ALWAYS POSITIONED ON TOP OF STACK Z-ORDER!
-                  Positioned.fill(
-                    child: Padding(
-                      padding: padding ?? const EdgeInsets.symmetric(horizontal: 4),
-                      child: Center(child: child),
-                    ),
-                  ),
-                ],
-              ),
+              child: cardContent,
             ),
           ),
         ),

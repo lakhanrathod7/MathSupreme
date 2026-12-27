@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/math_engine/math_question_engine.dart';
 import '../../../../core/models/math_question.dart';
+import '../../../../core/shared_widgets/neumorphic_3d_card.dart';
 import '../../../../core/theme/app_theme.dart';
 
 class DuelScreen extends StatefulWidget {
@@ -15,7 +16,6 @@ class DuelScreen extends StatefulWidget {
 }
 
 class _DuelScreenState extends State<DuelScreen> {
-  // Screen territory flex (out of 100 total)
   int _player1Flex = 50;
   int _player2Flex = 50;
 
@@ -27,14 +27,12 @@ class _DuelScreenState extends State<DuelScreen> {
   @override
   void initState() {
     super.initState();
-    // Enable Fullscreen Immersive Sticky Mode (Hides status bar & navigation bar)
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
     _nextQuestion();
   }
 
   @override
   void dispose() {
-    // Restore System UI Overlay when leaving duel
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     super.dispose();
   }
@@ -58,26 +56,22 @@ class _DuelScreenState extends State<DuelScreen> {
     setState(() {
       if (player == 1) {
         if (isCorrect) {
-          _player1Flex += 4; // Winner gains +4% territory
+          _player1Flex += 4;
         } else {
-          // Double penalty (-8%) for wrong answer!
           _player1Flex -= 8;
         }
       } else {
         if (isCorrect) {
-          _player1Flex -= 4; // P2 wins -> P1 loses 4%
+          _player1Flex -= 4;
         } else {
-          // Double penalty: P2 wrong -> P1 gains 8%
           _player1Flex += 8;
         }
       }
 
-      // Clamp limits (0 to 100)
       if (_player1Flex > 100) _player1Flex = 100;
       if (_player1Flex < 0) _player1Flex = 0;
       _player2Flex = 100 - _player1Flex;
 
-      // Win Condition: 100% Territory Dominance
       if (_player1Flex >= 100) {
         _isGameOver = true;
         _winnerName = 'PLAYER 1 DOMINATES & WINS! 🏆';
@@ -96,43 +90,134 @@ class _DuelScreenState extends State<DuelScreen> {
     showDialog(
       context: context,
       builder: (context) {
+        final isDark = Theme.of(context).brightness == Brightness.dark;
+        final dialogBg = isDark ? const Color(0xFF1E293B) : const Color(0xFFF8FAFC);
+        final textThemeColor = isDark ? Colors.white : const Color(0xFF1E293B);
+
         return StatefulBuilder(
           builder: (context, setDialogState) {
-            return AlertDialog(
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-              title: const Text('Duel Territory Options', style: TextStyle(fontWeight: FontWeight.bold)),
-              content: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text('Select Topic', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-                  const SizedBox(height: 6),
-                  DropdownButton<String>(
-                    isExpanded: true,
-                    value: _selectedTopic,
-                    items: ['Addition', 'Subtraction', 'Multiplication', 'Division', 'Mixed Maths']
-                        .map((t) => DropdownMenuItem(value: t, child: Text(t)))
-                        .toList(),
-                    onChanged: (val) {
-                      if (val != null) setDialogState(() => _selectedTopic = val);
-                    },
+            return Dialog(
+              backgroundColor: Colors.transparent,
+              insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+              child: Container(
+                decoration: BoxDecoration(
+                  color: dialogBg,
+                  borderRadius: BorderRadius.circular(28),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.35),
+                      blurRadius: 24,
+                      offset: const Offset(0, 10),
+                    ),
+                  ],
+                  border: Border.all(
+                    color: isDark ? Colors.white12 : Colors.black.withOpacity(0.08),
+                    width: 1.5,
                   ),
-                ],
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () {
-                    Navigator.pop(context);
-                    setState(() {
-                      _player1Flex = 50;
-                      _player2Flex = 50;
-                      _isGameOver = false;
-                    });
-                    _nextQuestion();
-                  },
-                  child: const Text('Apply & Restart Match'),
                 ),
-              ],
+                padding: const EdgeInsets.all(22.0),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        const Neumorphic3DCard(
+                          gradientColors: [Color(0xFFF59E0B), Color(0xFFD97706)],
+                          borderRadius: 16,
+                          height: 46,
+                          width: 46,
+                          child: Icon(Icons.flash_on_rounded, color: Colors.white, size: 24),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            'Duel Settings & Topic',
+                            style: TextStyle(
+                              fontSize: 17,
+                              fontWeight: FontWeight.w900,
+                              color: textThemeColor,
+                            ),
+                          ),
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.close_rounded, size: 22),
+                          onPressed: () => Navigator.pop(context),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                    Divider(color: isDark ? Colors.white12 : Colors.black12),
+                    const SizedBox(height: 12),
+
+                    Text(
+                      'Select Duel Topic',
+                      style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13, color: textThemeColor),
+                    ),
+                    const SizedBox(height: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: isDark ? Colors.white.withOpacity(0.06) : Colors.black.withOpacity(0.04),
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(
+                          color: isDark ? Colors.white12 : Colors.black12,
+                        ),
+                      ),
+                      child: DropdownButton<String>(
+                        isExpanded: true,
+                        dropdownColor: dialogBg,
+                        underline: const SizedBox.shrink(),
+                        value: _selectedTopic,
+                        items: ['Addition', 'Subtraction', 'Multiplication', 'Division', 'Mixed Maths']
+                            .map((t) => DropdownMenuItem(
+                                  value: t,
+                                  child: Text(
+                                    t,
+                                    style: TextStyle(fontWeight: FontWeight.w800, color: textThemeColor),
+                                  ),
+                                ))
+                            .toList(),
+                        onChanged: (val) {
+                          if (val != null) setDialogState(() => _selectedTopic = val);
+                        },
+                      ),
+                    ),
+                    const SizedBox(height: 22),
+
+                    Neumorphic3DCard(
+                      gradientColors: const [Color(0xFF2563EB), Color(0xFF1D4ED8)],
+                      borderRadius: 18,
+                      height: 50,
+                      onTap: () {
+                        Navigator.pop(context);
+                        setState(() {
+                          _player1Flex = 50;
+                          _player2Flex = 50;
+                          _isGameOver = false;
+                        });
+                        _nextQuestion();
+                      },
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: const [
+                          Icon(Icons.play_arrow_rounded, color: Colors.white, size: 24),
+                          SizedBox(width: 8),
+                          Text(
+                            'APPLY & RESTART MATCH',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w900,
+                              letterSpacing: 0.5,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             );
           },
         );
@@ -150,20 +235,27 @@ class _DuelScreenState extends State<DuelScreen> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Icon(Icons.emoji_events_rounded, size: 80, color: AppColors.rewardGold),
+                const Icon(Icons.emoji_events_rounded, size: 90, color: Color(0xFFFBBF24)),
                 const SizedBox(height: 16),
                 Text(
                   _winnerName,
                   textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
+                        fontWeight: FontWeight.w900,
                         color: AppColors.primaryBlue,
                       ),
                 ),
-                const SizedBox(height: 10),
-                Text(
-                  'Territory Dominance: P1 ($_player1Flex%) - P2 ($_player2Flex%)',
-                  style: AppTheme.numericTextStyle.copyWith(fontSize: 16, fontWeight: FontWeight.bold),
+                const SizedBox(height: 12),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: AppColors.primaryBlue.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Text(
+                    'Territory Dominance: P1 ($_player1Flex%) - P2 ($_player2Flex%)',
+                    style: AppTheme.numericTextStyle.copyWith(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.primaryBlue),
+                  ),
                 ),
                 const SizedBox(height: 32),
                 SizedBox(
@@ -182,13 +274,13 @@ class _DuelScreenState extends State<DuelScreen> {
                       padding: const EdgeInsets.symmetric(vertical: 16),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                     ),
-                    child: const Text('Play Rematch', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
+                    child: const Text('Play Rematch ➔', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
                   ),
                 ),
                 const SizedBox(height: 12),
                 TextButton(
                   onPressed: () => context.pop(),
-                  child: const Text('Exit Duel'),
+                  child: const Text('Exit Duel', style: TextStyle(color: AppColors.secondaryText)),
                 ),
               ],
             ),
@@ -201,38 +293,59 @@ class _DuelScreenState extends State<DuelScreen> {
       backgroundColor: Colors.black,
       body: Stack(
         children: [
-          // BACKGROUND LAYER: DYNAMIC TUG-OF-WAR TERRITORY BAR
+          // BACKGROUND LAYER: DYNAMIC TUG-OF-WAR TERRITORY BAR WITH GLOW LINE
           Column(
             children: [
-              // Player 1 Territory Background (Blue)
+              // Player 1 Territory Background (Blue Arena)
               AnimatedExpanded(
                 flex: _player1Flex,
                 child: Container(
                   width: double.infinity,
-                  color: const Color(0xFF1E3A8A), // Deep Vibrant Blue
+                  decoration: const BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [Color(0xFF1E3A8A), Color(0xFF1E1B4B)],
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                    ),
+                  ),
                 ),
               ),
-              // Territory Boundary Line
+              // Golden Tug-of-War Beam Boundary Line
               Container(
-                height: 4,
-                color: AppColors.rewardGold,
+                height: 5,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFBBF24),
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xFFFBBF24).withOpacity(0.8),
+                      blurRadius: 10,
+                      spreadRadius: 2,
+                    ),
+                  ],
+                ),
               ),
-              // Player 2 Territory Background (Crimson)
+              // Player 2 Territory Background (Red Arena)
               AnimatedExpanded(
                 flex: _player2Flex,
                 child: Container(
                   width: double.infinity,
-                  color: const Color(0xFF991B1B), // Deep Vibrant Crimson
+                  decoration: const BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [Color(0xFF881337), Color(0xFF991B1B)],
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                    ),
+                  ),
                 ),
               ),
             ],
           ),
 
-          // FOREGROUND LAYER: FIXED STATIONARY PLAYER CONTROLS (NEVER SCROLL OR MOVE!)
+          // FOREGROUND LAYER: FIXED STATIONARY PLAYER CONTROLS
           SafeArea(
             child: Column(
               children: [
-                // TOP HALF: PLAYER 1 (Rotated 180°, Fixed Position)
+                // TOP HALF: PLAYER 1 (Rotated 180°, Blue Arena)
                 Expanded(
                   child: Transform.rotate(
                     angle: pi,
@@ -257,64 +370,61 @@ class _DuelScreenState extends State<DuelScreen> {
                                   ),
                                 ],
                               ),
-                              Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                                decoration: BoxDecoration(
-                                  color: Colors.black.withOpacity(0.3),
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                child: Text(
-                                  'P1: $_player1Flex%',
-                                  style: AppTheme.numericTextStyle.copyWith(
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 16,
-                                    color: Colors.white,
-                                  ),
-                                ),
-                              ),
                             ],
                           ),
 
-                          // Fixed Equation Expression
-                          FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(
-                              _currentQuestion.expression,
-                              style: AppTheme.numericTextStyle.copyWith(
-                                fontSize: 32,
-                                fontWeight: FontWeight.bold,
-                                color: Colors.white,
+                          // Center Equation Expression Card
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withOpacity(0.12),
+                              borderRadius: BorderRadius.circular(20),
+                              border: Border.all(color: Colors.white.withOpacity(0.3), width: 1.5),
+                            ),
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                _currentQuestion.expression,
+                                style: const TextStyle(
+                                  fontSize: 34,
+                                  fontWeight: FontWeight.w900,
+                                  color: Colors.white,
+                                  shadows: [
+                                    Shadow(color: Colors.black45, offset: Offset(0, 2), blurRadius: 4),
+                                  ],
+                                ),
                               ),
                             ),
                           ),
 
-                          // Fixed 2x2 Option Buttons Grid
+                          // 3D Neumorphic 2x2 Option Buttons Grid (Blue Theme)
                           GridView.builder(
                             shrinkWrap: true,
                             physics: const NeverScrollableScrollPhysics(),
                             gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                               crossAxisCount: 2,
                               childAspectRatio: 2.3,
-                              crossAxisSpacing: 10,
-                              mainAxisSpacing: 10,
+                              crossAxisSpacing: 12,
+                              mainAxisSpacing: 12,
                             ),
                             itemCount: _currentQuestion.options.length,
                             itemBuilder: (context, idx) {
                               final opt = _currentQuestion.options[idx];
-                              return ElevatedButton(
-                                onPressed: () => _handlePlayerTap(1, opt),
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: Colors.white.withOpacity(0.2),
-                                  foregroundColor: Colors.white,
-                                  elevation: 2,
-                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                                ),
-                                child: Text(
-                                  opt,
-                                  style: AppTheme.numericTextStyle.copyWith(
-                                    color: Colors.white,
-                                    fontSize: 20,
-                                    fontWeight: FontWeight.bold,
+                              return Neumorphic3DCard(
+                                baseColor: AppColors.get3DColor(idx),
+                                borderRadius: 18,
+                                onTap: () => _handlePlayerTap(1, opt),
+                                child: Center(
+                                  child: Text(
+                                    opt,
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 24,
+                                      fontWeight: FontWeight.w900,
+                                      shadows: [
+                                        Shadow(color: Colors.black54, offset: Offset(0, 1.5), blurRadius: 3),
+                                      ],
+                                    ),
                                   ),
                                 ),
                               );
@@ -326,7 +436,7 @@ class _DuelScreenState extends State<DuelScreen> {
                   ),
                 ),
 
-                // BOTTOM HALF: PLAYER 2 (Right side up, Fixed Position)
+                // BOTTOM HALF: PLAYER 2 (Right side up, Red Arena)
                 Expanded(
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -349,64 +459,61 @@ class _DuelScreenState extends State<DuelScreen> {
                                 ),
                               ],
                             ),
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                              decoration: BoxDecoration(
-                                color: Colors.black.withOpacity(0.3),
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: Text(
-                                'P2: $_player2Flex%',
-                                style: AppTheme.numericTextStyle.copyWith(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 16,
-                                  color: Colors.white,
-                                ),
-                              ),
-                            ),
                           ],
                         ),
 
-                        // Fixed Equation Expression
-                        FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text(
-                            _currentQuestion.expression,
-                            style: AppTheme.numericTextStyle.copyWith(
-                              fontSize: 32,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.white,
+                        // Center Equation Expression Card
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withOpacity(0.12),
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(color: Colors.white.withOpacity(0.3), width: 1.5),
+                          ),
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              _currentQuestion.expression,
+                              style: const TextStyle(
+                                fontSize: 34,
+                                fontWeight: FontWeight.w900,
+                                color: Colors.white,
+                                shadows: [
+                                  Shadow(color: Colors.black45, offset: Offset(0, 2), blurRadius: 4),
+                                ],
+                              ),
                             ),
                           ),
                         ),
 
-                        // Fixed 2x2 Option Buttons Grid
+                        // 3D Neumorphic 2x2 Option Buttons Grid (Red Theme)
                         GridView.builder(
                           shrinkWrap: true,
                           physics: const NeverScrollableScrollPhysics(),
                           gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                             crossAxisCount: 2,
                             childAspectRatio: 2.3,
-                            crossAxisSpacing: 10,
-                            mainAxisSpacing: 10,
+                            crossAxisSpacing: 12,
+                            mainAxisSpacing: 12,
                           ),
                           itemCount: _currentQuestion.options.length,
                           itemBuilder: (context, idx) {
                             final opt = _currentQuestion.options[idx];
-                            return ElevatedButton(
-                              onPressed: () => _handlePlayerTap(2, opt),
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: Colors.white.withOpacity(0.2),
-                                foregroundColor: Colors.white,
-                                elevation: 2,
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                              ),
-                              child: Text(
-                                opt,
-                                style: AppTheme.numericTextStyle.copyWith(
-                                  color: Colors.white,
-                                  fontSize: 20,
-                                  fontWeight: FontWeight.bold,
+                            return Neumorphic3DCard(
+                              baseColor: AppColors.get3DColor(idx + 3),
+                              borderRadius: 18,
+                              onTap: () => _handlePlayerTap(2, opt),
+                              child: Center(
+                                child: Text(
+                                  opt,
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 24,
+                                    fontWeight: FontWeight.w900,
+                                    shadows: [
+                                      Shadow(color: Colors.black54, offset: Offset(0, 1.5), blurRadius: 3),
+                                    ],
+                                  ),
                                 ),
                               ),
                             );

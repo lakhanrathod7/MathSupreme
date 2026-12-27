@@ -20,6 +20,11 @@ class _SquaresListScreenState extends ConsumerState<SquaresListScreen> {
 
   int _squaresRange = 0;
   int _rootsRange = 0;
+  int _cubesRange = 0;
+
+  int _maxSquaresCount = 100;
+  int _maxRootsCount = 100;
+  int _maxCubesCount = 100;
 
   static const List<(int, int)> _ranges = [
     (1, 100),
@@ -29,41 +34,53 @@ class _SquaresListScreenState extends ConsumerState<SquaresListScreen> {
     (76, 100),
   ];
 
-  List<int> _filterNumbers(int range) {
-    final (min, max) = _ranges[range];
+  List<int> _filterNumbers(int range, int maxCount) {
+    int maxLimit = maxCount;
 
-    var list = List.generate(100, (index) => index + 1)
-        .where((number) => number >= min && number <= max)
+    if (_searchQuery.trim().isNotEmpty) {
+      final queryNum = int.tryParse(_searchQuery.trim());
+      if (queryNum != null && queryNum > maxLimit) {
+        maxLimit = queryNum + 20;
+      }
+    }
+
+    final (minRange, maxRange) = range == 0 ? (1, maxLimit) : _ranges[range];
+
+    var list = List.generate(maxLimit, (index) => index + 1)
+        .where((number) => number >= minRange && number <= maxRange)
         .toList();
 
     final query = _searchQuery.trim();
 
     if (query.isNotEmpty) {
       list = list.where((number) {
+        final sq = number * number;
+        final cb = number * number * number;
         return number.toString().contains(query) ||
-            (number * number).toString().contains(query);
+            sq.toString().contains(query) ||
+            cb.toString().contains(query);
       }).toList();
     }
 
     return list;
   }
 
-  List<int> get _filteredSquares => _filterNumbers(_squaresRange);
+  List<int> get _filteredSquares => _filterNumbers(_squaresRange, _maxSquaresCount);
 
-  List<int> get _filteredRoots => _filterNumbers(_rootsRange);
+  List<int> get _filteredRoots => _filterNumbers(_rootsRange, _maxRootsCount);
+
+  List<int> get _filteredCubes => _filterNumbers(_cubesRange, _maxCubesCount);
 
   @override
   Widget build(BuildContext context) {
     final user = ref.watch(userProvider);
-    final notifier = ref.read(userProvider.notifier);
-
     final isDark = user.isDarkMode;
 
     final foreground = isDark ? Colors.white : AppColors.darkNavy;
     final background = isDark ? AppColors.darkBackground : AppColors.lightBackground;
 
     return DefaultTabController(
-      length: 2,
+      length: 3,
       child: Scaffold(
         backgroundColor: background,
         appBar: AppBar(
@@ -92,7 +109,7 @@ class _SquaresListScreenState extends ConsumerState<SquaresListScreen> {
                     setState(() => _searchQuery = value);
                   },
                   decoration: InputDecoration(
-                    hintText: 'Search number or square...',
+                    hintText: 'Search number, square or cube...',
                     hintStyle: TextStyle(
                       color: isDark ? AppColors.darkSecondaryText : AppColors.secondaryText,
                       fontSize: 14,
@@ -101,10 +118,10 @@ class _SquaresListScreenState extends ConsumerState<SquaresListScreen> {
                   ),
                 )
               : Text(
-                  'Squares & Roots',
+                  'Squares, Roots & Cubes',
                   style: TextStyle(
                     color: foreground,
-                    fontSize: 19,
+                    fontSize: 18,
                     fontWeight: FontWeight.w800,
                     letterSpacing: -0.4,
                   ),
@@ -135,7 +152,7 @@ class _SquaresListScreenState extends ConsumerState<SquaresListScreen> {
                 );
               },
               icon: Icon(
-                Icons.quiz_outlined,
+                Icons.sports_esports_rounded,
                 color: foreground,
               ),
             ),
@@ -170,7 +187,7 @@ class _SquaresListScreenState extends ConsumerState<SquaresListScreen> {
                   labelColor: isDark ? Colors.white : AppColors.primaryBlue,
                   unselectedLabelColor: isDark ? AppColors.darkSecondaryText : AppColors.secondaryText,
                   labelStyle: const TextStyle(
-                    fontSize: 13,
+                    fontSize: 12,
                     fontWeight: FontWeight.w800,
                   ),
                   tabs: const [
@@ -181,11 +198,11 @@ class _SquaresListScreenState extends ConsumerState<SquaresListScreen> {
                           Text(
                             'x²',
                             style: TextStyle(
-                              fontSize: 19,
+                              fontSize: 17,
                               fontWeight: FontWeight.w900,
                             ),
                           ),
-                          SizedBox(width: 7),
+                          SizedBox(width: 4),
                           Text('Squares'),
                         ],
                       ),
@@ -197,12 +214,28 @@ class _SquaresListScreenState extends ConsumerState<SquaresListScreen> {
                           Text(
                             '√x',
                             style: TextStyle(
-                              fontSize: 19,
+                              fontSize: 17,
                               fontWeight: FontWeight.w900,
                             ),
                           ),
-                          SizedBox(width: 7),
-                          Text('Square Roots'),
+                          SizedBox(width: 4),
+                          Text('Roots'),
+                        ],
+                      ),
+                    ),
+                    Tab(
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            'x³',
+                            style: TextStyle(
+                              fontSize: 17,
+                              fontWeight: FontWeight.w900,
+                            ),
+                          ),
+                          SizedBox(width: 4),
+                          Text('Cubes'),
                         ],
                       ),
                     ),
@@ -217,6 +250,7 @@ class _SquaresListScreenState extends ConsumerState<SquaresListScreen> {
             children: [
               _buildSquaresTab(context, isDark),
               _buildRootsTab(context, isDark),
+              _buildCubesTab(context, isDark),
             ],
           ),
         ),
@@ -245,26 +279,65 @@ class _SquaresListScreenState extends ConsumerState<SquaresListScreen> {
           Expanded(
             child: numbers.isEmpty
                 ? _buildEmptyState(isDark)
-                : GridView.builder(
+                : CustomScrollView(
                     physics: const BouncingScrollPhysics(),
-                    padding: const EdgeInsets.fromLTRB(16, 7, 16, 26),
-                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 3,
-                      childAspectRatio: 2.1,
-                      crossAxisSpacing: 12,
-                      mainAxisSpacing: 15,
-                    ),
-                    itemCount: numbers.length,
-                    itemBuilder: (context, index) {
-                      final number = numbers[index];
-                      final square = number * number;
-                      final cardColor = AppColors.getTable3DColor(number - 1);
+                    slivers: [
+                      SliverPadding(
+                        padding: const EdgeInsets.fromLTRB(16, 7, 16, 12),
+                        sliver: SliverGrid(
+                          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: 3,
+                            childAspectRatio: 2.1,
+                            crossAxisSpacing: 12,
+                            mainAxisSpacing: 15,
+                          ),
+                          delegate: SliverChildBuilderDelegate(
+                            (context, index) {
+                              final number = numbers[index];
+                              final square = number * number;
+                              final cardColor = AppColors.getTable3DColor(number - 1);
 
-                      return _buildNumberCard(
-                        baseColor: cardColor,
-                        equation: '$number² = $square',
-                      );
-                    },
+                              return _buildNumberCard(
+                                baseColor: cardColor,
+                                equation: '$number² = $square',
+                              );
+                            },
+                            childCount: numbers.length,
+                          ),
+                        ),
+                      ),
+                      SliverToBoxAdapter(
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 4, 16, 26),
+                          child: Neumorphic3DCard(
+                            gradientColors: const [Color(0xFF7041D9), Color(0xFF5B21B6)],
+                            borderRadius: 18,
+                            height: 48,
+                            onTap: () {
+                              setState(() {
+                                _maxSquaresCount += 100;
+                              });
+                            },
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                const Icon(Icons.add_circle_outline_rounded, color: Colors.white, size: 20),
+                                const SizedBox(width: 8),
+                                Text(
+                                  'LOAD MORE SQUARES (+100) ➔  [1–${_maxSquaresCount + 100}]',
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w900,
+                                    fontSize: 12.5,
+                                    letterSpacing: 0.5,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
           ),
         ],
@@ -293,26 +366,152 @@ class _SquaresListScreenState extends ConsumerState<SquaresListScreen> {
           Expanded(
             child: numbers.isEmpty
                 ? _buildEmptyState(isDark)
-                : GridView.builder(
+                : CustomScrollView(
                     physics: const BouncingScrollPhysics(),
-                    padding: const EdgeInsets.fromLTRB(16, 7, 16, 26),
-                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 3,
-                      childAspectRatio: 2.1,
-                      crossAxisSpacing: 12,
-                      mainAxisSpacing: 15,
-                    ),
-                    itemCount: numbers.length,
-                    itemBuilder: (context, index) {
-                      final number = numbers[index];
-                      final square = number * number;
-                      final cardColor = AppColors.getTable3DColor(number - 1);
+                    slivers: [
+                      SliverPadding(
+                        padding: const EdgeInsets.fromLTRB(16, 7, 16, 12),
+                        sliver: SliverGrid(
+                          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: 3,
+                            childAspectRatio: 2.1,
+                            crossAxisSpacing: 12,
+                            mainAxisSpacing: 15,
+                          ),
+                          delegate: SliverChildBuilderDelegate(
+                            (context, index) {
+                              final number = numbers[index];
+                              final square = number * number;
+                              final cardColor = AppColors.getTable3DColor(number - 1);
 
-                      return _buildNumberCard(
-                        baseColor: cardColor,
-                        equation: '√$square = $number',
-                      );
-                    },
+                              return _buildNumberCard(
+                                baseColor: cardColor,
+                                equation: '√$square = $number',
+                              );
+                            },
+                            childCount: numbers.length,
+                          ),
+                        ),
+                      ),
+                      SliverToBoxAdapter(
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 4, 16, 26),
+                          child: Neumorphic3DCard(
+                            gradientColors: const [Color(0xFF0891B2), Color(0xFF0E7490)],
+                            borderRadius: 18,
+                            height: 48,
+                            onTap: () {
+                              setState(() {
+                                _maxRootsCount += 100;
+                              });
+                            },
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                const Icon(Icons.add_circle_outline_rounded, color: Colors.white, size: 20),
+                                const SizedBox(width: 8),
+                                Text(
+                                  'LOAD MORE ROOTS (+100) ➔  [1–${_maxRootsCount + 100}]',
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w900,
+                                    fontSize: 12.5,
+                                    letterSpacing: 0.5,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // CUBES TAB (x³)
+
+  Widget _buildCubesTab(BuildContext context, bool isDark) {
+    final numbers = _filteredCubes;
+
+    return SafeArea(
+      child: Column(
+        children: [
+          const SizedBox(height: 15),
+          _buildRangeFilters(
+            selectedRange: _cubesRange,
+            accentColor: const Color(0xFFD97706),
+            isDark: isDark,
+            onSelected: (index) {
+              setState(() => _cubesRange = index);
+            },
+          ),
+          const SizedBox(height: 12),
+          Expanded(
+            child: numbers.isEmpty
+                ? _buildEmptyState(isDark)
+                : CustomScrollView(
+                    physics: const BouncingScrollPhysics(),
+                    slivers: [
+                      SliverPadding(
+                        padding: const EdgeInsets.fromLTRB(16, 7, 16, 12),
+                        sliver: SliverGrid(
+                          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: 3,
+                            childAspectRatio: 2.1,
+                            crossAxisSpacing: 12,
+                            mainAxisSpacing: 15,
+                          ),
+                          delegate: SliverChildBuilderDelegate(
+                            (context, index) {
+                              final number = numbers[index];
+                              final cube = number * number * number;
+                              final cardColor = AppColors.getTable3DColor(number - 1);
+
+                              return _buildNumberCard(
+                                baseColor: cardColor,
+                                equation: '$number³ = $cube',
+                              );
+                            },
+                            childCount: numbers.length,
+                          ),
+                        ),
+                      ),
+                      SliverToBoxAdapter(
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 4, 16, 26),
+                          child: Neumorphic3DCard(
+                            gradientColors: const [Color(0xFFD97706), Color(0xFFB45309)],
+                            borderRadius: 18,
+                            height: 48,
+                            onTap: () {
+                              setState(() {
+                                _maxCubesCount += 100;
+                              });
+                            },
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                const Icon(Icons.add_circle_outline_rounded, color: Colors.white, size: 20),
+                                const SizedBox(width: 8),
+                                Text(
+                                  'LOAD MORE CUBES (+100) ➔  [1–${_maxCubesCount + 100}]',
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w900,
+                                    fontSize: 12.5,
+                                    letterSpacing: 0.5,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
           ),
         ],
@@ -333,7 +532,7 @@ class _SquaresListScreenState extends ConsumerState<SquaresListScreen> {
         equation,
         textAlign: TextAlign.center,
         style: const TextStyle(
-          fontSize: 14,
+          fontSize: 13,
           fontWeight: FontWeight.w900,
           color: Colors.white,
           letterSpacing: 0.1,
@@ -358,7 +557,7 @@ class _SquaresListScreenState extends ConsumerState<SquaresListScreen> {
     required ValueChanged<int> onSelected,
   }) {
     const labels = [
-      'All (1–100)',
+      'All (1–100+)',
       '1–25',
       '26–50',
       '51–75',

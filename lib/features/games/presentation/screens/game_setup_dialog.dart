@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/data/math_games_data.dart';
+import '../../../../core/shared_widgets/neumorphic_3d_card.dart';
 import '../../../../core/theme/app_theme.dart';
 
 class GameSetupDialog extends StatefulWidget {
@@ -24,119 +25,282 @@ class _GameSetupDialogState extends State<GameSetupDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final dialogBg = isDark ? const Color(0xFF1E293B) : const Color(0xFFF8FAFC);
+    final textThemeColor = isDark ? Colors.white : AppColors.darkNavy;
+
     return Dialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      child: Padding(
-        padding: const EdgeInsets.all(20.0),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                CircleAvatar(
-                  backgroundColor: widget.game.color.withOpacity(0.12),
-                  child: Icon(widget.game.icon, color: widget.game.color),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        widget.game.title,
-                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.bold,
+      backgroundColor: Colors.transparent,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+      child: Container(
+        decoration: BoxDecoration(
+          color: dialogBg,
+          borderRadius: BorderRadius.circular(28),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.35),
+              blurRadius: 24,
+              offset: const Offset(0, 10),
+            ),
+          ],
+          border: Border.all(
+            color: isDark ? Colors.white12 : Colors.black.withOpacity(0.08),
+            width: 1.5,
+          ),
+        ),
+        padding: const EdgeInsets.all(22.0),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Header Row with 3D Icon Badge
+              Row(
+                children: [
+                  Neumorphic3DCard(
+                    baseColor: widget.game.color,
+                    borderRadius: 18,
+                    height: 54,
+                    width: 54,
+                    child: Icon(widget.game.icon, color: Colors.white, size: 28),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          widget.game.title,
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w900,
+                            color: textThemeColor,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          widget.game.description,
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            color: isDark ? Colors.white70 : AppColors.secondaryText,
+                            height: 1.2,
+                          ),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
+                    ),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.close_rounded, size: 22),
+                    onPressed: () => Navigator.pop(context),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 18),
+              Divider(color: isDark ? Colors.white12 : Colors.black12),
+              const SizedBox(height: 14),
+
+              // Difficulty Selector
+              Row(
+                children: [
+                  const Icon(Icons.speed_rounded, size: 16, color: Color(0xFF3B82F6)),
+                  const SizedBox(width: 6),
+                  Text('Difficulty Level', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13, color: textThemeColor)),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Row(
+                children: ['Easy', 'Medium', 'Hard'].map((diff) {
+                  final isSelected = _difficulty == diff;
+                  Color btnColor = const Color(0xFF10B981); // Easy
+                  if (diff == 'Medium') btnColor = const Color(0xFF3B82F6);
+                  if (diff == 'Hard') btnColor = const Color(0xFFEF4444);
+
+                  return Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 3),
+                      child: GestureDetector(
+                        onTap: () => setState(() => _difficulty = diff),
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 180),
+                          padding: const EdgeInsets.symmetric(vertical: 10),
+                          decoration: BoxDecoration(
+                            color: isSelected ? btnColor : (isDark ? Colors.white.withOpacity(0.06) : Colors.black.withOpacity(0.04)),
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(
+                              color: isSelected ? btnColor : Colors.transparent,
+                              width: 1.5,
                             ),
+                            boxShadow: isSelected
+                                ? [
+                                    BoxShadow(
+                                      color: btnColor.withOpacity(0.4),
+                                      blurRadius: 8,
+                                      offset: const Offset(0, 3),
+                                    )
+                                  ]
+                                : [],
+                          ),
+                          child: Text(
+                            diff,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w900,
+                              color: isSelected ? Colors.white : (isDark ? Colors.white70 : Colors.black87),
+                            ),
+                          ),
+                        ),
                       ),
-                      Text(
-                        widget.game.description,
-                        style: const TextStyle(fontSize: 11, color: AppColors.secondaryText),
+                    ),
+                  );
+                }).toList(),
+              ),
+              const SizedBox(height: 18),
+
+              // Question Count
+              Row(
+                children: [
+                  const Icon(Icons.quiz_rounded, size: 16, color: Color(0xFF8B5CF6)),
+                  const SizedBox(width: 6),
+                  Text('Question Count', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13, color: textThemeColor)),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Row(
+                children: [5, 10, 15, 20].map((count) {
+                  final isSelected = _questionCount == count;
+                  const pillColor = Color(0xFF8B5CF6);
+
+                  return Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 3),
+                      child: GestureDetector(
+                        onTap: () => setState(() => _questionCount = count),
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 180),
+                          padding: const EdgeInsets.symmetric(vertical: 10),
+                          decoration: BoxDecoration(
+                            color: isSelected ? pillColor : (isDark ? Colors.white.withOpacity(0.06) : Colors.black.withOpacity(0.04)),
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(
+                              color: isSelected ? pillColor : Colors.transparent,
+                              width: 1.5,
+                            ),
+                            boxShadow: isSelected
+                                ? [
+                                    BoxShadow(
+                                      color: pillColor.withOpacity(0.4),
+                                      blurRadius: 8,
+                                      offset: const Offset(0, 3),
+                                    )
+                                  ]
+                                : [],
+                          ),
+                          child: Text(
+                            '$count',
+                            textAlign: TextAlign.center,
+                            style: AppTheme.numericTextStyle.copyWith(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w900,
+                              color: isSelected ? Colors.white : (isDark ? Colors.white70 : Colors.black87),
+                            ),
+                          ),
+                        ),
                       ),
-                    ],
-                  ),
+                    ),
+                  );
+                }).toList(),
+              ),
+              const SizedBox(height: 18),
+
+              // Time Limit
+              Row(
+                children: [
+                  const Icon(Icons.timer_rounded, size: 16, color: Color(0xFFF59E0B)),
+                  const SizedBox(width: 6),
+                  Text('Time Limit', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13, color: textThemeColor)),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Row(
+                children: [30, 60, 90].map((sec) {
+                  final isSelected = _timeLimit == sec;
+                  const timerColor = Color(0xFFF59E0B);
+
+                  return Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 3),
+                      child: GestureDetector(
+                        onTap: () => setState(() => _timeLimit = sec),
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 180),
+                          padding: const EdgeInsets.symmetric(vertical: 10),
+                          decoration: BoxDecoration(
+                            color: isSelected ? timerColor : (isDark ? Colors.white.withOpacity(0.06) : Colors.black.withOpacity(0.04)),
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(
+                              color: isSelected ? timerColor : Colors.transparent,
+                              width: 1.5,
+                            ),
+                            boxShadow: isSelected
+                                ? [
+                                    BoxShadow(
+                                      color: timerColor.withOpacity(0.4),
+                                      blurRadius: 8,
+                                      offset: const Offset(0, 3),
+                                    )
+                                  ]
+                                : [],
+                          ),
+                          child: Text(
+                            '${sec}s',
+                            textAlign: TextAlign.center,
+                            style: AppTheme.numericTextStyle.copyWith(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w900,
+                              color: isSelected ? Colors.white : (isDark ? Colors.white70 : Colors.black87),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  );
+                }).toList(),
+              ),
+              const SizedBox(height: 16),
+
+              // Input Mode Keypad Switch
+              Container(
+                decoration: BoxDecoration(
+                  color: isDark ? Colors.white.withOpacity(0.04) : Colors.black.withOpacity(0.03),
+                  borderRadius: BorderRadius.circular(16),
                 ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            const Divider(),
-            const SizedBox(height: 12),
-
-            // Difficulty Segmented Control
-            const Text('Difficulty', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
-            const SizedBox(height: 6),
-            Row(
-              children: ['Easy', 'Medium', 'Hard'].map((diff) {
-                final isSelected = _difficulty == diff;
-                return Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 2),
-                    child: ChoiceChip(
-                      selected: isSelected,
-                      label: Text(diff, style: const TextStyle(fontSize: 12)),
-                      onSelected: (_) => setState(() => _difficulty = diff),
-                    ),
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                child: SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  activeColor: widget.game.color,
+                  title: Text(
+                    'Custom Numeric Keypad',
+                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: textThemeColor),
                   ),
-                );
-              }).toList(),
-            ),
-            const SizedBox(height: 14),
-
-            // Question Count
-            const Text('Question Count', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
-            const SizedBox(height: 6),
-            Row(
-              children: [5, 10, 15, 20].map((count) {
-                final isSelected = _questionCount == count;
-                return Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 2),
-                    child: ChoiceChip(
-                      selected: isSelected,
-                      label: Text('$count', style: AppTheme.numericTextStyle.copyWith(fontSize: 12)),
-                      onSelected: (_) => setState(() => _questionCount = count),
-                    ),
+                  subtitle: Text(
+                    'Default is 4 Multiple-Choice options',
+                    style: TextStyle(fontSize: 11, color: isDark ? Colors.white60 : AppColors.secondaryText),
                   ),
-                );
-              }).toList(),
-            ),
-            const SizedBox(height: 14),
+                  value: _useKeypad,
+                  onChanged: (val) => setState(() => _useKeypad = val),
+                ),
+              ),
+              const SizedBox(height: 22),
 
-            // Time Limit
-            const Text('Time Limit', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
-            const SizedBox(height: 6),
-            Row(
-              children: [30, 60, 90].map((sec) {
-                final isSelected = _timeLimit == sec;
-                return Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 2),
-                    child: ChoiceChip(
-                      selected: isSelected,
-                      label: Text('${sec}s', style: AppTheme.numericTextStyle.copyWith(fontSize: 12)),
-                      onSelected: (_) => setState(() => _timeLimit = sec),
-                    ),
-                  ),
-                );
-              }).toList(),
-            ),
-            const SizedBox(height: 14),
-
-            // Input Mode Toggle
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: const Text('Use Custom Numeric Keypad', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
-              subtitle: const Text('Default is 4 Multiple-Choice options', style: TextStyle(fontSize: 11)),
-              value: _useKeypad,
-              onChanged: (val) => setState(() => _useKeypad = val),
-            ),
-            const SizedBox(height: 16),
-
-            // Start Button
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: () {
+              // 3D Neumorphic Start Game Button
+              Neumorphic3DCard(
+                gradientColors: [widget.game.color, widget.game.color.withOpacity(0.8)],
+                borderRadius: 18,
+                height: 52,
+                onTap: () {
                   Navigator.pop(context);
                   context.push('/gameplay', extra: {
                     'mode': 'game',
@@ -147,15 +311,28 @@ class _GameSetupDialogState extends State<GameSetupDialog> {
                     'useKeypad': _useKeypad,
                   });
                 },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: widget.game.color,
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: const [
+                    Icon(Icons.play_arrow_rounded, color: Colors.white, size: 26),
+                    SizedBox(width: 8),
+                    Text(
+                      'START GAME ➔',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: 0.8,
+                        shadows: [
+                          Shadow(color: Colors.black45, offset: Offset(0, 1.5), blurRadius: 3),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
-                child: const Text('Start Game', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
