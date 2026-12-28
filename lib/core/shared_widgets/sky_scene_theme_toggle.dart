@@ -105,10 +105,18 @@ class SkySceneThemeToggle extends StatelessWidget {
                   ],
                 ),
                 child: Center(
-                  child: Icon(
-                    isDarkMode ? Icons.nightlight_round : Icons.wb_sunny_rounded,
-                    size: 14,
-                    color: Colors.white,
+                  child: Transform.flip(
+                    flipX: isDarkMode,
+                    child: AnimatedRotation(
+                      turns: isDarkMode ? -0.10 : 0.04, // slight tilt
+                      duration: const Duration(milliseconds: 250),
+                      curve: Curves.easeOutBack,
+                      child: Icon(
+                        isDarkMode ? Icons.nightlight_round : Icons.wb_sunny_rounded,
+                        size: 14,
+                        color: Colors.white,
+                      ),
+                    ),
                   ),
                 ),
               ),

@@ -1,14 +1,14 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
+import 'package:lottie/lottie.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/data/adventure_data.dart';
 import '../../../../core/models/adventure_level.dart';
 import '../../../../core/models/rank_system.dart';
 import '../../../../core/providers/user_provider.dart';
-import '../../../../core/shared_widgets/math_background.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../widgets/adventure_background.dart';
 import '../widgets/level_detail_sheet.dart';
 
 class AdventureScreen extends ConsumerStatefulWidget {
@@ -19,20 +19,39 @@ class AdventureScreen extends ConsumerStatefulWidget {
 }
 
 class _AdventureScreenState extends ConsumerState<AdventureScreen>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   late AnimationController _pulseController;
+  late AnimationController _rocketController;
   late ScrollController _scrollController;
 
-  static const double _rowHeight = 118.0;
+  static const double _rowHeight = 120.0;
+
+  // 7 3D Clay Color Palettes from Duel Screen Specification
+  static const List<Map<String, Color>> _duel3DPalettes = [
+    {'base': Color(0xFF7B39C9), 'highlight': Color(0xFF9B5CE6), 'shadow': Color(0xFF47197D)}, // Purple
+    {'base': Color(0xFF149E73), 'highlight': Color(0xFF36C296), 'shadow': Color(0xFF0B664A)}, // Green
+    {'base': Color(0xFF179BB0), 'highlight': Color(0xFF5CE0F5), 'shadow': Color(0xFF0C5E6B)}, // Cyan
+    {'base': Color(0xFFE43B76), 'highlight': Color(0xFFFF7AA8), 'shadow': Color(0xFF941845)}, // Pink
+    {'base': Color(0xFFF2B718), 'highlight': Color(0xFFFFE074), 'shadow': Color(0xFF9E6F04)}, // Yellow
+    {'base': Color(0xFF236AD6), 'highlight': Color(0xFF6BA4FF), 'shadow': Color(0xFF123C82)}, // Royal Blue
+    {'base': Color(0xFFEB7A24), 'highlight': Color(0xFFFF8B4D), 'shadow': Color(0xFF99440B)}, // Orange
+  ];
 
   @override
   void initState() {
     super.initState();
     _scrollController = ScrollController();
+
     _pulseController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1200),
     )..repeat(reverse: true);
+
+    // Super smooth, majestic 40s multi-plane flight cycle
+    _rocketController = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 40),
+    )..repeat();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _scrollToCurrentLevel();
@@ -57,6 +76,7 @@ class _AdventureScreenState extends ConsumerState<AdventureScreen>
   @override
   void dispose() {
     _pulseController.dispose();
+    _rocketController.dispose();
     _scrollController.dispose();
     super.dispose();
   }
@@ -73,336 +93,503 @@ class _AdventureScreenState extends ConsumerState<AdventureScreen>
     );
   }
 
+  void _showInfoHUDDialog(BuildContext context, RankInfo currentRank, int currentLevelNum, int totalStars) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    final rankLevelsCompleted = max(0, currentLevelNum - currentRank.startLevel);
+    final totalInRank = currentRank.totalLevelsInRank;
+    final rankProgressRatio = (rankLevelsCompleted / totalInRank).clamp(0.0, 1.0);
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => Container(
+        padding: const EdgeInsets.all(24),
+        decoration: BoxDecoration(
+          color: isDark ? const Color(0xFF1E293B) : Colors.white,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+          boxShadow: const [
+            BoxShadow(color: Colors.black38, blurRadius: 20, offset: Offset(0, -4)),
+          ],
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                CircleAvatar(
+                  radius: 26,
+                  backgroundColor: currentRank.primaryColor.withOpacity(0.2),
+                  child: Icon(currentRank.icon, color: currentRank.primaryColor, size: 28),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        currentRank.fullRankTitle.toUpperCase(),
+                        style: TextStyle(
+                          fontWeight: FontWeight.w900,
+                          fontSize: 19,
+                          color: isDark ? Colors.white : AppColors.darkNavy,
+                          letterSpacing: 0.6,
+                        ),
+                      ),
+                      Text(
+                        'Level $currentLevelNum • Rank Progression',
+                        style: const TextStyle(fontSize: 12, color: AppColors.secondaryText, fontWeight: FontWeight.w700),
+                      ),
+                    ],
+                  ),
+                ),
+                IconButton(
+                  icon: const Icon(Icons.close_rounded),
+                  onPressed: () => Navigator.pop(context),
+                ),
+              ],
+            ),
+            const SizedBox(height: 18),
+
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [currentRank.primaryColor, currentRank.badgeColor],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                borderRadius: BorderRadius.circular(18),
+                boxShadow: [
+                  BoxShadow(color: currentRank.primaryColor.withOpacity(0.3), blurRadius: 10, offset: const Offset(0, 4)),
+                ],
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text(
+                        'Rank Advancement Progress',
+                        style: TextStyle(fontSize: 12, color: Colors.white70, fontWeight: FontWeight.bold),
+                      ),
+                      Text(
+                        '$rankLevelsCompleted/$totalInRank Lvl',
+                        style: AppTheme.numericTextStyle.copyWith(fontSize: 13, fontWeight: FontWeight.w900, color: Colors.white),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: LinearProgressIndicator(
+                      value: rankProgressRatio,
+                      minHeight: 8,
+                      backgroundColor: Colors.white24,
+                      valueColor: const AlwaysStoppedAnimation<Color>(Colors.white),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 18),
+
+            Row(
+              children: [
+                Expanded(child: _buildHUDStatCard('Stars Earned', '⭐ $totalStars', const Color(0xFFF59E0B), isDark)),
+                const SizedBox(width: 12),
+                Expanded(child: _buildHUDStatCard('Current Level', 'Lvl $currentLevelNum', const Color(0xFF2563EB), isDark)),
+              ],
+            ),
+            const SizedBox(height: 12),
+            _buildHUDStatCard('Current Tier', currentRank.fullRankTitle, currentRank.primaryColor, isDark),
+            const SizedBox(height: 20),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildHUDStatCard(String label, String value, Color color, bool isDark) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.12),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: color.withOpacity(0.4)),
+      ),
+      child: Column(
+        children: [
+          Text(
+            value,
+            style: AppTheme.numericTextStyle.copyWith(
+              fontSize: 17,
+              fontWeight: FontWeight.w900,
+              color: color,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(label, style: const TextStyle(fontSize: 11, color: AppColors.secondaryText, fontWeight: FontWeight.w700)),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final user = ref.watch(userProvider);
     final completedCount = user.completedLevelIds.length;
     final currentLevelNum = completedCount + 1;
     final currentRank = RankSystem.getRankForLevel(currentLevelNum);
-
     final totalLevelsCount = max(1100, completedCount + 150);
-    final rankLevelsCompleted = max(0, currentLevelNum - currentRank.startLevel);
-    final rankProgressRatio = (rankLevelsCompleted / currentRank.totalLevelsInRank).clamp(0.0, 1.0);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
-      appBar: AppBar(
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded),
-          onPressed: () => context.pop(),
-        ),
-        title: Row(
-          children: [
-            Icon(currentRank.icon, color: currentRank.primaryColor, size: 22),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                currentRank.fullRankTitle,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontWeight: FontWeight.bold),
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            margin: const EdgeInsets.only(right: 16),
-            decoration: BoxDecoration(
-              color: const Color(0xFFFFF7ED),
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: const Color(0xFFFDE68A), width: 1),
-            ),
-            child: Row(
-              children: [
-                const Icon(Icons.star_rounded, size: 18, color: Color(0xFFFBBF24)),
-                const SizedBox(width: 4),
-                Text(
-                  '${user.totalStarsEarned}',
-                  style: AppTheme.numericTextStyle.copyWith(
-                    fontWeight: FontWeight.w900,
-                    fontSize: 14,
-                    color: const Color(0xFFD97706),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-      body: MathBackground(
-        child: SafeArea(
-          child: Column(
-            children: [
-              // Premium 3D Floating Rank Card Banner
-              Container(
-                width: double.infinity,
-                margin: const EdgeInsets.all(16),
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [currentRank.primaryColor, currentRank.badgeColor],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                  borderRadius: BorderRadius.circular(22),
-                  border: Border(
-                    top: BorderSide(color: Colors.white.withOpacity(0.35), width: 1.5),
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: currentRank.primaryColor.withOpacity(0.4),
-                      blurRadius: 12,
-                      offset: const Offset(0, 5),
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          // 1. BASE BACKGROUND & MAP VIEWPORT
+          AdventureBackground(
+            child: SafeArea(
+              child: Stack(
+                children: [
+                  // WINDING S-CURVE DASHED MAP
+                  Positioned.fill(
+                    child: LayoutBuilder(
+                      builder: (context, constraints) {
+                        final mapWidth = constraints.maxWidth;
+
+                        return ListView.builder(
+                          controller: _scrollController,
+                          physics: const BouncingScrollPhysics(),
+                          padding: const EdgeInsets.only(top: 70, bottom: 40),
+                          itemCount: totalLevelsCount,
+                          itemExtent: _rowHeight,
+                          itemBuilder: (context, index) {
+                            final levelNum = index + 1;
+                            final level = AdventureData.getLevel(levelNum);
+
+                            final isFirst = index == 0;
+                            final prevCompleted = isFirst
+                                ? true
+                                : user.completedLevelIds.contains('adv_lvl_$index');
+
+                            final isUnlocked = isFirst || prevCompleted;
+                            final isCompleted = user.completedLevelIds.contains(level.id);
+                            final earnedStars = user.levelStars(level.id);
+                            final levelRank = RankSystem.getRankForLevel(levelNum);
+
+                            final updatedLevel = level.copyWith(
+                              isUnlocked: isUnlocked,
+                              stars: earnedStars,
+                            );
+
+                            // Node X Position (Smooth S-curve trajectory)
+                            double xRatio = 0.50;
+                            if (index % 4 == 0) xRatio = 0.50;
+                            if (index % 4 == 1) xRatio = 0.78;
+                            if (index % 4 == 2) xRatio = 0.50;
+                            if (index % 4 == 3) xRatio = 0.22;
+
+                            final currentX = mapWidth * xRatio;
+                            final currentY = _rowHeight / 2;
+
+                            // Prev Node X Position for path segment
+                            double prevXRatio = 0.50;
+                            if (index > 0) {
+                              final prevIndex = index - 1;
+                              if (prevIndex % 4 == 0) prevXRatio = 0.50;
+                              if (prevIndex % 4 == 1) prevXRatio = 0.78;
+                              if (prevIndex % 4 == 2) prevXRatio = 0.50;
+                              if (prevIndex % 4 == 3) prevXRatio = 0.22;
+                            }
+                            final prevX = mapWidth * prevXRatio;
+
+                            final palette = _duel3DPalettes[index % _duel3DPalettes.length];
+
+                            // Segment Path Coloring: Only colored if previous level is completed / segment unlocked!
+                            final isSegmentUnlocked = isFirst || user.completedLevelIds.contains('adv_lvl_$index');
+                            final pathColor = isSegmentUnlocked
+                                ? palette['base']!
+                                : const Color(0xFFCBD5E1);
+
+                            // Path segment connects center to center, trimmed to stop outside node boundaries
+                            final pathStart = Offset(prevX, -_rowHeight + 60.0);
+                            final pathEnd = Offset(currentX, 60.0);
+
+                            return SizedBox(
+                              height: _rowHeight,
+                              width: mapWidth,
+                              child: Stack(
+                                clipBehavior: Clip.none,
+                                children: [
+                                  // S-Curve Hyphen Dashed Line (Paints strictly OUTSIDE both level button bounds)
+                                  if (index > 0)
+                                    Positioned.fill(
+                                      child: CustomPaint(
+                                        painter: _SegmentPathPainter(
+                                          startPoint: pathStart,
+                                          endPoint: pathEnd,
+                                          pathColor: pathColor,
+                                          isUnlocked: isSegmentUnlocked,
+                                        ),
+                                      ),
+                                    ),
+
+                                  // Decorative Milestone Icons (Trophy / Chest along path)
+                                  if (index % 3 == 1)
+                                    Positioned(
+                                      left: (currentX + prevX) / 2 - 12,
+                                      top: 10,
+                                      child: Icon(
+                                        index % 6 == 1 ? Icons.emoji_events_rounded : Icons.card_giftcard_rounded,
+                                        size: 20,
+                                        color: isSegmentUnlocked ? const Color(0xFFD98A25) : const Color(0xFF94A3B8),
+                                      ),
+                                    ),
+
+                                  // 3D Claymorphic Level Node Button (Sits cleanly in front)
+                                  Positioned(
+                                    left: currentX - 32,
+                                    top: currentY - 32,
+                                    child: _OptimizedLevelNodeWidget(
+                                      level: updatedLevel,
+                                      isUnlocked: isUnlocked,
+                                      isCompleted: isCompleted,
+                                      palette: palette,
+                                      rankColor: levelRank.primaryColor,
+                                      pulseAnimation: _pulseController,
+                                      onTap: () => _showLevelDetails(updatedLevel, isUnlocked),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            );
+                          },
+                        );
+                      },
                     ),
-                  ],
-                ),
-                child: Column(
-                  children: [
-                    Row(
-                      children: [
-                        CircleAvatar(
-                          radius: 20,
-                          backgroundColor: Colors.white.withOpacity(0.2),
-                          child: Icon(currentRank.icon, color: Colors.white, size: 22),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                currentRank.fullRankTitle.toUpperCase(),
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.w900,
-                                  fontSize: 15,
-                                  color: Colors.white,
-                                  letterSpacing: 0.5,
-                                ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                'Level $currentLevelNum • ${(currentRank.endLevel - currentLevelNum + 1)} levels until rank promotion',
-                                style: const TextStyle(fontSize: 11, color: Colors.white70, fontWeight: FontWeight.w600),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ],
-                          ),
+                  ),
+
+              // TOP FLOATING CELESTIAL PLANET / MOON INFO BUTTON (sun.png in Light Mode, moon.png in Dark Mode)
+              Positioned(
+                top: 12,
+                right: 18,
+                child: GestureDetector(
+                  onTap: () => _showInfoHUDDialog(context, currentRank, currentLevelNum, user.totalStarsEarned),
+                  child: Container(
+                    width: 54,
+                    height: 54,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: isDark ? const Color(0x6660A5FA) : const Color(0x55F59E0B),
+                          blurRadius: 12,
+                          offset: const Offset(0, 4),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 12),
-
-                    // Rank Progress Bar
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(6),
-                      child: LinearProgressIndicator(
-                        value: rankProgressRatio,
-                        minHeight: 7,
-                        backgroundColor: Colors.white.withOpacity(0.25),
-                        valueColor: const AlwaysStoppedAnimation<Color>(Colors.white),
-                      ),
+                    child: Image.asset(
+                      isDark ? 'assets/images/moon.png' : 'assets/images/sun.png',
+                      width: 54,
+                      height: 54,
+                      fit: BoxFit.contain,
                     ),
-                  ],
-                ),
-              ),
-
-              // SILKY SMOOTH VIRTUALIZED LISTVIEW (Lazy renders visible nodes at 60 FPS!)
-              Expanded(
-                child: LayoutBuilder(
-                  builder: (context, constraints) {
-                    final mapWidth = constraints.maxWidth;
-
-                    return ListView.builder(
-                      controller: _scrollController,
-                      physics: const BouncingScrollPhysics(),
-                      padding: const EdgeInsets.symmetric(vertical: 20),
-                      itemCount: totalLevelsCount,
-                      itemExtent: _rowHeight,
-                      itemBuilder: (context, index) {
-                        final levelNum = index + 1;
-                        final level = AdventureData.getLevel(levelNum);
-
-                        final isFirst = index == 0;
-                        final prevCompleted = isFirst
-                            ? true
-                            : user.completedLevelIds.contains('adv_lvl_$index');
-
-                        final isUnlocked = isFirst || prevCompleted;
-                        final isCompleted = user.completedLevelIds.contains(level.id);
-                        final earnedStars = user.levelStars(level.id);
-                        final levelRank = RankSystem.getRankForLevel(levelNum);
-
-                        final updatedLevel = level.copyWith(
-                          isUnlocked: isUnlocked,
-                          stars: earnedStars,
-                        );
-
-                        final isMilestone = RankSystem.rankMilestoneLevels.contains(levelNum);
-
-                        // Node X Position
-                        double xRatio = 0.50;
-                        if (index % 4 == 0) xRatio = 0.50;
-                        if (index % 4 == 1) xRatio = 0.76;
-                        if (index % 4 == 2) xRatio = 0.50;
-                        if (index % 4 == 3) xRatio = 0.24;
-
-                        final currentX = mapWidth * xRatio;
-                        final currentY = _rowHeight / 2;
-
-                        // Prev Node X Position for path segment
-                        double prevXRatio = 0.50;
-                        if (index > 0) {
-                          final prevIndex = index - 1;
-                          if (prevIndex % 4 == 0) prevXRatio = 0.50;
-                          if (prevIndex % 4 == 1) prevXRatio = 0.76;
-                          if (prevIndex % 4 == 2) prevXRatio = 0.50;
-                          if (prevIndex % 4 == 3) prevXRatio = 0.24;
-                        }
-                        final prevX = mapWidth * prevXRatio;
-
-                        return SizedBox(
-                          height: _rowHeight,
-                          width: mapWidth,
-                          child: Stack(
-                            clipBehavior: Clip.none,
-                            children: [
-                              // Segment Path Line
-                              if (index > 0)
-                                CustomPaint(
-                                  size: Size(mapWidth, _rowHeight),
-                                  painter: _SegmentPathPainter(
-                                    startPoint: Offset(prevX, -_rowHeight / 2),
-                                    endPoint: Offset(currentX, currentY),
-                                    pathColor: levelRank.primaryColor,
-                                  ),
-                                ),
-
-                              // Rank Milestone Banner
-                              if (isMilestone)
-                                Positioned(
-                                  left: 20,
-                                  top: 0,
-                                  right: 20,
-                                  child: _buildRankMilestoneBanner(context, levelRank, levelNum),
-                                ),
-
-                              // Level Node Widget
-                              Positioned(
-                                left: currentX - 34,
-                                top: currentY - 34,
-                                child: _OptimizedLevelNodeWidget(
-                                  level: updatedLevel,
-                                  isUnlocked: isUnlocked,
-                                  isCompleted: isCompleted,
-                                  rankColor: levelRank.primaryColor,
-                                  pulseAnimation: _pulseController,
-                                  onTap: () => _showLevelDetails(updatedLevel, isUnlocked),
-                                ),
-                              ),
-                            ],
-                          ),
-                        );
-                      },
-                    );
-                  },
+                  ),
                 ),
               ),
             ],
           ),
         ),
       ),
-    );
+
+      // 2. ABSOLUTE TOPMOST FULL-SCREEN ROCKET OVERLAY (Outside SafeArea = Zero Clipping!)
+      Positioned.fill(
+        child: IgnorePointer(
+          child: AnimatedBuilder(
+            animation: _rocketController,
+            builder: (context, child) {
+              final progress = _rocketController.value;
+
+              final showP1 = progress >= 0.00 && progress <= 0.35;
+              final p1Progress = showP1 ? (progress / 0.35) : 0.0;
+
+              final showP2 = progress >= 0.25 && progress <= 0.60;
+              final p2Progress = showP2 ? ((progress - 0.25) / 0.35) : 0.0;
+
+              final showP3 = progress >= 0.50 && progress <= 0.85;
+              final p3Progress = showP3 ? ((progress - 0.50) / 0.35) : 0.0;
+
+              final showP4 = progress >= 0.75 || progress <= 0.10;
+              final p4Progress = progress >= 0.75
+                  ? ((progress - 0.75) / 0.35)
+                  : ((progress + 0.25) / 0.35);
+
+              return LayoutBuilder(
+                builder: (context, constraints) {
+                  return Stack(
+                    children: [
+                      // Plane 1: Straight UP (Bottom to Top on Right)
+                      if (showP1)
+                        _buildLottieRocketOverlay(
+                          constraints: constraints,
+                          progress: p1Progress,
+                          startPos: const Offset(0.76, 1.15),
+                          endPos: const Offset(0.76, -0.15),
+                          angle: -pi / 2, // Straight Up
+                        ),
+
+                      // Plane 2: Straight DOWN (Top to Bottom on Left)
+                      if (showP2)
+                        _buildLottieRocketOverlay(
+                          constraints: constraints,
+                          progress: p2Progress,
+                          startPos: const Offset(0.18, -0.15),
+                          endPos: const Offset(0.18, 1.15),
+                          angle: pi / 2, // Straight Down
+                        ),
+
+                      // Plane 3: Diagonal Ascending (Bottom-Left to Top-Right)
+                      if (showP3)
+                        _buildLottieRocketOverlay(
+                          constraints: constraints,
+                          progress: p3Progress,
+                          startPos: const Offset(-0.15, 0.85),
+                          endPos: const Offset(1.15, 0.15),
+                          angle: -pi / 6,
+                        ),
+
+                      // Plane 4: Diagonal Cross (Top-Left to Bottom-Right)
+                      if (showP4)
+                        _buildLottieRocketOverlay(
+                          constraints: constraints,
+                          progress: p4Progress,
+                          startPos: const Offset(-0.15, 0.15),
+                          endPos: const Offset(1.15, 0.85),
+                          angle: pi / 6,
+                        ),
+                    ],
+                  );
+                },
+              );
+            },
+          ),
+        ),
+      ),
+    ],
+  ),
+);
   }
 
-  Widget _buildRankMilestoneBanner(BuildContext context, RankInfo rank, int levelNum) {
-    final nextRank = RankSystem.getRankForLevel(levelNum + 1);
+  Widget _buildLottieRocketOverlay({
+    required BoxConstraints constraints,
+    required double progress,
+    required Offset startPos,
+    required Offset endPos,
+    required double angle,
+  }) {
+    final currentX = (startPos.dx + (endPos.dx - startPos.dx) * progress) * constraints.maxWidth;
+    final currentY = (startPos.dy + (endPos.dy - startPos.dy) * progress) * constraints.maxHeight;
 
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [rank.primaryColor, nextRank.primaryColor],
+    return Positioned(
+      left: currentX - 28,
+      top: currentY - 28,
+      child: Transform.rotate(
+        angle: angle + pi / 4,
+        child: SizedBox(
+          width: 56,
+          height: 56,
+          child: Lottie.asset(
+            'assets/assetsrocket_fly.json.json',
+            fit: BoxFit.contain,
+            errorBuilder: (context, error, stackTrace) {
+              return const Text('🚀', style: TextStyle(fontSize: 22));
+            },
+          ),
         ),
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: rank.primaryColor.withOpacity(0.35),
-            blurRadius: 8,
-            offset: const Offset(0, 3),
-          ),
-        ],
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(nextRank.icon, color: Colors.white, size: 16),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              'PROMOTION BOUNDARY • ${nextRank.fullRankTitle.toUpperCase()} AHEAD',
-              textAlign: TextAlign.center,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.w900,
-                fontSize: 10.5,
-                letterSpacing: 0.5,
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }
 }
 
+
+
+// -----------------------------------------------------------------------------
+// S-CURVE HYPHEN-DASHED PATH PAINTER (WITH TRIMMING OUTSIDE BUTTON BOUNDARIES)
+// -----------------------------------------------------------------------------
 class _SegmentPathPainter extends CustomPainter {
   final Offset startPoint;
   final Offset endPoint;
   final Color pathColor;
+  final bool isUnlocked;
 
   _SegmentPathPainter({
     required this.startPoint,
     required this.endPoint,
     required this.pathColor,
+    required this.isUnlocked,
   });
 
   @override
   void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = pathColor.withOpacity(0.35)
+    // Clean, elegant dashed line (hyphen-like dashes - - - - -) following smooth S-curve
+    final dashPaint = Paint()
+      ..color = pathColor
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 6.5
+      ..strokeWidth = isUnlocked ? 3.5 : 2.5
       ..strokeCap = StrokeCap.round;
 
     final path = Path();
     path.moveTo(startPoint.dx, startPoint.dy);
-    final controlY = (startPoint.dy + endPoint.dy) / 2;
+
+    // Compute sweeping horizontal cubic Bezier control points for smooth S-curve
+    final dy = endPoint.dy - startPoint.dy;
+    final control1 = Offset(startPoint.dx + (endPoint.dx - startPoint.dx) * 0.65, startPoint.dy + dy * 0.15);
+    final control2 = Offset(endPoint.dx, startPoint.dy + dy * 0.85);
+
     path.cubicTo(
-      startPoint.dx, controlY,
-      endPoint.dx, controlY,
+      control1.dx, control1.dy,
+      control2.dx, control2.dy,
       endPoint.dx, endPoint.dy,
     );
 
-    canvas.drawPath(path, paint);
+    // Trim path so dashes STOP CLEANLY 36px outside both node circles and label tags
+    final metrics = path.computeMetrics();
+    for (var metric in metrics) {
+      double distance = 36.0;
+      final maxDistance = metric.length - 36.0;
+
+      while (distance < maxDistance) {
+        final drawLen = min(8.0, maxDistance - distance);
+        final extractPath = metric.extractPath(distance, distance + drawLen);
+        canvas.drawPath(extractPath, dashPaint);
+        distance += 16;
+      }
+    }
   }
 
   @override
   bool shouldRepaint(covariant _SegmentPathPainter oldDelegate) {
     return oldDelegate.startPoint != startPoint ||
         oldDelegate.endPoint != endPoint ||
-        oldDelegate.pathColor != pathColor;
+        oldDelegate.pathColor != pathColor ||
+        oldDelegate.isUnlocked != isUnlocked;
   }
 }
 
+// -----------------------------------------------------------------------------
+// 3D CLAYMOPRHIC LEVEL NODE BUTTON WIDGET (MATCHING DUEL SCREEN DEPT & 3D TEXT)
+// -----------------------------------------------------------------------------
 class _OptimizedLevelNodeWidget extends StatelessWidget {
   final AdventureLevel level;
   final bool isUnlocked;
   final bool isCompleted;
+  final Map<String, Color> palette;
   final Color rankColor;
   final Animation<double> pulseAnimation;
   final VoidCallback onTap;
@@ -411,6 +598,7 @@ class _OptimizedLevelNodeWidget extends StatelessWidget {
     required this.level,
     required this.isUnlocked,
     required this.isCompleted,
+    required this.palette,
     required this.rankColor,
     required this.pulseAnimation,
     required this.onTap,
@@ -420,125 +608,108 @@ class _OptimizedLevelNodeWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final isCurrentPlayable = isUnlocked && !isCompleted;
 
-    if (isCurrentPlayable) {
-      return AnimatedBuilder(
-        animation: pulseAnimation,
-        builder: (context, child) {
-          final scale = 1.0 + (pulseAnimation.value * 0.08);
-          return Transform.scale(
-            scale: scale,
-            child: _buildNodeBody(context, isCurrentPlayable: true),
-          );
-        },
-      );
-    }
-
-    return _buildNodeBody(context, isCurrentPlayable: false);
-  }
-
-  Widget _buildNodeBody(BuildContext context, {required bool isCurrentPlayable}) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
     return GestureDetector(
       onTap: onTap,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          // Node Circle with 3D Convex Gradient
-          Container(
-            width: 68,
-            height: 68,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: !isUnlocked
-                  ? LinearGradient(colors: [Colors.grey.shade400, Colors.grey.shade600])
-                  : (isCompleted
-                      ? LinearGradient(colors: [rankColor, rankColor.withOpacity(0.85)])
-                      : (isCurrentPlayable
-                          ? const LinearGradient(colors: [Color(0xFFF59E0B), Color(0xFFD97706)])
-                          : LinearGradient(colors: [Colors.white, Colors.grey.shade100]))),
-              border: Border.all(
-                color: !isUnlocked
-                    ? Colors.grey.shade500
-                    : (isCurrentPlayable ? Colors.white : rankColor),
-                width: isCurrentPlayable ? 3.5 : 3,
+          // "Get Started!" floating callout pill above current active focus level
+          if (isCurrentPlayable)
+            Container(
+              margin: const EdgeInsets.only(bottom: 4),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: const Color(0xFFFBBF24), width: 1.2),
+                boxShadow: const [
+                  BoxShadow(color: Color(0x33FBBF24), blurRadius: 6, offset: Offset(0, 2)),
+                ],
               ),
-              boxShadow: [
-                BoxShadow(
-                  color: (isCurrentPlayable ? const Color(0xFFF59E0B) : (isUnlocked ? rankColor : Colors.black)).withOpacity(isCurrentPlayable ? 0.5 : 0.25),
-                  blurRadius: isCurrentPlayable ? 14 : 8,
-                  offset: const Offset(0, 4),
-                ),
-              ],
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: const [
+                  Text('✨ ', style: TextStyle(fontSize: 9)),
+                  Text(
+                    'Get Started!',
+                    style: TextStyle(
+                      fontSize: 9.5,
+                      fontWeight: FontWeight.w900,
+                      color: AppColors.darkNavy,
+                    ),
+                  ),
+                ],
+              ),
             ),
-            child: Center(
-              child: _buildNodeContent(isCurrentPlayable),
-            ),
-          ),
+
+          // 3D Claymorphic Node Circle
+          isCurrentPlayable
+              ? AnimatedBuilder(
+                  animation: pulseAnimation,
+                  builder: (context, child) {
+                    final scale = 1.0 + (pulseAnimation.value * 0.08);
+                    return Transform.scale(
+                      scale: scale,
+                      child: _buildNodeCircle(context, isCurrentPlayable: true),
+                    );
+                  },
+                )
+              : _buildNodeCircle(context, isCurrentPlayable: false),
+
           const SizedBox(height: 4),
 
-          // Stars Display for Completed Levels
-          if (isCompleted && level.stars > 0)
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: List.generate(3, (idx) {
-                return Icon(
-                  idx < level.stars ? Icons.star_rounded : Icons.star_outline_rounded,
-                  size: 12,
-                  color: idx < level.stars ? const Color(0xFFFBBF24) : Colors.grey.shade400,
-                );
-              }),
-            )
-          else if (isCurrentPlayable)
-            // Floating "NEXT ➔" Amber Tag for Active Playable Level
+          // Terracotta-Red "PLAY ➔" 3D Pill Button or Pill Capsule Tag
+          if (isCurrentPlayable)
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+              padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 3.5),
               decoration: BoxDecoration(
-                color: const Color(0xFFEA580C),
-                borderRadius: BorderRadius.circular(8),
+                gradient: const LinearGradient(
+                  colors: [Color(0xFFEF4444), Color(0xFFDC2626)],
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                ),
+                borderRadius: BorderRadius.circular(12),
                 boxShadow: const [
                   BoxShadow(
-                    color: Colors.black26,
-                    blurRadius: 4,
-                    offset: Offset(0, 2),
+                    color: Color(0x66EF4444),
+                    blurRadius: 6,
+                    offset: Offset(0, 3),
                   ),
                 ],
               ),
               child: const Text(
                 'PLAY ➔',
                 style: TextStyle(
-                  fontSize: 10,
+                  fontSize: 10.5,
                   fontWeight: FontWeight.w900,
                   color: Colors.white,
-                  letterSpacing: 0.5,
+                  letterSpacing: 0.6,
                 ),
               ),
             )
           else
-            // Pill Tag Label
+            // Snug Pill Capsule Tag
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 2.5),
               decoration: BoxDecoration(
-                color: isCompleted
-                    ? rankColor
-                    : (isUnlocked
-                        ? (isDark ? AppColors.darkCardSurface : AppColors.darkNavy)
-                        : Colors.grey.shade600),
-                borderRadius: BorderRadius.circular(8),
+                color: isUnlocked
+                    ? palette['base']!
+                    : const Color(0xFFCBD5E1),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(
+                  color: isUnlocked ? palette['highlight']! : const Color(0xFF94A3B8),
+                  width: 1,
+                ),
                 boxShadow: const [
-                  BoxShadow(
-                    color: Colors.black12,
-                    blurRadius: 4,
-                    offset: Offset(0, 2),
-                  ),
+                  BoxShadow(color: Colors.black12, blurRadius: 2, offset: Offset(0, 1)),
                 ],
               ),
               child: Text(
                 'Lvl ${level.levelNumber}',
                 style: AppTheme.numericTextStyle.copyWith(
-                  fontSize: 10.5,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.white,
+                  fontSize: 10,
+                  fontWeight: FontWeight.w900,
+                  color: isUnlocked ? Colors.white : const Color(0xFF475569),
                 ),
               ),
             ),
@@ -547,33 +718,86 @@ class _OptimizedLevelNodeWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildNodeContent(bool isCurrentPlayable) {
-    if (!isUnlocked) {
-      return const Icon(Icons.lock_rounded, color: Colors.white, size: 24);
-    }
+  Widget _buildNodeCircle(BuildContext context, {required bool isCurrentPlayable}) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final activeBase = isCurrentPlayable ? const Color(0xFFF59E0B) : (isUnlocked ? palette['base']! : const Color(0xFFCBD5E1));
+    final activeHighlight = isCurrentPlayable ? const Color(0xFFFCD34D) : (isUnlocked ? palette['highlight']! : const Color(0xFFE2E8F0));
+    final activeShadow = isCurrentPlayable ? const Color(0xFFD97706) : (isUnlocked ? palette['shadow']! : const Color(0xFF94A3B8));
 
-    if (level.type == LevelType.boss) {
-      return Icon(
-        Icons.workspace_premium_rounded,
-        color: (isCompleted || isCurrentPlayable) ? Colors.white : AppColors.errorRed,
-        size: 32,
-      );
-    }
+    final canvasBg = isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC);
 
-    if (level.type == LevelType.reward) {
-      return Icon(
-        Icons.card_giftcard_rounded,
-        color: (isCompleted || isCurrentPlayable) ? Colors.white : AppColors.rewardGold,
-        size: 28,
-      );
-    }
-
-    return Text(
-      '${level.levelNumber}',
-      style: AppTheme.numericTextStyle.copyWith(
-        fontSize: 22,
-        fontWeight: FontWeight.w900,
-        color: (isCompleted || isCurrentPlayable) ? Colors.white : rankColor,
+    return Container(
+      width: isCurrentPlayable ? 64 : 56,
+      height: isCurrentPlayable ? 64 : 56,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: canvasBg, // Solid Opaque Masking Disk completely blocking path dashes behind node button!
+        boxShadow: [
+          BoxShadow(
+            color: activeBase.withOpacity(isUnlocked ? 0.45 : 0.2),
+            blurRadius: isCurrentPlayable ? 14 : 6,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Container(
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: activeShadow,
+        ),
+        child: Container(
+          margin: const EdgeInsets.all(3),
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: activeHighlight,
+          ),
+          child: Container(
+            margin: const EdgeInsets.all(2.5),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: LinearGradient(
+                colors: [
+                  Color.lerp(activeBase, Colors.white, 0.25)!,
+                  activeBase,
+                  Color.lerp(activeBase, Colors.black, 0.2)!,
+                ],
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+              ),
+              border: Border.all(
+                color: Colors.white.withOpacity(0.5),
+                width: 1.2,
+              ),
+            ),
+            child: Center(
+              child: isCurrentPlayable
+                  ? Text(
+                      '${level.levelNumber}',
+                      style: AppTheme.numericTextStyle.copyWith(
+                        fontSize: 24,
+                        fontWeight: FontWeight.w900,
+                        color: const Color(0xFFF7F9FC),
+                        shadows: const [
+                          Shadow(color: Color(0x80000000), offset: Offset(0, 2.5), blurRadius: 4),
+                        ],
+                      ),
+                    )
+                  : (!isUnlocked
+                      ? const Icon(Icons.lock_rounded, color: Colors.white, size: 22)
+                      : Text(
+                          '${level.levelNumber}',
+                          style: AppTheme.numericTextStyle.copyWith(
+                            fontSize: 20,
+                            fontWeight: FontWeight.w900,
+                            color: const Color(0xFFF7F9FC),
+                            shadows: const [
+                              Shadow(color: Color(0x66000000), offset: Offset(0, 2), blurRadius: 3),
+                            ],
+                          ),
+                        )),
+            ),
+          ),
+        ),
       ),
     );
   }

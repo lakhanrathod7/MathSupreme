@@ -44,31 +44,7 @@ class _TrickDetailScreenState extends ConsumerState<TrickDetailScreen> {
           onPressed: () => context.pop(),
         ),
         title: Text(trick.title),
-        actions: [
-          Container(
-            margin: const EdgeInsets.only(right: 14),
-            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-            decoration: BoxDecoration(
-              color: trickProgress.status.color.withOpacity(0.15),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: trickProgress.status.color),
-            ),
-            child: Row(
-              children: [
-                Icon(trickProgress.status.icon, size: 14, color: trickProgress.status.color),
-                const SizedBox(width: 4),
-                Text(
-                  trickProgress.status.displayName,
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w900,
-                    color: trickProgress.status.color,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
+
       ),
       body: MathBackground(
         child: SafeArea(

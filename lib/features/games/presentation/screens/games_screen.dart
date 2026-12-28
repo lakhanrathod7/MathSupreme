@@ -23,9 +23,6 @@ class GamesScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final storage = ref.watch(localStorageServiceProvider);
-    final user = ref.watch(userProvider);
-    final notifier = ref.read(userProvider.notifier);
-
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
@@ -33,13 +30,7 @@ class GamesScreen extends ConsumerWidget {
           onPressed: () => context.pop(),
         ),
         title: const Text('Games Library'),
-        actions: [
-          SkySceneThemeToggle(
-            isDarkMode: user.isDarkMode,
-            onToggle: () => notifier.toggleDarkMode(),
-          ),
-          const SizedBox(width: 14),
-        ],
+
       ),
       body: MathBackground(
         child: SafeArea(
@@ -120,23 +111,9 @@ class GamesScreen extends ConsumerWidget {
                                     color: Colors.white.withOpacity(0.25),
                                     shape: BoxShape.circle,
                                   ),
-                                  child: Icon(game.icon, color: Colors.white, size: 20),
+                                  child: Icon(game.icon, color: Colors.white, size: 30),
                                 ),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                                  decoration: BoxDecoration(
-                                    color: Colors.white.withOpacity(0.2),
-                                    borderRadius: BorderRadius.circular(10),
-                                  ),
-                                  child: Text(
-                                    '● ${game.difficulty}',
-                                    style: const TextStyle(
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.w900,
-                                      color: Colors.white,
-                                    ),
-                                  ),
-                                ),
+
                               ],
                             ),
                             const Spacer(),
@@ -166,26 +143,12 @@ class GamesScreen extends ConsumerWidget {
                             ),
                             const Spacer(),
 
-                            // High Score & Play Button Row
+                            // Play Button Row
                             Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              mainAxisAlignment: MainAxisAlignment.spaceAround,
                               children: [
-                                Row(
-                                  children: [
-                                    const Icon(Icons.emoji_events_rounded, size: 14, color: Color(0xFFFBBF24)),
-                                    const SizedBox(width: 4),
-                                    Text(
-                                      '$highScore pts',
-                                      style: AppTheme.numericTextStyle.copyWith(
-                                        fontSize: 11,
-                                        fontWeight: FontWeight.w900,
-                                        color: Colors.white,
-                                      ),
-                                    ),
-                                  ],
-                                ),
                                 Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                                  padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 5),
                                   decoration: BoxDecoration(
                                     color: Colors.white,
                                     borderRadius: BorderRadius.circular(12),

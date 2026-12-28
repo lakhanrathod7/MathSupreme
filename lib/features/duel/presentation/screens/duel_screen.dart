@@ -25,6 +25,49 @@ class _DuelScreenState extends State<DuelScreen> {
   bool _isGameOver = false;
   String _winnerName = '';
 
+  // Deep, Clean 3D Answer Button Color Sets
+  static const Map<String, Color> _pink = {
+    'face': Color(0xFFE43B76),
+    'highlight': Color(0xFFFF7AA8),
+    'shadow': Color(0xFF750E30),
+  };
+  static const Map<String, Color> _cyan = {
+    'face': Color(0xFF179BB0),
+    'highlight': Color(0xFF5CE0F5),
+    'shadow': Color(0xFF08414B),
+  };
+  static const Map<String, Color> _orange = {
+    'face': Color(0xFFEB7A24),
+    'highlight': Color(0xFFFFAE66),
+    'shadow': Color(0xFF732E04),
+  };
+  static const Map<String, Color> _purple = {
+    'face': Color(0xFF7A36C9),
+    'highlight': Color(0xFFB57AF7),
+    'shadow': Color(0xFF330D61),
+  };
+  static const Map<String, Color> _green = {
+    'face': Color(0xFF159A6E),
+    'highlight': Color(0xFF54DFB0),
+    'shadow': Color(0xFF063D2B),
+  };
+  static const Map<String, Color> _yellow = {
+    'face': Color(0xFFF2B718),
+    'highlight': Color(0xFFFFE074),
+    'shadow': Color(0xFF704E02),
+  };
+  static const Map<String, Color> _blue = {
+    'face': Color(0xFF236AD6),
+    'highlight': Color(0xFF6BA4FF),
+    'shadow': Color(0xFF0A2554),
+  };
+
+  // Player 1 (Top Blue Arena): Pink, Cyan, Orange, Purple
+  static const List<Map<String, Color>> _p1Palettes = [_pink, _cyan, _orange, _purple];
+
+  // Player 2 (Bottom Red Arena): Pink, Yellow, Green, Cobalt Blue
+  static const List<Map<String, Color>> _p2Palettes = [_pink, _yellow, _green, _blue];
+
   @override
   void initState() {
     super.initState();
@@ -338,140 +381,73 @@ class _DuelScreenState extends State<DuelScreen> {
       backgroundColor: Colors.black,
       body: Stack(
         children: [
-          // BACKGROUND LAYER: DYNAMIC TUG-OF-WAR TERRITORY BAR WITH GLOW LINE
+          // 1. DYNAMIC TUG-OF-WAR ARENA (Top: Slate-Navy #1F3A6D, Bottom: Crimson #A82429)
           Column(
             children: [
-              // Player 1 Territory Background (Blue Arena)
+              // Player 1 Arena (Slate-Navy Blue #1F3A6D)
               AnimatedExpanded(
                 flex: _player1Flex,
                 child: Container(
                   width: double.infinity,
-                  decoration: const BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [Color(0xFF1E3A8A), Color(0xFF1E1B4B)],
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                    ),
-                  ),
+                  color: const Color(0xFF1F3A6D),
                 ),
               ),
-              // Golden Tug-of-War Beam Boundary Line
-              Container(
-                height: 5,
-                decoration: BoxDecoration(
-                  color: const Color(0xFFFBBF24),
-                  boxShadow: [
-                    BoxShadow(
-                      color: const Color(0xFFFBBF24).withOpacity(0.8),
-                      blurRadius: 10,
-                      spreadRadius: 2,
-                    ),
-                  ],
-                ),
-              ),
-              // Player 2 Territory Background (Red Arena)
+
+              // Simple Sleek Brass Metallic Divider Beam
+              const _BrassDividerBar(),
+
+              // Player 2 Arena (Crimson Red #A82429)
               AnimatedExpanded(
                 flex: _player2Flex,
                 child: Container(
                   width: double.infinity,
-                  decoration: const BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [Color(0xFF881337), Color(0xFF991B1B)],
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                    ),
-                  ),
+                  color: const Color(0xFFA82429),
                 ),
               ),
             ],
           ),
 
-          // FOREGROUND LAYER: FIXED STATIONARY PLAYER CONTROLS
+          // 2. PLAYER ARENA CONTROLS & DEEP 3D CLAY WIDGETS
           SafeArea(
             child: Column(
               children: [
-                // TOP HALF: PLAYER 1 (Rotated 180°, Blue Arena)
+                // TOP HALF: PLAYER 1 (Rotated 180°, Slate-Navy Arena)
                 Expanded(
                   child: Transform.rotate(
                     angle: pi,
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                      padding: const EdgeInsets.all(16),
                       child: Column(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                         children: [
-                          // Header Controls
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Row(
-                                children: [
-                                  IconButton(
-                                    icon: const Icon(Icons.close_rounded, color: Colors.white70, size: 22),
-                                    onPressed: () => context.pop(),
-                                  ),
-                                  IconButton(
-                                    icon: const Icon(Icons.tune_rounded, color: Colors.white, size: 22),
-                                    onPressed: _showSettingsDialog,
-                                  ),
-                                ],
-                              ),
-                            ],
+                          // 1. Question Plate (Middle of view)
+                          _Clay3DQuestionPlate(
+                            expression: _currentQuestion.expression,
+                            plateBase: const Color(0xFF23427B),
+                            topHighlight: const Color(0xFF355A9C),
+                            bottomShadow: const Color(0xFF132547),
                           ),
 
-                          // Center Equation Expression Card
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-                            decoration: BoxDecoration(
-                              color: Colors.white.withOpacity(0.12),
-                              borderRadius: BorderRadius.circular(20),
-                              border: Border.all(color: Colors.white.withOpacity(0.3), width: 1.5),
-                            ),
-                            child: FittedBox(
-                              fit: BoxFit.scaleDown,
-                              child: Text(
-                                _currentQuestion.expression,
-                                style: const TextStyle(
-                                  fontSize: 34,
-                                  fontWeight: FontWeight.w900,
-                                  color: Colors.white,
-                                  shadows: [
-                                    Shadow(color: Colors.black45, offset: Offset(0, 2), blurRadius: 4),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
-
-                          // 3D Neumorphic 2x2 Option Buttons Grid (Blue Theme)
+                          // 2. Deep 3D Option Buttons Grid
                           GridView.builder(
                             shrinkWrap: true,
                             physics: const NeverScrollableScrollPhysics(),
                             gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                               crossAxisCount: 2,
-                              childAspectRatio: 2.3,
-                              crossAxisSpacing: 12,
-                              mainAxisSpacing: 12,
+                              childAspectRatio: 2.15,
+                              crossAxisSpacing: 14,
+                              mainAxisSpacing: 14,
                             ),
                             itemCount: _currentQuestion.options.length,
                             itemBuilder: (context, idx) {
                               final opt = _currentQuestion.options[idx];
-                              return Neumorphic3DCard(
-                                baseColor: AppColors.get3DColor(idx),
-                                borderRadius: 18,
+                              final palette = _p1Palettes[idx % _p1Palettes.length];
+                              return _Clay3DButton(
+                                text: opt,
+                                faceColor: palette['face']!,
+                                highlightColor: palette['highlight']!,
+                                shadowColor: palette['shadow']!,
                                 onTap: () => _handlePlayerTap(1, opt),
-                                child: Center(
-                                  child: Text(
-                                    opt,
-                                    style: const TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 24,
-                                      fontWeight: FontWeight.w900,
-                                      shadows: [
-                                        Shadow(color: Colors.black54, offset: Offset(0, 1.5), blurRadius: 3),
-                                      ],
-                                    ),
-                                  ),
-                                ),
                               );
                             },
                           ),
@@ -481,86 +457,43 @@ class _DuelScreenState extends State<DuelScreen> {
                   ),
                 ),
 
-                // BOTTOM HALF: PLAYER 2 (Right side up, Red Arena)
+                const SizedBox(height: 12), // Clearance around central metallic brass beam
+
+                // BOTTOM HALF: PLAYER 2 (Right-side up, Crimson Red Arena)
                 Expanded(
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    padding: const EdgeInsets.all(16),
                     child: Column(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: [
-                        // Header Controls
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Row(
-                              children: [
-                                IconButton(
-                                  icon: const Icon(Icons.close_rounded, color: Colors.white70, size: 22),
-                                  onPressed: () => context.pop(),
-                                ),
-                                IconButton(
-                                  icon: const Icon(Icons.tune_rounded, color: Colors.white, size: 22),
-                                  onPressed: _showSettingsDialog,
-                                ),
-                              ],
-                            ),
-                          ],
+                        // 1. Middle: Deep 3D Question Plate
+                        _Clay3DQuestionPlate(
+                          expression: _currentQuestion.expression,
+                          plateBase: const Color(0xFFB62C32),
+                          topHighlight: const Color(0xFFD14348),
+                          bottomShadow: const Color(0xFF6B1216),
                         ),
 
-                        // Center Equation Expression Card
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.12),
-                            borderRadius: BorderRadius.circular(20),
-                            border: Border.all(color: Colors.white.withOpacity(0.3), width: 1.5),
-                          ),
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(
-                              _currentQuestion.expression,
-                              style: const TextStyle(
-                                fontSize: 34,
-                                fontWeight: FontWeight.w900,
-                                color: Colors.white,
-                                shadows: [
-                                  Shadow(color: Colors.black45, offset: Offset(0, 2), blurRadius: 4),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-
-                        // 3D Neumorphic 2x2 Option Buttons Grid (Red Theme)
+                        // 2. Bottom Row: Deep 3D Option Buttons Grid
                         GridView.builder(
                           shrinkWrap: true,
                           physics: const NeverScrollableScrollPhysics(),
                           gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                             crossAxisCount: 2,
-                            childAspectRatio: 2.3,
-                            crossAxisSpacing: 12,
-                            mainAxisSpacing: 12,
+                            childAspectRatio: 2.15,
+                            crossAxisSpacing: 14,
+                            mainAxisSpacing: 14,
                           ),
                           itemCount: _currentQuestion.options.length,
                           itemBuilder: (context, idx) {
                             final opt = _currentQuestion.options[idx];
-                            return Neumorphic3DCard(
-                              baseColor: AppColors.get3DColor(idx + 3),
-                              borderRadius: 18,
+                            final palette = _p2Palettes[idx % _p2Palettes.length];
+                            return _Clay3DButton(
+                              text: opt,
+                              faceColor: palette['face']!,
+                              highlightColor: palette['highlight']!,
+                              shadowColor: palette['shadow']!,
                               onTap: () => _handlePlayerTap(2, opt),
-                              child: Center(
-                                child: Text(
-                                  opt,
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 24,
-                                    fontWeight: FontWeight.w900,
-                                    shadows: [
-                                      Shadow(color: Colors.black54, offset: Offset(0, 1.5), blurRadius: 3),
-                                    ],
-                                  ),
-                                ),
-                              ),
                             );
                           },
                         ),
@@ -571,7 +504,284 @@ class _DuelScreenState extends State<DuelScreen> {
               ],
             ),
           ),
+
+          // 3. SINGLE FLOATING METALLIC BRASS CONTROLS IN TOP-RIGHT STATUS BAR ZONE
+          SafeArea(
+            child: Align(
+              alignment: Alignment.topRight,
+              child: Padding(
+                padding: const EdgeInsets.only(top: 8, right: 16),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    _buildFloatingBrassIcon(
+                      icon: Icons.tune_rounded,
+                      onTap: _showSettingsDialog,
+                    ),
+                    const SizedBox(width: 10),
+                    _buildFloatingBrassIcon(
+                      icon: Icons.close_rounded,
+                      onTap: () => context.pop(),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildFloatingBrassIcon({required IconData icon, required VoidCallback onTap}) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(6),
+        decoration: BoxDecoration(
+          color: const Color(0xFF1E293B).withOpacity(0.6),
+          shape: BoxShape.circle,
+        ),
+        child: Icon(
+          icon,
+          color: const Color(0xFFF5DF8A),
+          size: 22,
+          shadows: const [
+            Shadow(
+              color: Color(0xFF6E4E14),
+              offset: Offset(0, 2),
+              blurRadius: 4,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// -----------------------------------------------------------------------------
+// SIMPLE SLEEK 3D METALLIC BRASS DIVIDER BAR
+// -----------------------------------------------------------------------------
+class _BrassDividerBar extends StatelessWidget {
+  const _BrassDividerBar();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 14,
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: const Color(0xFFC89B3C),
+        gradient: const LinearGradient(
+          colors: [
+            Color(0xFFF5DF8A),
+            Color(0xFFC89B3C),
+            Color(0xFF6E4E14),
+          ],
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          stops: [0.0, 0.5, 1.0],
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.55),
+            blurRadius: 8,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// -----------------------------------------------------------------------------
+// 3D CHAMFERED BEVELED QUESTION PLATE WIDGET
+// -----------------------------------------------------------------------------
+class _Clay3DQuestionPlate extends StatelessWidget {
+  final String expression;
+  final Color plateBase;
+  final Color topHighlight;
+  final Color bottomShadow;
+
+  const _Clay3DQuestionPlate({
+    required this.expression,
+    required this.plateBase,
+    required this.topHighlight,
+    required this.bottomShadow,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.symmetric(horizontal: 16),
+      decoration: BoxDecoration(
+        color: bottomShadow,
+        borderRadius: BorderRadius.circular(22),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.6),
+            blurRadius: 14,
+            offset: const Offset(0, 7),
+          ),
+        ],
+      ),
+      child: Container(
+        padding: const EdgeInsets.all(4),
+        decoration: BoxDecoration(
+          color: topHighlight,
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
+          decoration: BoxDecoration(
+            color: plateBase,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: bottomShadow.withOpacity(0.7),
+              width: 2.5,
+            ),
+          ),
+          child: Center(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                expression,
+                style: const TextStyle(
+                  fontSize: 34,
+                  fontWeight: FontWeight.w900,
+                  color: Color(0xFFF7F9FC),
+                  letterSpacing: 0.5,
+                  shadows: [
+                    Shadow(
+                      color: Color(0x80000000),
+                      offset: Offset(0, 2.5),
+                      blurRadius: 4,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// -----------------------------------------------------------------------------
+// 3D DEEP GLOSSY CLAYMOPRHIC BUTTON WIDGET WITH CORNER GLINT
+// -----------------------------------------------------------------------------
+class _Clay3DButton extends StatefulWidget {
+  final String text;
+  final Color faceColor;
+  final Color highlightColor;
+  final Color shadowColor;
+  final VoidCallback onTap;
+
+  const _Clay3DButton({
+    required this.text,
+    required this.faceColor,
+    required this.highlightColor,
+    required this.shadowColor,
+    required this.onTap,
+  });
+
+  @override
+  State<_Clay3DButton> createState() => _Clay3DButtonState();
+}
+
+class _Clay3DButtonState extends State<_Clay3DButton> {
+  bool _isPressed = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTapDown: (_) => setState(() => _isPressed = true),
+      onTapUp: (_) {
+        setState(() => _isPressed = false);
+        widget.onTap();
+      },
+      onTapCancel: () => setState(() => _isPressed = false),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 70),
+        transform: Matrix4.translationValues(0, _isPressed ? 5 : 0, 0),
+        decoration: BoxDecoration(
+          color: widget.shadowColor,
+          borderRadius: BorderRadius.circular(20),
+          boxShadow: [
+            if (!_isPressed)
+              BoxShadow(
+                color: Colors.black.withOpacity(0.55),
+                blurRadius: 10,
+                offset: const Offset(0, 6),
+              ),
+          ],
+        ),
+        child: Container(
+          padding: const EdgeInsets.all(3.5),
+          decoration: BoxDecoration(
+            color: widget.highlightColor,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(
+              color: widget.shadowColor.withOpacity(0.8),
+              width: 1.5,
+            ),
+          ),
+          child: Container(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  Color.lerp(widget.faceColor, Colors.white, 0.25)!,
+                  widget.faceColor,
+                  Color.lerp(widget.faceColor, Colors.black, 0.2)!,
+                ],
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                stops: const [0.0, 0.5, 1.0],
+              ),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(
+                color: Colors.white.withOpacity(0.4),
+                width: 1.2,
+              ),
+            ),
+            child: Stack(
+              children: [
+                Positioned(
+                  top: 2,
+                  right: 8,
+                  child: Container(
+                    width: 12,
+                    height: 5,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.35),
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                  ),
+                ),
+                Center(
+                  child: Text(
+                    widget.text,
+                    style: const TextStyle(
+                      fontSize: 26,
+                      fontWeight: FontWeight.w900,
+                      color: Color(0xFFF7F9FC),
+                      letterSpacing: 0.5,
+                      shadows: [
+                        Shadow(
+                          color: Color(0x73000000),
+                          offset: Offset(0, 2),
+                          blurRadius: 3,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

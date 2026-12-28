@@ -106,57 +106,7 @@ class _TricksListScreenState extends ConsumerState<TricksListScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Learning Progress Summary Bar (3D Neumorphic Card)
-                      Neumorphic3DCard(
-                        gradientColors: const [Color(0xFF2563EB), Color(0xFF1D4ED8)],
-                        borderRadius: 22,
-                        padding: const EdgeInsets.all(18),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Row(
-                                  children: const [
-                                    Icon(Icons.insights_rounded, size: 20, color: Colors.white),
-                                    SizedBox(width: 8),
-                                    Text(
-                                      'Learning Progress',
-                                      style: TextStyle(fontWeight: FontWeight.w900, fontSize: 14, color: Colors.white),
-                                    ),
-                                  ],
-                                ),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                                  decoration: BoxDecoration(
-                                    color: Colors.white.withOpacity(0.2),
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
-                                  child: Text(
-                                    '${confidentCount + practisingCount}/${MathTricksData.tricks.length} Mastered',
-                                    style: AppTheme.numericTextStyle.copyWith(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w900,
-                                      color: Colors.white,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 14),
-                            Row(
-                              children: [
-                                Expanded(child: _buildProgressStat('Confident', '$confidentCount', const Color(0xFF34D399))),
-                                Expanded(child: _buildProgressStat('Practising', '$practisingCount', const Color(0xFF60A5FA))),
-                                Expanded(child: _buildProgressStat('Review Due', '$reviewDueCount', const Color(0xFFF87171))),
-                                Expanded(child: _buildProgressStat('Total Tricks', '${MathTricksData.tricks.length}', const Color(0xFFA78BFA))),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 20),
+
 
                       // Difficulty Filter Chips Header
                       Row(
@@ -256,29 +206,6 @@ class _TricksListScreenState extends ConsumerState<TricksListScreen> {
                                                         blurRadius: 3,
                                                       ),
                                                     ],
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                          Container(
-                                            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                                            decoration: BoxDecoration(
-                                              color: Colors.white.withOpacity(0.2),
-                                              borderRadius: BorderRadius.circular(12),
-                                              border: Border.all(color: Colors.white.withOpacity(0.4), width: 1),
-                                            ),
-                                            child: Row(
-                                              mainAxisSize: MainAxisSize.min,
-                                              children: [
-                                                Icon(status.icon, size: 11, color: Colors.white),
-                                                const SizedBox(width: 4),
-                                                Text(
-                                                  status.displayName,
-                                                  style: const TextStyle(
-                                                    fontSize: 10,
-                                                    fontWeight: FontWeight.w900,
-                                                    color: Colors.white,
                                                   ),
                                                 ),
                                               ],

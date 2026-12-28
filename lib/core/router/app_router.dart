@@ -10,15 +10,13 @@ import '../../features/games/presentation/screens/games_screen.dart';
 import '../../features/tricks/presentation/screens/tricks_list_screen.dart';
 import '../../features/tricks/presentation/screens/trick_detail_screen.dart';
 import '../../features/tricks/presentation/screens/trick_practice_screen.dart';
-import '../../features/profile/presentation/screens/profile_screen.dart';
-import '../../features/progress/presentation/screens/progress_screen.dart';
-import '../../features/achievements/presentation/screens/achievements_screen.dart';
 import '../../features/gameplay/presentation/screens/gameplay_screen.dart';
 import '../../features/gameplay/presentation/screens/level_results_screen.dart';
 import '../../features/duel/presentation/screens/duel_screen.dart';
 import '../../features/custom_quiz/presentation/screens/custom_quiz_screen.dart';
 import '../../features/survival/presentation/screens/survival_screen.dart';
 import '../../features/zen/presentation/screens/zen_screen.dart';
+import '../../features/splash/presentation/screens/splash_screen.dart';
 import '../models/adventure_level.dart';
 import '../models/math_trick.dart';
 import '../models/quiz_result.dart';
@@ -29,23 +27,15 @@ final GlobalKey<NavigatorState> _rootNavigatorKey = GlobalKey<NavigatorState>(de
 class AppRouter {
   static final GoRouter router = GoRouter(
     navigatorKey: _rootNavigatorKey,
-    initialLocation: '/home',
+    initialLocation: '/',
     routes: [
+      GoRoute(
+        path: '/',
+        builder: (context, state) => const SplashScreen(),
+      ),
       GoRoute(
         path: '/home',
         builder: (context, state) => const HomeScreen(),
-      ),
-      GoRoute(
-        path: '/progress',
-        builder: (context, state) => const ProgressScreen(),
-      ),
-      GoRoute(
-        path: '/achievements',
-        builder: (context, state) => const AchievementsScreen(),
-      ),
-      GoRoute(
-        path: '/profile',
-        builder: (context, state) => const ProfileScreen(),
       ),
       GoRoute(
         path: '/adventure',

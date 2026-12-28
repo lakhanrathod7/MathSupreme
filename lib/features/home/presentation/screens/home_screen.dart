@@ -60,31 +60,34 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         titleSpacing: 20,
         title: Row(
           children: [
-            // Appbar App Logo Image
+            // Appbar Animated App Logo GIF
             ClipRRect(
-              borderRadius: BorderRadius.circular(10),
-              child: Image.asset(
-                'assets/images/app_logo.png',
-                width: 38,
-                height: 38,
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) => Container(
-                  width: 36,
-                  height: 36,
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [Color(0xFF2563EB), Color(0xFF9333EA)],
+              borderRadius: BorderRadius.circular(12),
+              child: SizedBox(
+                width: 44,
+                height: 44,
+                child: Image.asset(
+                  'assets/logo_anim.gif',
+                  fit: BoxFit.cover,
+                  gaplessPlayback: true,
+                  errorBuilder: (context, error, stackTrace) => Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        colors: [Color(0xFF2563EB), Color(0xFF9333EA)],
+                      ),
+                      borderRadius: BorderRadius.circular(12),
                     ),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  alignment: Alignment.center,
-                  child: const Text(
-                    'M',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w900,
-                      fontSize: 20,
-                      fontStyle: FontStyle.italic,
+                    alignment: Alignment.center,
+                    child: const Text(
+                      'M',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w900,
+                        fontSize: 22,
+                        fontStyle: FontStyle.italic,
+                      ),
                     ),
                   ),
                 ),
@@ -461,7 +464,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         titleHighlight: 'Shortcut',
         subtitle: 'Urdhva-Tiryagbhyam • Vertical & Crosswise',
         buttonText: 'Learn Trick ➔',
-        illustrationType: 'target_3d',
+        illustrationType: 'icon_tricks_3d',
         gradientColors: const [Color(0xFF2563EB), Color(0xFF7C3AED)],
         onTapButton: () => context.push('/tricks'),
       );
