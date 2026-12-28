@@ -295,7 +295,7 @@ class LevelResultsScreen extends StatelessWidget {
                         Icon(Icons.replay_rounded, color: Colors.white, size: 24),
                         SizedBox(width: 8),
                         Text(
-                          'PLAY AGAIN 🔄',
+                          'PLAY AGAIN',
                           style: TextStyle(
                             color: Colors.white,
                             fontSize: 15,

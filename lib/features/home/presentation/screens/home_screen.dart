@@ -161,13 +161,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             end: Alignment.bottomRight,
           ),
           border: Border.all(color: Colors.white.withOpacity(0.6), width: 2.5),
-          boxShadow: [
-            BoxShadow(
-              color: const Color(0xFF4F46E5).withOpacity(0.5),
-              blurRadius: 18,
-              offset: const Offset(0, 6),
-            ),
-          ],
+
         ),
         child: FloatingActionButton(
           onPressed: () => context.push('/adventure'),
@@ -301,7 +295,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   title: 'Special Game Modes',
                   trailing: TextButton(
                     onPressed: () => context.push('/games'),
-                    child: const Text('Explore All ➔', style: TextStyle(color: AppColors.primaryBlue, fontWeight: FontWeight.bold, fontSize: 12)),
+                    child: const Text('Explore 🎮 ➔ ', style: TextStyle(color: AppColors.primaryBlue, fontWeight: FontWeight.bold, fontSize: 12)),
                   ),
                 ),
                 const SizedBox(height: 12),
