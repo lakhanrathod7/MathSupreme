@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 class AppColors {
   AppColors._();
 
-  static const Color primaryBlue = Color(0xFF2563EB);
+  static const Color primaryBlue = Color(0xFF1B66F2);
   static const Color darkNavy = Color(0xFF172033);
 
   // Backgrounds
