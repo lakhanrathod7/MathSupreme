@@ -1,10 +1,10 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/providers/user_provider.dart';
+import '../../../../core/shared_widgets/math_background.dart';
 import '../../../../core/shared_widgets/neumorphic_3d_card.dart';
 
 class TableDetailScreen extends ConsumerWidget {
@@ -20,7 +20,6 @@ class TableDetailScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(userProvider);
-    final notifier = ref.read(userProvider.notifier);
     final isDark = user.isDarkMode;
 
     final foreground = isDark ? Colors.white : AppColors.darkNavy;
@@ -50,188 +49,84 @@ class TableDetailScreen extends ConsumerWidget {
             fontWeight: FontWeight.w800,
           ),
         ),
+        actions: [
+          IconButton(
+            tooltip: 'Play Random Quiz for Table $tableNumber',
+            icon: Icon(
+              Icons.sports_esports_rounded,
+              color: foreground,
+              size: 24,
+            ),
+            onPressed: () => _openTableQuiz(context, 'practice'),
+          ),
+          const SizedBox(width: 6),
+        ],
       ),
 
-      body: SafeArea(
-        top: false,
-        child: Column(
-          children: [
-            const SizedBox(height: 5),
+      body: MathBackground(
+        child: SafeArea(
+          top: false,
+          child: Column(
+            children: [
+              const SizedBox(height: 8),
 
-            // Compact game options
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: _buildModeCard(
-                      title: 'Practice Quiz',
-                      subtitle: 'Learn at your pace',
-                      icon: Icons.school_rounded,
-                      color: const Color(0xFF7041D9),
-                      isDark: isDark,
-                      onTap: () => _openGame(context, 'practice'),
-                    ),
+              // 3D Neumorphic Start Random Quiz Banner
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 18),
+                child: Neumorphic3DCard(
+                  gradientColors: const [Color(0xFF2563EB), Color(0xFF7C3AED)],
+                  borderRadius: 20,
+                  height: 54,
+                  onTap: () => _openTableQuiz(context, 'practice'),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Icon(Icons.sports_esports_rounded, color: Colors.white, size: 24),
+                      const SizedBox(width: 8),
+                      Text(
+                        'PRACTICE TABLE $tableNumber RANDOM QUIZ 🎮',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: 0.5,
+                          shadows: [
+                            Shadow(color: Colors.black45, offset: Offset(0, 1.5), blurRadius: 3),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: _buildModeCard(
-                      title: 'Speed Challenge',
-                      subtitle: '60 second challenge',
-                      icon: Icons.bolt_rounded,
-                      color: const Color(0xFFF07819),
-                      isDark: isDark,
-                      onTap: () => _openGame(context, 'timed'),
-                    ),
-                  ),
-                ],
+                ),
               ),
-            ),
 
-            const SizedBox(height: 19),
+              const SizedBox(height: 18),
 
-            // Table heading
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 19),
-              child: Row(
-                children: [
-                  Icon(
-                    Icons.functions_rounded,
-                    size: 21,
-                    color: foreground,
-                  ),
-                  const SizedBox(width: 9),
-                  Text(
-                    'Multiplication Table',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w800,
+              // Table heading
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 19),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.functions_rounded,
+                      size: 21,
                       color: foreground,
                     ),
-                  ),
-                  const Spacer(),
-                  Text(
-                    '1–$_totalMultipliers',
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      color: isDark
-                          ? Colors.white60
-                          : AppColors.secondaryText,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            const SizedBox(height: 12),
-
-            // One equation per row
-            Expanded(
-              child: ListView.separated(
-                physics: const BouncingScrollPhysics(),
-                padding: const EdgeInsets.fromLTRB(18, 2, 18, 20),
-                itemCount: _totalMultipliers,
-                separatorBuilder: (_, __) =>
-                const SizedBox(height: 10),
-                itemBuilder: (context, index) {
-                  final multiplier = index + 1;
-                  final result = tableNumber * multiplier;
-
-                  return _buildEquationCard(
-                    multiplier: multiplier,
-                    result: result,
-                    color: AppColors.getTable3DColor(index),
-                  );
-                },
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  // COMPACT GAME OPTIONS
-
-  Widget _buildModeCard({
-    required String title,
-    required String subtitle,
-    required IconData icon,
-    required Color color,
-    required bool isDark,
-    required VoidCallback onTap,
-  }) {
-    return Material(
-      color: Colors.transparent,
-      borderRadius: BorderRadius.circular(16),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
-        child: Ink(
-          height: 68,
-          padding: const EdgeInsets.symmetric(horizontal: 10),
-          decoration: BoxDecoration(
-            color: isDark
-                ? AppColors.darkCardSurface
-                : Colors.white,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-              color: isDark
-                  ? AppColors.darkBorder
-                  : const Color(0xFFECEAF0),
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(
-                  isDark ? 0.12 : 0.045,
-                ),
-                blurRadius: 8,
-                offset: const Offset(0, 3),
-              ),
-            ],
-          ),
-          child: Row(
-            children: [
-              Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(
-                  color: color.withOpacity(0.13),
-                  borderRadius: BorderRadius.circular(11),
-                ),
-                child: Icon(
-                  icon,
-                  color: color,
-                  size: 20,
-                ),
-              ),
-              const SizedBox(width: 9),
-              Expanded(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
+                    const SizedBox(width: 9),
                     Text(
-                      title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                      'Multiplication Grid',
                       style: TextStyle(
-                        fontSize: 11.5,
+                        fontSize: 16,
                         fontWeight: FontWeight.w800,
-                        color: isDark
-                            ? Colors.white
-                            : AppColors.darkNavy,
+                        color: foreground,
                       ),
                     ),
-                    const SizedBox(height: 3),
+                    const Spacer(),
                     Text(
-                      subtitle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                      '1–$_totalMultipliers',
                       style: TextStyle(
-                        fontSize: 9,
-                        fontWeight: FontWeight.w500,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
                         color: isDark
                             ? Colors.white60
                             : AppColors.secondaryText,
@@ -240,10 +135,28 @@ class TableDetailScreen extends ConsumerWidget {
                   ],
                 ),
               ),
-              Icon(
-                Icons.chevron_right_rounded,
-                size: 17,
-                color: color,
+
+              const SizedBox(height: 12),
+
+              // One equation per row
+              Expanded(
+                child: ListView.separated(
+                  physics: const BouncingScrollPhysics(),
+                  padding: const EdgeInsets.fromLTRB(18, 2, 18, 20),
+                  itemCount: _totalMultipliers,
+                  separatorBuilder: (_, __) =>
+                  const SizedBox(height: 10),
+                  itemBuilder: (context, index) {
+                    final multiplier = index + 1;
+                    final result = tableNumber * multiplier;
+
+                    return _buildEquationCard(
+                      multiplier: multiplier,
+                      result: result,
+                      color: AppColors.getTable3DColor(index),
+                    );
+                  },
+                ),
               ),
             ],
           ),
@@ -361,15 +274,17 @@ class TableDetailScreen extends ConsumerWidget {
     );
   }
 
-  // GAME NAVIGATION
+  // GAME NAVIGATION FOR SPECIFIC TABLE WITH RANDOM SHUFFLED QUESTIONS
 
-  void _openGame(BuildContext context, String mode) {
+  void _openTableQuiz(BuildContext context, String mode) {
     context.push(
       '/gameplay',
       extra: {
-        'topic': 'Multiplication Tables (1–20)',
+        'topic': 'Table of $tableNumber',
         'tableNumber': tableNumber,
         'mode': mode,
+        'difficulty': 'Medium',
+        'questionCount': 10,
       },
     );
   }

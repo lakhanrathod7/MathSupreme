@@ -1,4 +1,3 @@
-import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -6,7 +5,6 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/providers/user_provider.dart';
 import '../../../../core/shared_widgets/math_background.dart';
 import '../../../../core/shared_widgets/neumorphic_3d_card.dart';
-import '../../../../core/shared_widgets/sky_scene_theme_toggle.dart';
 
 class TablesListScreen extends ConsumerStatefulWidget {
   const TablesListScreen({super.key});
@@ -54,8 +52,6 @@ class _TablesListScreenState extends ConsumerState<TablesListScreen> {
   @override
   Widget build(BuildContext context) {
     final tables = _filteredTables;
-    final user = ref.watch(userProvider);
-    final notifier = ref.read(userProvider.notifier);
 
     return Scaffold(
       appBar: AppBar(
@@ -73,9 +69,8 @@ class _TablesListScreenState extends ConsumerState<TablesListScreen> {
                   border: InputBorder.none,
                 ),
               )
-            : Text('Math Tables'),
+            : Text('Math Tables (1–$_maxTableCount+)'),
         actions: [
-
           IconButton(
             icon: Icon(_isSearching ? Icons.close_rounded : Icons.search_rounded),
             tooltip: 'Search Table',
@@ -96,7 +91,7 @@ class _TablesListScreenState extends ConsumerState<TablesListScreen> {
             children: [
               const SizedBox(height: 12),
 
-              // Filter Chips
+              // Filter Chips in 3D Neumorphic Buttons
               SizedBox(
                 height: 40,
                 child: ListView(
@@ -229,14 +224,63 @@ class _TablesListScreenState extends ConsumerState<TablesListScreen> {
 
   Widget _buildRangeChip(int index, String label) {
     final isSelected = _selectedRange == index;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    final gradient = isSelected
+        ? const [Color(0xFF2563EB), Color(0xFF1D4ED8)]
+        : (isDark
+            ? const [Color(0xFF334155), Color(0xFF1E293B)]
+            : const [Color(0xFFFFFFFF), Color(0xFFE2E8F0)]);
+
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4),
-      child: ChoiceChip(
-        selected: isSelected,
-        label: Text(label, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
-        selectedColor: AppColors.primaryBlue,
-        labelStyle: TextStyle(color: isSelected ? Colors.white : null),
-        onSelected: (_) => setState(() => _selectedRange = index),
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+      child: GestureDetector(
+        onTap: () => setState(() => _selectedRange = index),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: gradient,
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+            ),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color: isSelected
+                  ? Colors.white.withOpacity(0.5)
+                  : (isDark ? Colors.white12 : Colors.black.withOpacity(0.08)),
+              width: 1.2,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: isSelected
+                    ? const Color(0xFF2563EB).withOpacity(0.35)
+                    : Colors.black.withOpacity(isDark ? 0.2 : 0.05),
+                blurRadius: 6,
+                offset: const Offset(0, 3),
+              ),
+            ],
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (isSelected) ...[
+                const Icon(Icons.check_rounded, size: 14, color: Colors.white),
+                const SizedBox(width: 5),
+              ],
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w900,
+                  color: isSelected
+                      ? Colors.white
+                      : (isDark ? Colors.white70 : AppColors.darkNavy),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

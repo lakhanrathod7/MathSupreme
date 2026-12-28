@@ -9,6 +9,7 @@ import '../../features/adventure/presentation/screens/adventure_screen.dart';
 import '../../features/games/presentation/screens/games_screen.dart';
 import '../../features/tricks/presentation/screens/tricks_list_screen.dart';
 import '../../features/tricks/presentation/screens/trick_detail_screen.dart';
+import '../../features/tricks/presentation/screens/trick_practice_screen.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
 import '../../features/progress/presentation/screens/progress_screen.dart';
 import '../../features/achievements/presentation/screens/achievements_screen.dart';
@@ -101,6 +102,13 @@ class AppRouter {
         builder: (context, state) {
           final trick = state.extra as MathTrick;
           return TrickDetailScreen(trick: trick);
+        },
+      ),
+      GoRoute(
+        path: '/tricks/practice',
+        builder: (context, state) {
+          final trick = state.extra as MathTrick;
+          return TrickPracticeScreen(trick: trick);
         },
       ),
       GoRoute(

@@ -155,11 +155,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       floatingActionButton: Container(
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          gradient: const LinearGradient(
-            colors: [Color(0xFF818CF8), Color(0xFF6366F1), Color(0xFF4F46E5)],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
+          color: AppColors.primaryBlue,
           border: Border.all(color: Colors.white.withOpacity(0.6), width: 2.5),
 
         ),
@@ -188,11 +184,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         controller: _pageController,
                         onPageChanged: (idx) {
                           setState(() {
-                            _currentPage = idx % 3;
+                            _currentPage = idx % 4;
                           });
                         },
                         itemBuilder: (context, virtualIdx) {
-                          final realIdx = virtualIdx % 3;
+                          final realIdx = virtualIdx % 4;
                           return Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 4),
                             child: _buildBannerItem(context, realIdx),
@@ -205,7 +201,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     // Page Indicator Dots
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
-                      children: List.generate(3, (index) {
+                      children: List.generate(4, (index) {
                         final isSelected = _currentPage == index;
                         return AnimatedContainer(
                           duration: const Duration(milliseconds: 300),
@@ -213,7 +209,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           width: isSelected ? 20 : 7,
                           height: 7,
                           decoration: BoxDecoration(
-                            color: isSelected ? const Color(0xFF4534E7) : AppColors.lightBorder,
+                            color: isSelected ? AppColors.primaryBlue : AppColors.lightBorder,
                             borderRadius: BorderRadius.circular(4),
                           ),
                         );
@@ -278,7 +274,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       child: _buildStudyModuleCard(
                         context,
                         title: 'Tricks',
-                        subtitle: '6 Guides',
+                        subtitle: 'Guides',
                         iconWidget: const Icon(Icons.lightbulb_rounded, color: Colors.white, size: 20),
                         gradientColors: [const Color(0xFF0284C7), const Color(0xFF059669)],
                         watermarkSymbol: '🔬',
@@ -458,6 +454,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         onTapButton: () => context.push('/gameplay', extra: {'mode': 'daily'}),
       );
     } else if (realIndex == 1) {
+      return _buildHeroBannerCard(
+        context,
+        badgeText: '⭐ Featured Technique',
+        titlePrefix: 'Vedic Math ',
+        titleHighlight: 'Shortcut',
+        subtitle: 'Urdhva-Tiryagbhyam • Vertical & Crosswise',
+        buttonText: 'Learn Trick ➔',
+        illustrationType: 'target_3d',
+        gradientColors: const [Color(0xFF2563EB), Color(0xFF7C3AED)],
+        onTapButton: () => context.push('/tricks'),
+      );
+    } else if (realIndex == 2) {
       return _buildHeroBannerCard(
         context,
         badgeText: '⚔️ Split-Screen VS',

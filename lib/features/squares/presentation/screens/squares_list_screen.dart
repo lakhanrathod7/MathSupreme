@@ -574,36 +574,37 @@ class _SquaresListScreenState extends ConsumerState<SquaresListScreen> {
         itemBuilder: (context, index) {
           final isSelected = selectedRange == index;
 
+          final gradient = isSelected
+              ? [accentColor, Color.lerp(accentColor, Colors.black, 0.2)!]
+              : (isDark
+                  ? const [Color(0xFF334155), Color(0xFF1E293B)]
+                  : const [Color(0xFFFFFFFF), Color(0xFFE2E8F0)]);
+
           return GestureDetector(
             onTap: () => onSelected(index),
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
-              curve: Curves.easeOutCubic,
-              padding: const EdgeInsets.symmetric(
-                horizontal: 14,
-                vertical: 9,
-              ),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
               decoration: BoxDecoration(
-                color: isSelected
-                    ? accentColor
-                    : isDark
-                        ? AppColors.darkCardSurface
-                        : Colors.white,
-                borderRadius: BorderRadius.circular(12),
+                gradient: LinearGradient(
+                  colors: gradient,
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                ),
+                borderRadius: BorderRadius.circular(14),
                 border: Border.all(
                   color: isSelected
-                      ? accentColor
-                      : isDark
-                          ? AppColors.darkBorder
-                          : AppColors.lightBorder,
+                      ? Colors.white.withOpacity(0.5)
+                      : (isDark ? Colors.white12 : Colors.black.withOpacity(0.08)),
+                  width: 1.2,
                 ),
                 boxShadow: [
-                  if (isSelected)
-                    BoxShadow(
-                      color: accentColor.withOpacity(0.20),
-                      blurRadius: 8,
-                      offset: const Offset(0, 3),
-                    ),
+                  BoxShadow(
+                    color: isSelected
+                        ? accentColor.withOpacity(0.35)
+                        : Colors.black.withOpacity(isDark ? 0.2 : 0.05),
+                    blurRadius: 6,
+                    offset: const Offset(0, 3),
+                  ),
                 ],
               ),
               child: Row(
@@ -620,13 +621,11 @@ class _SquaresListScreenState extends ConsumerState<SquaresListScreen> {
                   Text(
                     labels[index],
                     style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w800,
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w900,
                       color: isSelected
                           ? Colors.white
-                          : isDark
-                              ? Colors.white
-                              : AppColors.darkNavy,
+                          : (isDark ? Colors.white70 : AppColors.darkNavy),
                     ),
                   ),
                 ],

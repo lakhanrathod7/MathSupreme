@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/math_engine/math_question_engine.dart';
 import '../../../../core/models/math_question.dart';
+import '../../../../core/shared_widgets/math_background.dart';
 import '../../../../core/shared_widgets/neumorphic_3d_card.dart';
 import '../../../../core/theme/app_theme.dart';
 
@@ -227,41 +228,65 @@ class _DuelScreenState extends State<DuelScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final textThemeColor = isDark ? Colors.white : AppColors.darkNavy;
+
     if (_isGameOver) {
       return Scaffold(
-        body: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24.0),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Icon(Icons.emoji_events_rounded, size: 90, color: Color(0xFFFBBF24)),
-                const SizedBox(height: 16),
-                Text(
-                  _winnerName,
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                        fontWeight: FontWeight.w900,
-                        color: AppColors.primaryBlue,
-                      ),
-                ),
-                const SizedBox(height: 12),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                  decoration: BoxDecoration(
-                    color: AppColors.primaryBlue.withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(16),
+        body: MathBackground(
+          child: Center(
+            child: Padding(
+              padding: const EdgeInsets.all(24.0),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Neumorphic3DCard(
+                    gradientColors: [Color(0xFFF59E0B), Color(0xFFD97706)],
+                    borderRadius: 30,
+                    height: 96,
+                    width: 96,
+                    child: Icon(Icons.emoji_events_rounded, size: 56, color: Colors.white),
                   ),
-                  child: Text(
-                    'Territory Dominance: P1 ($_player1Flex%) - P2 ($_player2Flex%)',
-                    style: AppTheme.numericTextStyle.copyWith(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.primaryBlue),
+                  const SizedBox(height: 20),
+                  Text(
+                    _winnerName,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 24,
+                      fontWeight: FontWeight.w900,
+                      color: textThemeColor,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 32),
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    onPressed: () {
+                  const SizedBox(height: 12),
+                  Neumorphic3DCard(
+                    gradientColors: isDark
+                        ? const [Color(0xFF1E293B), Color(0xFF0F172A)]
+                        : const [Color(0xFFFFFFFF), Color(0xFFF1F5F9)],
+                    borderRadius: 18,
+                    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.flash_on_rounded, size: 18, color: Color(0xFFEF4444)),
+                        const SizedBox(width: 8),
+                        Text(
+                          'Territory Dominance: P1 ($_player1Flex%)  ⚔️  P2 ($_player2Flex%)',
+                          style: AppTheme.numericTextStyle.copyWith(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w900,
+                            color: isDark ? Colors.white : AppColors.darkNavy,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 32),
+
+                  Neumorphic3DCard(
+                    gradientColors: const [Color(0xFF2563EB), Color(0xFF1D4ED8)],
+                    borderRadius: 20,
+                    height: 54,
+                    onTap: () {
                       setState(() {
                         _player1Flex = 50;
                         _player2Flex = 50;
@@ -269,20 +294,40 @@ class _DuelScreenState extends State<DuelScreen> {
                       });
                       _nextQuestion();
                     },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primaryBlue,
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: const [
+                        Icon(Icons.refresh_rounded, color: Colors.white, size: 24),
+                        SizedBox(width: 8),
+                        Text(
+                          'PLAY REMATCH ➔',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: 0.8,
+                            shadows: [
+                              Shadow(color: Colors.black45, offset: Offset(0, 1.5), blurRadius: 3),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
-                    child: const Text('Play Rematch ➔', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
                   ),
-                ),
-                const SizedBox(height: 12),
-                TextButton(
-                  onPressed: () => context.pop(),
-                  child: const Text('Exit Duel', style: TextStyle(color: AppColors.secondaryText)),
-                ),
-              ],
+                  const SizedBox(height: 14),
+
+                  TextButton(
+                    onPressed: () => context.pop(),
+                    child: Text(
+                      'Exit Duel Match',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w800,
+                        color: isDark ? Colors.white70 : AppColors.secondaryText,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

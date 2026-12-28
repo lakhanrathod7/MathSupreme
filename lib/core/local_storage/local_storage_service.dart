@@ -121,4 +121,21 @@ class LocalStorageService {
       await _prefs.setInt('game_high_score_$gameId', score);
     }
   }
+
+  static const String _keyTrickProgressMap = 'trick_progress_json';
+
+  Map<String, dynamic> loadTrickProgressMapRaw() {
+    final jsonStr = _prefs.getString(_keyTrickProgressMap) ?? '{}';
+    try {
+      return json.decode(jsonStr) as Map<String, dynamic>;
+    } catch (_) {
+      return {};
+    }
+  }
+
+  Future<void> saveTrickProgressRaw(String trickId, Map<String, dynamic> progressJson) async {
+    final map = loadTrickProgressMapRaw();
+    map[trickId] = progressJson;
+    await _prefs.setString(_keyTrickProgressMap, json.encode(map));
+  }
 }
