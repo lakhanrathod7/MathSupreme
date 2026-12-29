@@ -41,13 +41,43 @@ class MathSupremeApp extends ConsumerWidget {
           routerConfig: AppRouter.router,
           builder: (context, child) {
             final mediaQueryData = MediaQuery.of(context);
+            final screenWidth = mediaQueryData.size.width;
+            final isTabletOrFoldable = screenWidth > 600;
+
             final clampedTextScaler = mediaQueryData.textScaler.clamp(
               minScaleFactor: 0.85,
               maxScaleFactor: 1.15,
             );
+
+            Widget appContent = child!;
+
+            if (isTabletOrFoldable) {
+              const maxMobileWidth = 480.0;
+              final targetWidth = screenWidth > maxMobileWidth ? maxMobileWidth : screenWidth;
+              final overrideMediaQuery = mediaQueryData.copyWith(
+                size: Size(targetWidth, 812.0),
+                textScaler: clampedTextScaler,
+              );
+
+              return ColoredBox(
+                color: userProfile.isDarkMode
+                    ? const Color(0xFF0F172A)
+                    : const Color(0xFFF8FAFC),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: maxMobileWidth),
+                    child: MediaQuery(
+                      data: overrideMediaQuery,
+                      child: appContent,
+                    ),
+                  ),
+                ),
+              );
+            }
+
             return MediaQuery(
               data: mediaQueryData.copyWith(textScaler: clampedTextScaler),
-              child: child!,
+              child: appContent,
             );
           },
         );

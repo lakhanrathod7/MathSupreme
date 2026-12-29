@@ -175,6 +175,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                SizedBox(height: 10.h),
+
                 // 1. AUTO-SCROLLING HERO PROMOTIONAL BANNER CAROUSEL
                 SizedBox(
                   height: 142.h,
@@ -210,14 +212,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     );
                   }),
                 ),
-                SizedBox(height: 12.h),
+                SizedBox(height: 14.h),
 
                 // 2. QUICK PRACTICE SECTION
                 _buildSectionHeader(
                   context,
                   title: 'Quick Practice',
                 ),
-                SizedBox(height: 6.h),
+                SizedBox(height: 14.h),
                 Row(
                   children: [
                     Expanded(child: _build3DQuickAction(context, label: 'Addition', iconType: 'icon_plus_3d', color: const Color(0xFF2563EB), bg: const Color(0xFFDBEAFE), topic: 'Addition')),
@@ -226,11 +228,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     Expanded(child: _build3DQuickAction(context, label: 'Division', iconType: 'icon_divide_3d', color: const Color(0xFFEA580C), bg: const Color(0xFFFFEDD5), topic: 'Division')),
                   ],
                 ),
-                SizedBox(height: 14.h),
+                SizedBox(height: 16.h),
 
                 // 3. STUDY MODULES SECTION
                 _buildSectionHeader(context, title: 'Study Modules'),
-                SizedBox(height: 6.h),
+                SizedBox(height: 14.h),
                 Row(
                   children: [
                     // Tables
@@ -399,7 +401,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    SizedBox(height: 5.h,),
                     Container(
                       padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 2.h),
                       decoration: BoxDecoration(
@@ -411,10 +412,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         style: TextStyle(color: Colors.white, fontSize: 9.5.sp, fontWeight: FontWeight.bold),
                       ),
                     ),
-                    SizedBox(height: 5.h,),
                     RichText(
                       text: TextSpan(
-                        style: TextStyle(fontSize: 15.5.sp, fontWeight: FontWeight.w900, height: 1.1.h),
+                        style: TextStyle(fontSize: 15.5.sp, fontWeight: FontWeight.w900, height: 1.1),
                         children: [
                           TextSpan(text: titlePrefix, style: const TextStyle(color: Colors.white)),
                           TextSpan(text: titleHighlight, style: const TextStyle(color: Color(0xFFFBBF24))),
@@ -429,7 +429,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    SizedBox(height: 5.h,),
                     ElevatedButton(
                       onPressed: onTapButton,
                       style: ElevatedButton.styleFrom(
