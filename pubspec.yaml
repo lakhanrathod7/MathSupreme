@@ -59,6 +59,8 @@ flutter:
     - assets/images/
     - assets/assetsrocket_fly.json.json
     - assets/logo_anim.gif
+    - assets/back_arrow.gif
+    - assets/fox.gif
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

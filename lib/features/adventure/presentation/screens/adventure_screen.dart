@@ -1,6 +1,7 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lottie/lottie.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/data/adventure_data.dart';
@@ -22,6 +23,7 @@ class _AdventureScreenState extends ConsumerState<AdventureScreen>
     with TickerProviderStateMixin {
   late AnimationController _pulseController;
   late AnimationController _rocketController;
+  late AnimationController _themeToggleController;
   late ScrollController _scrollController;
 
   static const double _rowHeight = 120.0;
@@ -32,7 +34,7 @@ class _AdventureScreenState extends ConsumerState<AdventureScreen>
     {'base': Color(0xFF149E73), 'highlight': Color(0xFF36C296), 'shadow': Color(0xFF0B664A)}, // Green
     {'base': Color(0xFF179BB0), 'highlight': Color(0xFF5CE0F5), 'shadow': Color(0xFF0C5E6B)}, // Cyan
     {'base': Color(0xFFE43B76), 'highlight': Color(0xFFFF7AA8), 'shadow': Color(0xFF941845)}, // Pink
-    {'base': Color(0xFFF2B718), 'highlight': Color(0xFFFFE074), 'shadow': Color(0xFF9E6F04)}, // Yellow
+    {'base': Color(0xFFF59E0B), 'highlight': Color(0xFFFBBF24), 'shadow': Color(0xFFB45309)}, // Real Gold
     {'base': Color(0xFF236AD6), 'highlight': Color(0xFF6BA4FF), 'shadow': Color(0xFF123C82)}, // Royal Blue
     {'base': Color(0xFFEB7A24), 'highlight': Color(0xFFFF8B4D), 'shadow': Color(0xFF99440B)}, // Orange
   ];
@@ -47,11 +49,17 @@ class _AdventureScreenState extends ConsumerState<AdventureScreen>
       duration: const Duration(milliseconds: 1200),
     )..repeat(reverse: true);
 
-    // Super smooth, majestic 40s multi-plane flight cycle
+    // Continuous 40s cycle for straight vertical flights
     _rocketController = AnimationController(
       vsync: this,
       duration: const Duration(seconds: 40),
     )..repeat();
+
+    // Theme Toggle Button Spin & Pop Controller
+    _themeToggleController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 600),
+    );
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _scrollToCurrentLevel();
@@ -73,10 +81,16 @@ class _AdventureScreenState extends ConsumerState<AdventureScreen>
     }
   }
 
+  void _toggleThemeWithAnimation() {
+    _themeToggleController.forward(from: 0.0);
+    ref.read(userProvider.notifier).toggleDarkMode();
+  }
+
   @override
   void dispose() {
     _pulseController.dispose();
     _rocketController.dispose();
+    _themeToggleController.dispose();
     _scrollController.dispose();
     super.dispose();
   }
@@ -375,30 +389,93 @@ class _AdventureScreenState extends ConsumerState<AdventureScreen>
                     ),
                   ),
 
-              // TOP FLOATING CELESTIAL PLANET / MOON INFO BUTTON (sun.png in Light Mode, moon.png in Dark Mode)
+              // 1. TOP-LEFT BACK ARROW WALKING GIF BUTTON (Exits Screen)
+              Positioned(
+                top: -5,
+                left: 14,
+                child: GestureDetector(
+                  onTap: () => context.pop(),
+                  child: Image.asset(
+                    'assets/back_arrow.gif',
+                    width: 46,
+                    height: 80,
+                    fit: BoxFit.contain,
+                    gaplessPlayback: true,
+                    errorBuilder: (context, error, stackTrace) => Container(
+                      width: 42,
+                      height: 42,
+                      decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+                      child: const Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.darkNavy, size: 20),
+                    ),
+                  ),
+                ),
+              ),
+
+              // 2. TOP-RIGHT ANIMATED SUN / MOON THEME TOGGLE BUTTON (3D Spin & Scale Pop)
               Positioned(
                 top: 12,
                 right: 18,
                 child: GestureDetector(
-                  onTap: () => _showInfoHUDDialog(context, currentRank, currentLevelNum, user.totalStarsEarned),
-                  child: Container(
-                    width: 54,
-                    height: 54,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: isDark ? const Color(0x6660A5FA) : const Color(0x55F59E0B),
-                          blurRadius: 12,
-                          offset: const Offset(0, 4),
+                  onTap: _toggleThemeWithAnimation,
+                  child: AnimatedBuilder(
+                    animation: _themeToggleController,
+                    builder: (context, child) {
+                      final spinValue = _themeToggleController.value * 2 * pi;
+                      final scaleValue = 1.0 + (sin(_themeToggleController.value * pi) * 0.22);
+
+                      return Transform.scale(
+                        scale: scaleValue,
+                        child: Transform.rotate(
+                          angle: spinValue,
+                          child: Container(
+                            width: 52,
+                            height: 52,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              boxShadow: [
+                                BoxShadow(
+                                  color: isDark ? const Color(0x6660A5FA) : const Color(0x55F59E0B),
+                                  blurRadius: 12,
+                                  offset: const Offset(0, 4),
+                                ),
+                              ],
+                            ),
+                            child: AnimatedSwitcher(
+                              duration: const Duration(milliseconds: 400),
+                              transitionBuilder: (child, anim) => ScaleTransition(scale: anim, child: child),
+                              child: Image.asset(
+                                isDark ? 'assets/images/moon.png' : 'assets/images/sun.png',
+                                key: ValueKey(isDark),
+                                width: 52,
+                                height: 52,
+                                fit: BoxFit.contain,
+                              ),
+                            ),
+                          ),
                         ),
-                      ],
-                    ),
-                    child: Image.asset(
-                      isDark ? 'assets/images/moon.png' : 'assets/images/sun.png',
-                      width: 54,
-                      height: 54,
-                      fit: BoxFit.contain,
+                      );
+                    },
+                  ),
+                ),
+              ),
+
+              // 3. BOTTOM-RIGHT FOX GIF INFO BUTTON (Shows Rank Info HUD)
+              Positioned(
+                bottom: 16,
+                right: 5,
+                child: GestureDetector(
+                  onTap: () => _showInfoHUDDialog(context, currentRank, currentLevelNum, user.totalStarsEarned),
+                  child: Image.asset(
+                    'assets/fox.gif',
+                    width: 75,
+                    height: 175,
+                    fit: BoxFit.contain,
+                    gaplessPlayback: true,
+                    errorBuilder: (context, error, stackTrace) => Container(
+                      width: 52,
+                      height: 52,
+                      decoration: const BoxDecoration(color: Colors.amber, shape: BoxShape.circle),
+                      child: const Icon(Icons.info_outline_rounded, color: Colors.white, size: 26),
                     ),
                   ),
                 ),
@@ -517,8 +594,6 @@ class _AdventureScreenState extends ConsumerState<AdventureScreen>
   }
 }
 
-
-
 // -----------------------------------------------------------------------------
 // S-CURVE HYPHEN-DASHED PATH PAINTER (WITH TRIMMING OUTSIDE BUTTON BOUNDARIES)
 // -----------------------------------------------------------------------------
@@ -583,7 +658,7 @@ class _SegmentPathPainter extends CustomPainter {
 }
 
 // -----------------------------------------------------------------------------
-// 3D CLAYMOPRHIC LEVEL NODE BUTTON WIDGET (MATCHING DUEL SCREEN DEPT & 3D TEXT)
+// 3D CLAYMOPRHIC LEVEL NODE BUTTON WIDGET (WITH REAL 24K GOLD LUSTER FOR ACTIVE)
 // -----------------------------------------------------------------------------
 class _OptimizedLevelNodeWidget extends StatelessWidget {
   final AdventureLevel level;
@@ -593,6 +668,14 @@ class _OptimizedLevelNodeWidget extends StatelessWidget {
   final Color rankColor;
   final Animation<double> pulseAnimation;
   final VoidCallback onTap;
+
+  // Real 24K Gold Luster Palette
+  static const List<Color> _real24KGoldGradients = [
+    Color(0xFFFFF7C2), // Specular Sun Flare
+    Color(0xFFFBBF24), // 24K Gold
+    Color(0xFFD97706), // Deep Amber Gold
+    Color(0xFF92400E), // Bronze Base Shadow
+  ];
 
   const _OptimizedLevelNodeWidget({
     required this.level,
@@ -722,7 +805,7 @@ class _OptimizedLevelNodeWidget extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final activeBase = isCurrentPlayable ? const Color(0xFFF59E0B) : (isUnlocked ? palette['base']! : const Color(0xFFCBD5E1));
     final activeHighlight = isCurrentPlayable ? const Color(0xFFFCD34D) : (isUnlocked ? palette['highlight']! : const Color(0xFFE2E8F0));
-    final activeShadow = isCurrentPlayable ? const Color(0xFFD97706) : (isUnlocked ? palette['shadow']! : const Color(0xFF94A3B8));
+    final activeShadow = isCurrentPlayable ? const Color(0xFFB45309) : (isUnlocked ? palette['shadow']! : const Color(0xFF94A3B8));
 
     final canvasBg = isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC);
 
@@ -734,8 +817,10 @@ class _OptimizedLevelNodeWidget extends StatelessWidget {
         color: canvasBg, // Solid Opaque Masking Disk completely blocking path dashes behind node button!
         boxShadow: [
           BoxShadow(
-            color: activeBase.withOpacity(isUnlocked ? 0.45 : 0.2),
-            blurRadius: isCurrentPlayable ? 14 : 6,
+            color: isCurrentPlayable
+                ? const Color(0x88F59E0B)
+                : activeBase.withOpacity(isUnlocked ? 0.45 : 0.2),
+            blurRadius: isCurrentPlayable ? 16 : 6,
             offset: const Offset(0, 4),
           ),
         ],
@@ -756,16 +841,18 @@ class _OptimizedLevelNodeWidget extends StatelessWidget {
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               gradient: LinearGradient(
-                colors: [
-                  Color.lerp(activeBase, Colors.white, 0.25)!,
-                  activeBase,
-                  Color.lerp(activeBase, Colors.black, 0.2)!,
-                ],
+                colors: isCurrentPlayable
+                    ? _real24KGoldGradients
+                    : [
+                        Color.lerp(activeBase, Colors.white, 0.25)!,
+                        activeBase,
+                        Color.lerp(activeBase, Colors.black, 0.2)!,
+                      ],
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
               ),
               border: Border.all(
-                color: Colors.white.withOpacity(0.5),
+                color: Colors.white.withOpacity(0.6),
                 width: 1.2,
               ),
             ),
