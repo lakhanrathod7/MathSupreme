@@ -296,7 +296,7 @@ class _DuelScreenState extends State<DuelScreen> {
                     _winnerName,
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      fontSize: 22.sp,
+                      fontSize: 24.sp,
                       fontWeight: FontWeight.w900,
                       color: textThemeColor,
                     ),
@@ -316,7 +316,7 @@ class _DuelScreenState extends State<DuelScreen> {
                         Text(
                           'Territory Dominance: P1 ($_player1Flex%)  ⚔️  P2 ($_player2Flex%)',
                           style: AppTheme.numericTextStyle.copyWith(
-                            fontSize: 12.5.sp,
+                            fontSize: 13.sp,
                             fontWeight: FontWeight.w900,
                             color: isDark ? Colors.white : AppColors.darkNavy,
                           ),
@@ -350,8 +350,8 @@ class _DuelScreenState extends State<DuelScreen> {
                             fontSize: 15.sp,
                             fontWeight: FontWeight.w900,
                             letterSpacing: 0.8,
-                            shadows: const [
-                              Shadow(color: Colors.black45, offset: Offset(0, 1.5), blurRadius: 3),
+                            shadows: [
+                              Shadow(color: Colors.black45, offset: Offset(0, 1.5.h), blurRadius: 3.r),
                             ],
                           ),
                         ),
@@ -380,12 +380,13 @@ class _DuelScreenState extends State<DuelScreen> {
     }
 
     return Scaffold(
-      backgroundColor: Colors.black,
+      backgroundColor: const Color(0xFF1F3A6D),
       body: Stack(
         children: [
-          // 1. DYNAMIC TUG-OF-WAR ARENA
+          // 1. DYNAMIC TUG-OF-WAR ARENA (Top: Slate-Navy #1F3A6D, Bottom: Crimson #A82429 - 50/50 Initial Split)
           Column(
             children: [
+              // Player 1 Arena (Slate-Navy Blue #1F3A6D)
               AnimatedExpanded(
                 flex: _player1Flex,
                 child: Container(
@@ -394,8 +395,10 @@ class _DuelScreenState extends State<DuelScreen> {
                 ),
               ),
 
-              const _BrassDividerBar(),
+              // Thin Metallic Brass Divider Line (Spans 100% width)
+              const _ThinBrassDividerLine(),
 
+              // Player 2 Arena (Crimson Red #A82429)
               AnimatedExpanded(
                 flex: _player2Flex,
                 child: Container(
@@ -415,10 +418,11 @@ class _DuelScreenState extends State<DuelScreen> {
                   child: Transform.rotate(
                     angle: pi,
                     child: Padding(
-                      padding: EdgeInsets.all(14.r),
+                      padding: EdgeInsets.all(16.r),
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                         children: [
+                          // 1. Question Plate (Middle of view)
                           _Clay3DQuestionPlate(
                             expression: _currentQuestion.expression,
                             plateBase: const Color(0xFF23427B),
@@ -426,14 +430,15 @@ class _DuelScreenState extends State<DuelScreen> {
                             bottomShadow: const Color(0xFF132547),
                           ),
 
+                          // 2. Deep 3D Option Buttons Grid
                           GridView.builder(
                             shrinkWrap: true,
                             physics: const NeverScrollableScrollPhysics(),
                             gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                               crossAxisCount: 2,
                               childAspectRatio: 2.15,
-                              crossAxisSpacing: 12.w,
-                              mainAxisSpacing: 12.h,
+                              crossAxisSpacing: 14.w,
+                              mainAxisSpacing: 14.h,
                             ),
                             itemCount: _currentQuestion.options.length,
                             itemBuilder: (context, idx) {
@@ -454,15 +459,16 @@ class _DuelScreenState extends State<DuelScreen> {
                   ),
                 ),
 
-                SizedBox(height: 10.h),
+                SizedBox(height: 12.h),
 
                 // BOTTOM HALF: PLAYER 2 (Right-side up, Crimson Red Arena)
                 Expanded(
                   child: Padding(
-                    padding: EdgeInsets.all(14.r),
+                    padding: EdgeInsets.all(16.r),
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: [
+                        // 1. Middle: Deep 3D Question Plate
                         _Clay3DQuestionPlate(
                           expression: _currentQuestion.expression,
                           plateBase: const Color(0xFFB62C32),
@@ -470,14 +476,15 @@ class _DuelScreenState extends State<DuelScreen> {
                           bottomShadow: const Color(0xFF6B1216),
                         ),
 
+                        // 2. Bottom Row: Deep 3D Option Buttons Grid
                         GridView.builder(
                           shrinkWrap: true,
                           physics: const NeverScrollableScrollPhysics(),
                           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                             crossAxisCount: 2,
                             childAspectRatio: 2.15,
-                            crossAxisSpacing: 12.w,
-                            mainAxisSpacing: 12.h,
+                            crossAxisSpacing: 14.w,
+                            mainAxisSpacing: 14.h,
                           ),
                           itemCount: _currentQuestion.options.length,
                           itemBuilder: (context, idx) {
@@ -500,37 +507,40 @@ class _DuelScreenState extends State<DuelScreen> {
             ),
           ),
 
-          // 3. CENTER FLOATING BRASS MATCH CONTROLS PILL
+          // 3. GLOSSY 3D BUTTONS FIXED AT THE EXACT CENTER OF THE SCREEN & DIVIDER LINE (NO BLACK BOX)
           Positioned(
             left: 0,
             right: 0,
-            top: MediaQuery.of(context).size.height / 2 - 22.h,
+            top: MediaQuery.of(context).size.height / 2 - 20.r,
             child: Center(
-              child: Container(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(30.r),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.6),
-                      blurRadius: 14.r,
-                      offset: Offset(0, 4.h),
-                    ),
-                  ],
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    _buildBrassIconButton(
-                      icon: Icons.close_rounded,
-                      onTap: () => context.pop(),
-                    ),
-                    SizedBox(width: 8.w),
-                    _buildBrassIconButton(
-                      icon: Icons.tune_rounded,
-                      onTap: _showSettingsDialog,
-                    ),
-                  ],
-                ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // Settings Button (Blue-Teal 3D Gradient)
+                  _buildGlossy3DButton(
+                    icon: Icons.tune_rounded,
+                    topHighlight: const Color(0xFF4DA8DA),
+                    topGradientColor: const Color(0xFF1D7FA8),
+                    bottomGradientColor: const Color(0xFF0E5A8A),
+                    bottomBevelColor: const Color(0xFF093D60),
+                    innerBorderColor: const Color(0xFF7AC5E8),
+                    shadowColor: const Color(0xFF072F4A),
+                    onTap: _showSettingsDialog,
+                  ),
+                  SizedBox(width: 12.w),
+
+                  // Close 'X' Button (Crimson-Red 3D Gradient)
+                  _buildGlossy3DButton(
+                    icon: Icons.close_rounded,
+                    topHighlight: const Color(0xFFF26B74),
+                    topGradientColor: const Color(0xFFD93848),
+                    bottomGradientColor: const Color(0xFFB01E2E),
+                    bottomBevelColor: const Color(0xFF7A121D),
+                    innerBorderColor: const Color(0xFFF799A0),
+                    shadowColor: const Color(0xFF5C0D16),
+                    onTap: () => context.pop(),
+                  ),
+                ],
               ),
             ),
           ),
@@ -539,63 +549,130 @@ class _DuelScreenState extends State<DuelScreen> {
     );
   }
 
-  Widget _buildBrassIconButton({required IconData icon, required VoidCallback onTap}) {
+  Widget _buildGlossy3DButton({
+    required IconData icon,
+    required Color topHighlight,
+    required Color topGradientColor,
+    required Color bottomGradientColor,
+    required Color bottomBevelColor,
+    required Color innerBorderColor,
+    required Color shadowColor,
+    required VoidCallback onTap,
+  }) {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        width: 44.r,
-        height: 44.r,
+        width: 40.r,
+        height: 40.r,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          gradient: const LinearGradient(
-            colors: [Color(0xFFFFF7C2), Color(0xFFFBBF24), Color(0xFFD97706), Color(0xFF92400E)],
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-          ),
-          border: Border.all(color: Colors.white, width: 1.5.w),
+          color: bottomBevelColor,
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.40),
+              blurRadius: 8.r,
+              offset: Offset(0, 4.h),
+            ),
+          ],
         ),
-        child: Icon(icon, color: Colors.white, size: 22.r),
+        child: Container(
+          margin: EdgeInsets.only(bottom: 3.h),
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            border: Border.all(
+              color: innerBorderColor.withOpacity(0.40),
+              width: 1.2.w,
+            ),
+            gradient: LinearGradient(
+              colors: [topGradientColor, bottomGradientColor],
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+            ),
+          ),
+          child: Stack(
+            children: [
+              // Curved Semi-transparent White Reflection Gloss (Top 35%)
+              Positioned(
+                top: 1.h,
+                left: 4.w,
+                right: 4.w,
+                height: 12.h,
+                child: Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.vertical(top: Radius.circular(16.r)),
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        topHighlight.withOpacity(0.60),
+                        Colors.white.withOpacity(0.0),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+
+              // White Icon with Subtle Dark Drop Shadow
+              Center(
+                child: Icon(
+                  icon,
+                  color: Colors.white,
+                  size: 20.r,
+                  shadows: [
+                    Shadow(
+                      color: shadowColor,
+                      offset: const Offset(0, 1.5),
+                      blurRadius: 3,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
 }
 
-class AnimatedExpanded extends StatelessWidget {
-  final int flex;
-  final Widget child;
-
-  const AnimatedExpanded({
-    super.key,
-    required this.flex,
-    required this.child,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Expanded(
-      flex: flex,
-      child: child,
-    );
-  }
-}
-
-class _BrassDividerBar extends StatelessWidget {
-  const _BrassDividerBar();
+// -----------------------------------------------------------------------------
+// THIN 3D METALLIC BRASS DIVIDER LINE
+// -----------------------------------------------------------------------------
+class _ThinBrassDividerLine extends StatelessWidget {
+  const _ThinBrassDividerLine();
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 6.h,
       width: double.infinity,
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          colors: [Color(0xFFFFF7C2), Color(0xFFFBBF24), Color(0xFFD97706), Color(0xFF92400E)],
+      height: 8.h, // Elegant, thin 100% connected gold divider line
+      decoration: BoxDecoration(
+        color: const Color(0xFFC89B3C),
+        gradient: const LinearGradient(
+          colors: [
+            Color(0xFFFFF7C2),
+            Color(0xFFFBBF24),
+            Color(0xFFC89B3C),
+            Color(0xFF92400E),
+          ],
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
         ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.50),
+            blurRadius: 6.r,
+            offset: Offset(0, 2.h),
+          ),
+        ],
       ),
     );
   }
 }
 
+// -----------------------------------------------------------------------------
+// 3D CHAMFERED BEVELED QUESTION PLATE WIDGET
+// -----------------------------------------------------------------------------
 class _Clay3DQuestionPlate extends StatelessWidget {
   final String expression;
   final Color plateBase;
@@ -613,27 +690,53 @@ class _Clay3DQuestionPlate extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
+      margin: EdgeInsets.symmetric(horizontal: 16.w),
       decoration: BoxDecoration(
-        color: plateBase,
-        borderRadius: BorderRadius.circular(20.r),
+        color: bottomShadow,
+        borderRadius: BorderRadius.circular(22.r),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.4),
-            blurRadius: 10.r,
-            offset: Offset(0, 5.h),
+            color: Colors.black.withOpacity(0.6),
+            blurRadius: 14.r,
+            offset: Offset(0, 7.h),
           ),
         ],
       ),
-      child: Center(
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Text(
-            '$expression = ?',
-            style: AppTheme.numericTextStyle.copyWith(
-              fontSize: 32.sp,
-              fontWeight: FontWeight.w900,
-              color: Colors.white,
+      child: Container(
+        padding: EdgeInsets.all(4.r),
+        decoration: BoxDecoration(
+          color: topHighlight,
+          borderRadius: BorderRadius.circular(20.r),
+        ),
+        child: Container(
+          padding: EdgeInsets.symmetric(horizontal: 22.w, vertical: 12.h),
+          decoration: BoxDecoration(
+            color: plateBase,
+            borderRadius: BorderRadius.circular(16.r),
+            border: Border.all(
+              color: bottomShadow.withOpacity(0.7),
+              width: 2.5.w,
+            ),
+          ),
+          child: Center(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                expression,
+                style: TextStyle(
+                  fontSize: 34.sp,
+                  fontWeight: FontWeight.w900,
+                  color: const Color(0xFFF7F9FC),
+                  letterSpacing: 0.5,
+                  shadows: const [
+                    Shadow(
+                      color: Color(0x80000000),
+                      offset: Offset(0, 2.5),
+                      blurRadius: 4,
+                    ),
+                  ],
+                ),
+              ),
             ),
           ),
         ),
@@ -642,7 +745,10 @@ class _Clay3DQuestionPlate extends StatelessWidget {
   }
 }
 
-class _Clay3DButton extends StatelessWidget {
+// -----------------------------------------------------------------------------
+// 3D DEEP GLOSSY CLAYMOPRHIC BUTTON WIDGET WITH CORNER GLINT
+// -----------------------------------------------------------------------------
+class _Clay3DButton extends StatefulWidget {
   final String text;
   final Color faceColor;
   final Color highlightColor;
@@ -658,42 +764,157 @@ class _Clay3DButton extends StatelessWidget {
   });
 
   @override
+  State<_Clay3DButton> createState() => _Clay3DButtonState();
+}
+
+class _Clay3DButtonState extends State<_Clay3DButton> {
+  bool _isPressed = false;
+
+  @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: onTap,
-      child: Container(
+      onTapDown: (_) => setState(() => _isPressed = true),
+      onTapUp: (_) {
+        setState(() => _isPressed = false);
+        widget.onTap();
+      },
+      onTapCancel: () => setState(() => _isPressed = false),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 70),
+        transform: Matrix4.translationValues(0, _isPressed ? 5 : 0, 0),
         decoration: BoxDecoration(
-          color: shadowColor,
-          borderRadius: BorderRadius.circular(18.r),
+          color: widget.shadowColor,
+          borderRadius: BorderRadius.circular(20.r),
+          boxShadow: [
+            if (!_isPressed)
+              BoxShadow(
+                color: Colors.black.withOpacity(0.55),
+                blurRadius: 10.r,
+                offset: Offset(0, 6.h),
+              ),
+          ],
         ),
         child: Container(
-          margin: EdgeInsets.all(2.5.r),
+          padding: EdgeInsets.all(3.5.r),
           decoration: BoxDecoration(
-            color: highlightColor,
-            borderRadius: BorderRadius.circular(16.r),
+            color: widget.highlightColor,
+            borderRadius: BorderRadius.circular(18.r),
+            border: Border.all(
+              color: widget.shadowColor.withOpacity(0.8),
+              width: 1.5.w,
+            ),
           ),
           child: Container(
-            margin: EdgeInsets.all(2.r),
             decoration: BoxDecoration(
-              color: faceColor,
+              gradient: LinearGradient(
+                colors: [
+                  Color.lerp(widget.faceColor, Colors.white, 0.25)!,
+                  widget.faceColor,
+                  Color.lerp(widget.faceColor, Colors.black, 0.2)!,
+                ],
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                stops: const [0.0, 0.5, 1.0],
+              ),
               borderRadius: BorderRadius.circular(14.r),
+              border: Border.all(
+                color: Colors.white.withOpacity(0.4),
+                width: 1.2.w,
+              ),
             ),
-            child: Center(
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  text,
-                  style: AppTheme.numericTextStyle.copyWith(
-                    fontSize: 24.sp,
-                    fontWeight: FontWeight.w900,
-                    color: Colors.white,
+            child: Stack(
+              children: [
+                Positioned(
+                  top: 2.h,
+                  right: 8.w,
+                  child: Container(
+                    width: 12.w,
+                    height: 5.h,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.35),
+                      borderRadius: BorderRadius.circular(4.r),
+                    ),
                   ),
                 ),
-              ),
+                Center(
+                  child: Text(
+                    widget.text,
+                    style: TextStyle(
+                      fontSize: 26.sp,
+                      fontWeight: FontWeight.w900,
+                      color: const Color(0xFFF7F9FC),
+                      letterSpacing: 0.5,
+                      shadows: const [
+                        Shadow(
+                          color: Color(0x73000000),
+                          offset: Offset(0, 2),
+                          blurRadius: 3,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ),
       ),
+    );
+  }
+}
+
+class AnimatedExpanded extends StatelessWidget {
+  final int flex;
+  final Widget child;
+
+  const AnimatedExpanded({
+    super.key,
+    required this.flex,
+    required this.child,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedFlexible(
+      flex: flex,
+      child: child,
+    );
+  }
+}
+
+class AnimatedFlexible extends ImplicitlyAnimatedWidget {
+  final int flex;
+  final Widget child;
+
+  const AnimatedFlexible({
+    super.key,
+    required this.flex,
+    required this.child,
+    super.duration = const Duration(milliseconds: 350),
+    super.curve = Curves.easeInOutCubic,
+  });
+
+  @override
+  ImplicitlyAnimatedWidgetState<AnimatedFlexible> createState() => _AnimatedFlexibleState();
+}
+
+class _AnimatedFlexibleState extends AnimatedWidgetBaseState<AnimatedFlexible> {
+  IntTween? _flexTween;
+
+  @override
+  void forEachTween(TweenVisitor<dynamic> visitor) {
+    _flexTween = visitor(
+      _flexTween,
+      widget.flex,
+      (dynamic value) => IntTween(begin: value as int),
+    ) as IntTween?;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      flex: _flexTween?.evaluate(animation) ?? widget.flex,
+      child: widget.child,
     );
   }
 }
