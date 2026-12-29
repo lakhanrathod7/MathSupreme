@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/shared_widgets/math_background.dart';
@@ -44,38 +45,39 @@ class _CustomQuizScreenState extends State<CustomQuizScreen> {
       body: MathBackground(
         child: SafeArea(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(20),
+            physics: const BouncingScrollPhysics(),
+            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // Premium 3D Header Card
                 Neumorphic3DCard(
                   gradientColors: const [Color(0xFF2563EB), Color(0xFF7C3AED)],
-                  borderRadius: 24,
-                  padding: const EdgeInsets.all(18),
+                  borderRadius: 24.r,
+                  padding: EdgeInsets.all(16.r),
                   child: Row(
                     children: [
                       Container(
-                        padding: const EdgeInsets.all(10),
+                        padding: EdgeInsets.all(10.r),
                         decoration: BoxDecoration(
                           color: Colors.white.withOpacity(0.2),
                           shape: BoxShape.circle,
                         ),
-                        child: const Icon(Icons.tune_rounded, color: Colors.white, size: 26),
+                        child: Icon(Icons.tune_rounded, color: Colors.white, size: 26.r),
                       ),
-                      const SizedBox(width: 14),
+                      SizedBox(width: 12.w),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
-                          children: const [
+                          children: [
                             Text(
                               'Build Your Own Custom Quiz',
-                              style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 16),
+                              style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 15.sp),
                             ),
-                            SizedBox(height: 2),
+                            SizedBox(height: 2.h),
                             Text(
                               'Customize topic, difficulty, time & question count',
-                              style: TextStyle(color: Colors.white70, fontSize: 11.5, fontWeight: FontWeight.w500),
+                              style: TextStyle(color: Colors.white70, fontSize: 11.sp, fontWeight: FontWeight.w500),
                             ),
                           ],
                         ),
@@ -83,22 +85,22 @@ class _CustomQuizScreenState extends State<CustomQuizScreen> {
                     ],
                   ),
                 ),
-                const SizedBox(height: 22),
+                SizedBox(height: 20.h),
 
                 // 1. SELECT TOPIC
                 Row(
                   children: [
-                    const Icon(Icons.category_rounded, size: 18, color: Color(0xFF2563EB)),
-                    const SizedBox(width: 6),
-                    Text('1. Select Math Topic', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 14, color: textThemeColor)),
+                    Icon(Icons.category_rounded, size: 18.r, color: const Color(0xFF2563EB)),
+                    SizedBox(width: 6.w),
+                    Text('1. Select Math Topic', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 13.5.sp, color: textThemeColor)),
                   ],
                 ),
-                const SizedBox(height: 8),
+                SizedBox(height: 8.h),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                  padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 4.h),
                   decoration: BoxDecoration(
                     color: isDark ? Colors.white.withOpacity(0.06) : Colors.black.withOpacity(0.04),
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(16.r),
                     border: Border.all(color: isDark ? Colors.white12 : Colors.black12),
                   ),
                   child: DropdownButtonHideUnderline(
@@ -119,7 +121,7 @@ class _CustomQuizScreenState extends State<CustomQuizScreen> {
                         'Specific Table'
                       ].map((t) => DropdownMenuItem(
                         value: t,
-                        child: Text(t, style: TextStyle(fontWeight: FontWeight.w800, color: textThemeColor)),
+                        child: Text(t, style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13.sp, color: textThemeColor)),
                       )).toList(),
                       onChanged: (val) {
                         if (val != null) {
@@ -132,17 +134,17 @@ class _CustomQuizScreenState extends State<CustomQuizScreen> {
                   ),
                 ),
                 if (_topic == 'Specific Table') ...[
-                  const SizedBox(height: 12),
+                  SizedBox(height: 12.h),
                   TextField(
                     controller: _tableController,
                     keyboardType: TextInputType.number,
-                    style: TextStyle(fontWeight: FontWeight.bold, color: textThemeColor),
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13.sp, color: textThemeColor),
                     decoration: InputDecoration(
                       hintText: 'Enter Table Number (e.g. 7, 13, 24)',
                       filled: true,
                       fillColor: isDark ? Colors.white.withOpacity(0.06) : Colors.black.withOpacity(0.04),
                       border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(16.r),
                         borderSide: BorderSide(color: isDark ? Colors.white12 : Colors.black12),
                       ),
                     ),
@@ -154,17 +156,17 @@ class _CustomQuizScreenState extends State<CustomQuizScreen> {
                     },
                   ),
                 ],
-                const SizedBox(height: 22),
+                SizedBox(height: 20.h),
 
                 // 2. DIFFICULTY
                 Row(
                   children: [
-                    const Icon(Icons.speed_rounded, size: 18, color: Color(0xFF10B981)),
-                    const SizedBox(width: 6),
-                    Text('2. Difficulty Level', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 14, color: textThemeColor)),
+                    Icon(Icons.speed_rounded, size: 18.r, color: const Color(0xFF10B981)),
+                    SizedBox(width: 6.w),
+                    Text('2. Difficulty Level', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 13.5.sp, color: textThemeColor)),
                   ],
                 ),
-                const SizedBox(height: 8),
+                SizedBox(height: 8.h),
                 Row(
                   children: ['Easy', 'Medium', 'Hard'].map((diff) {
                     final isSel = _difficulty == diff;
@@ -174,25 +176,25 @@ class _CustomQuizScreenState extends State<CustomQuizScreen> {
 
                     return Expanded(
                       child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 3),
+                        padding: EdgeInsets.symmetric(horizontal: 3.w),
                         child: GestureDetector(
                           onTap: () => setState(() => _difficulty = diff),
                           child: AnimatedContainer(
                             duration: const Duration(milliseconds: 180),
-                            padding: const EdgeInsets.symmetric(vertical: 12),
+                            padding: EdgeInsets.symmetric(vertical: 10.h),
                             decoration: BoxDecoration(
                               color: isSel ? btnColor : (isDark ? Colors.white.withOpacity(0.06) : Colors.black.withOpacity(0.04)),
-                              borderRadius: BorderRadius.circular(16),
-                              border: Border.all(color: isSel ? btnColor : Colors.transparent, width: 1.5),
+                              borderRadius: BorderRadius.circular(16.r),
+                              border: Border.all(color: isSel ? btnColor : Colors.transparent, width: 1.5.w),
                               boxShadow: isSel
-                                  ? [BoxShadow(color: btnColor.withOpacity(0.4), blurRadius: 8, offset: const Offset(0, 3))]
+                                  ? [BoxShadow(color: btnColor.withOpacity(0.4), blurRadius: 8.r, offset: Offset(0, 3.h))]
                                   : [],
                             ),
                             child: Text(
                               diff,
                               textAlign: TextAlign.center,
                               style: TextStyle(
-                                fontSize: 13,
+                                fontSize: 12.5.sp,
                                 fontWeight: FontWeight.w900,
                                 color: isSel ? Colors.white : (isDark ? Colors.white70 : Colors.black87),
                               ),
@@ -203,17 +205,17 @@ class _CustomQuizScreenState extends State<CustomQuizScreen> {
                     );
                   }).toList(),
                 ),
-                const SizedBox(height: 22),
+                SizedBox(height: 20.h),
 
                 // 3. QUESTION COUNT
                 Row(
                   children: [
-                    const Icon(Icons.quiz_rounded, size: 18, color: Color(0xFF8B5CF6)),
-                    const SizedBox(width: 6),
-                    Text('3. Question Count', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 14, color: textThemeColor)),
+                    Icon(Icons.quiz_rounded, size: 18.r, color: const Color(0xFF8B5CF6)),
+                    SizedBox(width: 6.w),
+                    Text('3. Question Count', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 13.5.sp, color: textThemeColor)),
                   ],
                 ),
-                const SizedBox(height: 8),
+                SizedBox(height: 8.h),
                 Row(
                   children: [5, 10, 15, 20, 30].map((cnt) {
                     final isSel = _questionCount == cnt;
@@ -221,25 +223,25 @@ class _CustomQuizScreenState extends State<CustomQuizScreen> {
 
                     return Expanded(
                       child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 2),
+                        padding: EdgeInsets.symmetric(horizontal: 2.w),
                         child: GestureDetector(
                           onTap: () => setState(() => _questionCount = cnt),
                           child: AnimatedContainer(
                             duration: const Duration(milliseconds: 180),
-                            padding: const EdgeInsets.symmetric(vertical: 12),
+                            padding: EdgeInsets.symmetric(vertical: 10.h),
                             decoration: BoxDecoration(
                               color: isSel ? pillColor : (isDark ? Colors.white.withOpacity(0.06) : Colors.black.withOpacity(0.04)),
-                              borderRadius: BorderRadius.circular(16),
-                              border: Border.all(color: isSel ? pillColor : Colors.transparent, width: 1.5),
+                              borderRadius: BorderRadius.circular(16.r),
+                              border: Border.all(color: isSel ? pillColor : Colors.transparent, width: 1.5.w),
                               boxShadow: isSel
-                                  ? [BoxShadow(color: pillColor.withOpacity(0.4), blurRadius: 8, offset: const Offset(0, 3))]
+                                  ? [BoxShadow(color: pillColor.withOpacity(0.4), blurRadius: 8.r, offset: Offset(0, 3.h))]
                                   : [],
                             ),
                             child: Text(
                               '$cnt',
                               textAlign: TextAlign.center,
                               style: AppTheme.numericTextStyle.copyWith(
-                                fontSize: 13.5,
+                                fontSize: 13.sp,
                                 fontWeight: FontWeight.w900,
                                 color: isSel ? Colors.white : (isDark ? Colors.white70 : Colors.black87),
                               ),
@@ -250,17 +252,17 @@ class _CustomQuizScreenState extends State<CustomQuizScreen> {
                     );
                   }).toList(),
                 ),
-                const SizedBox(height: 22),
+                SizedBox(height: 20.h),
 
                 // 4. TIME LIMIT
                 Row(
                   children: [
-                    const Icon(Icons.timer_rounded, size: 18, color: Color(0xFFF59E0B)),
-                    const SizedBox(width: 6),
-                    Text('4. Time Limit', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 14, color: textThemeColor)),
+                    Icon(Icons.timer_rounded, size: 18.r, color: const Color(0xFFF59E0B)),
+                    SizedBox(width: 6.w),
+                    Text('4. Time Limit', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 13.5.sp, color: textThemeColor)),
                   ],
                 ),
-                const SizedBox(height: 8),
+                SizedBox(height: 8.h),
                 Row(
                   children: [30, 60, 90, 120].map((sec) {
                     final isSel = _timeLimit == sec;
@@ -268,25 +270,25 @@ class _CustomQuizScreenState extends State<CustomQuizScreen> {
 
                     return Expanded(
                       child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 2),
+                        padding: EdgeInsets.symmetric(horizontal: 2.w),
                         child: GestureDetector(
                           onTap: () => setState(() => _timeLimit = sec),
                           child: AnimatedContainer(
                             duration: const Duration(milliseconds: 180),
-                            padding: const EdgeInsets.symmetric(vertical: 12),
+                            padding: EdgeInsets.symmetric(vertical: 10.h),
                             decoration: BoxDecoration(
                               color: isSel ? timerColor : (isDark ? Colors.white.withOpacity(0.06) : Colors.black.withOpacity(0.04)),
-                              borderRadius: BorderRadius.circular(16),
-                              border: Border.all(color: isSel ? timerColor : Colors.transparent, width: 1.5),
+                              borderRadius: BorderRadius.circular(16.r),
+                              border: Border.all(color: isSel ? timerColor : Colors.transparent, width: 1.5.w),
                               boxShadow: isSel
-                                  ? [BoxShadow(color: timerColor.withOpacity(0.4), blurRadius: 8, offset: const Offset(0, 3))]
+                                  ? [BoxShadow(color: timerColor.withOpacity(0.4), blurRadius: 8.r, offset: Offset(0, 3.h))]
                                   : [],
                             ),
                             child: Text(
                               '${sec}s',
                               textAlign: TextAlign.center,
                               style: AppTheme.numericTextStyle.copyWith(
-                                fontSize: 13.5,
+                                fontSize: 13.sp,
                                 fontWeight: FontWeight.w900,
                                 color: isSel ? Colors.white : (isDark ? Colors.white70 : Colors.black87),
                               ),
@@ -297,37 +299,37 @@ class _CustomQuizScreenState extends State<CustomQuizScreen> {
                     );
                   }).toList(),
                 ),
-                const SizedBox(height: 20),
+                SizedBox(height: 20.h),
 
                 // 5. INPUT MODE
                 Container(
                   decoration: BoxDecoration(
                     color: isDark ? Colors.white.withOpacity(0.04) : Colors.black.withOpacity(0.03),
-                    borderRadius: BorderRadius.circular(18),
+                    borderRadius: BorderRadius.circular(18.r),
                   ),
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                  padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 4.h),
                   child: SwitchListTile(
                     contentPadding: EdgeInsets.zero,
                     activeColor: const Color(0xFF2563EB),
                     title: Text(
                       'Use Custom Numeric Keypad',
-                      style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800, color: textThemeColor),
+                      style: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.w800, color: textThemeColor),
                     ),
                     subtitle: Text(
                       'Default is 4 Multiple Choice options',
-                      style: TextStyle(fontSize: 11, color: isDark ? Colors.white60 : AppColors.secondaryText),
+                      style: TextStyle(fontSize: 10.5.sp, color: isDark ? Colors.white60 : AppColors.secondaryText),
                     ),
                     value: _useKeypad,
                     onChanged: (val) => setState(() => _useKeypad = val),
                   ),
                 ),
-                const SizedBox(height: 28),
+                SizedBox(height: 24.h),
 
                 // 3D START BUTTON
                 Neumorphic3DCard(
                   gradientColors: const [Color(0xFF2563EB), Color(0xFF7C3AED)],
-                  borderRadius: 20,
-                  height: 54,
+                  borderRadius: 20.r,
+                  height: 52.h,
                   onTap: () {
                     context.push('/gameplay', extra: {
                       'topic': _topic == 'Specific Table' ? 'Multiplication Tables (1–20)' : _topic,
@@ -341,17 +343,17 @@ class _CustomQuizScreenState extends State<CustomQuizScreen> {
                   },
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
-                    children: const [
-                      Icon(Icons.rocket_launch_rounded, color: Colors.white, size: 24),
-                      SizedBox(width: 8),
+                    children: [
+                      Icon(Icons.rocket_launch_rounded, color: Colors.white, size: 24.r),
+                      SizedBox(width: 8.w),
                       Text(
                         'START CUSTOM QUIZ 🚀',
                         style: TextStyle(
                           color: Colors.white,
-                          fontSize: 15,
+                          fontSize: 14.5.sp,
                           fontWeight: FontWeight.w900,
                           letterSpacing: 0.8,
-                          shadows: [
+                          shadows: const [
                             Shadow(color: Colors.black45, offset: Offset(0, 1.5), blurRadius: 3),
                           ],
                         ),
@@ -359,6 +361,7 @@ class _CustomQuizScreenState extends State<CustomQuizScreen> {
                     ],
                   ),
                 ),
+                SizedBox(height: 30.h),
               ],
             ),
           ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/data/adventure_data.dart';
@@ -45,31 +46,35 @@ class LevelResultsScreen extends StatelessWidget {
       body: MathBackground(
         child: SafeArea(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(20),
+            physics: const BouncingScrollPhysics(),
+            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
             child: Column(
               children: [
                 // Rank Promotion Banner
                 if (wasPromoted && newRank != null) ...[
                   Neumorphic3DCard(
                     gradientColors: [newRank!.primaryColor, newRank!.badgeColor],
-                    borderRadius: 24,
-                    margin: const EdgeInsets.only(bottom: 20),
-                    padding: const EdgeInsets.all(20),
+                    borderRadius: 24.r,
+                    margin: EdgeInsets.only(bottom: 20.h),
+                    padding: EdgeInsets.all(18.r),
                     child: Column(
                       children: [
-                        const Text('🏆 RANK PROMOTION! 🏆', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 16)),
-                        const SizedBox(height: 8),
-                        Icon(newRank!.icon, size: 54, color: Colors.white),
-                        const SizedBox(height: 8),
-                        Text(
-                          'PROMOTED TO ${newRank!.fullRankTitle.toUpperCase()}!',
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 20),
+                        Text('🏆 RANK PROMOTION! 🏆', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 15.sp)),
+                        SizedBox(height: 8.h),
+                        Icon(newRank!.icon, size: 50.r, color: Colors.white),
+                        SizedBox(height: 8.h),
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            'PROMOTED TO ${newRank!.fullRankTitle.toUpperCase()}!',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 18.sp),
+                          ),
                         ),
-                        const SizedBox(height: 4),
+                        SizedBox(height: 4.h),
                         Text(
                           'Next Rank Goal: Reach Level ${newRank!.endLevel + 1}',
-                          style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w600),
+                          style: TextStyle(color: Colors.white70, fontSize: 11.5.sp, fontWeight: FontWeight.w600),
                         ),
                       ],
                     ),
@@ -81,8 +86,8 @@ class LevelResultsScreen extends StatelessWidget {
                   gradientColors: isPassed
                       ? const [Color(0xFF059669), Color(0xFF10B981)]
                       : const [Color(0xFFDC2626), Color(0xFFEF4444)],
-                  borderRadius: 26,
-                  padding: const EdgeInsets.all(24),
+                  borderRadius: 26.r,
+                  padding: EdgeInsets.all(20.r),
                   child: Column(
                     children: [
                       // 3 Star Display
@@ -91,41 +96,41 @@ class LevelResultsScreen extends StatelessWidget {
                         children: List.generate(3, (index) {
                           final isEarned = index < stars;
                           return Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 5),
+                            padding: EdgeInsets.symmetric(horizontal: 5.w),
                             child: Icon(
                               isEarned ? Icons.star_rounded : Icons.star_outline_rounded,
-                              size: 46,
+                              size: 42.r,
                               color: isEarned ? const Color(0xFFFBBF24) : Colors.white38,
                             ),
                           );
                         }),
                       ),
-                      const SizedBox(height: 12),
+                      SizedBox(height: 10.h),
 
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
+                        padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 5.h),
                         decoration: BoxDecoration(
                           color: Colors.white.withOpacity(0.2),
-                          borderRadius: BorderRadius.circular(20),
+                          borderRadius: BorderRadius.circular(20.r),
                         ),
                         child: Text(
                           isPassed ? 'STAGE PASSED 🎉' : 'REQUIRES 70% ACCURACY TO PASS 💪',
                           textAlign: TextAlign.center,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontWeight: FontWeight.w900,
-                            fontSize: 12,
+                            fontSize: 11.5.sp,
                             color: Colors.white,
                             letterSpacing: 0.5,
                           ),
                         ),
                       ),
-                      const SizedBox(height: 14),
+                      SizedBox(height: 12.h),
 
                       // Accuracy Percentage
                       Text(
                         '${result.accuracyPercentage.round()}%',
                         style: AppTheme.numericTextStyle.copyWith(
-                          fontSize: 48,
+                          fontSize: 44.sp,
                           fontWeight: FontWeight.w900,
                           color: Colors.white,
                           shadows: const [
@@ -133,15 +138,15 @@ class LevelResultsScreen extends StatelessWidget {
                           ],
                         ),
                       ),
-                      const SizedBox(height: 2),
-                      const Text(
+                      SizedBox(height: 2.h),
+                      Text(
                         'Accuracy Target: 70%',
-                        style: TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w600),
+                        style: TextStyle(color: Colors.white70, fontSize: 11.5.sp, fontWeight: FontWeight.w600),
                       ),
                     ],
                   ),
                 ),
-                const SizedBox(height: 18),
+                SizedBox(height: 16.h),
 
                 // Metrics Grid
                 Row(
@@ -155,7 +160,7 @@ class LevelResultsScreen extends StatelessWidget {
                         isDark: isDark,
                       ),
                     ),
-                    const SizedBox(width: 12),
+                    SizedBox(width: 10.w),
                     Expanded(
                       child: _ResultStatBox(
                         label: 'Avg Speed/Question',
@@ -167,7 +172,7 @@ class LevelResultsScreen extends StatelessWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: 22),
+                SizedBox(height: 20.h),
 
                 // Review Mistakes Section
                 if (result.mistakes.isNotEmpty) ...[
@@ -175,41 +180,41 @@ class LevelResultsScreen extends StatelessWidget {
                     alignment: Alignment.centerLeft,
                     child: Text(
                       'Review Mistakes (${result.mistakes.length})',
-                      style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16, color: textThemeColor),
+                      style: TextStyle(fontWeight: FontWeight.w900, fontSize: 15.sp, color: textThemeColor),
                     ),
                   ),
-                  const SizedBox(height: 10),
+                  SizedBox(height: 8.h),
                   ...result.mistakes.map(
                     (m) => Container(
-                      margin: const EdgeInsets.only(bottom: 10),
+                      margin: EdgeInsets.only(bottom: 8.h),
                       decoration: BoxDecoration(
                         color: isDark ? Colors.white.withOpacity(0.06) : Colors.black.withOpacity(0.04),
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(16.r),
                         border: Border.all(color: isDark ? Colors.white12 : Colors.black12),
                       ),
                       child: ExpansionTile(
-                        leading: const Icon(Icons.cancel_rounded, color: AppColors.errorRed),
+                        leading: Icon(Icons.cancel_rounded, color: AppColors.errorRed, size: 22.r),
                         title: Text(
                           m.question.expression,
-                          style: AppTheme.numericTextStyle.copyWith(fontWeight: FontWeight.bold, color: textThemeColor),
+                          style: AppTheme.numericTextStyle.copyWith(fontWeight: FontWeight.bold, fontSize: 14.sp, color: textThemeColor),
                         ),
                         subtitle: Text(
                           'Your Answer: ${m.userAnswer} | Correct: ${m.correctAnswer}',
-                          style: TextStyle(color: isDark ? Colors.white70 : AppColors.secondaryText, fontSize: 11.5),
+                          style: TextStyle(color: isDark ? Colors.white70 : AppColors.secondaryText, fontSize: 11.sp),
                         ),
                         children: [
                           Padding(
-                            padding: const EdgeInsets.all(14.0),
+                            padding: EdgeInsets.all(12.r),
                             child: Text(
                               m.question.explanation,
-                              style: TextStyle(color: textThemeColor, fontSize: 13),
+                              style: TextStyle(color: textThemeColor, fontSize: 12.5.sp),
                             ),
                           ),
                         ],
                       ),
                     ),
                   ),
-                  const SizedBox(height: 20),
+                  SizedBox(height: 18.h),
                 ],
 
                 // 3D DYNAMIC PRIMARY ACTION BUTTON
@@ -218,8 +223,8 @@ class LevelResultsScreen extends StatelessWidget {
                     // DIRECT MOVE TO NEXT LEVEL BUTTON
                     Neumorphic3DCard(
                       gradientColors: const [Color(0xFF2563EB), Color(0xFF7C3AED)],
-                      borderRadius: 20,
-                      height: 54,
+                      borderRadius: 20.r,
+                      height: 52.h,
                       onTap: () {
                         context.pushReplacement('/gameplay', extra: {
                           'level': nextLevel,
@@ -229,18 +234,21 @@ class LevelResultsScreen extends StatelessWidget {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          const Icon(Icons.play_arrow_rounded, color: Colors.white, size: 26),
-                          const SizedBox(width: 8),
-                          Text(
-                            'NEXT LEVEL (Level ${nextLevel.levelNumber}) ➔',
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 14.5,
-                              fontWeight: FontWeight.w900,
-                              letterSpacing: 0.6,
-                              shadows: [
-                                Shadow(color: Colors.black45, offset: Offset(0, 1.5), blurRadius: 3),
-                              ],
+                          Icon(Icons.play_arrow_rounded, color: Colors.white, size: 24.r),
+                          SizedBox(width: 8.w),
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              'NEXT LEVEL (Level ${nextLevel.levelNumber}) ➔',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 14.sp,
+                                fontWeight: FontWeight.w900,
+                                letterSpacing: 0.6,
+                                shadows: const [
+                                  Shadow(color: Colors.black45, offset: Offset(0, 1.5), blurRadius: 3),
+                                ],
+                              ),
                             ),
                           ),
                         ],
@@ -250,8 +258,8 @@ class LevelResultsScreen extends StatelessWidget {
                     // RETRY ADVENTURE LEVEL
                     Neumorphic3DCard(
                       gradientColors: const [Color(0xFFEF4444), Color(0xFFDC2626)],
-                      borderRadius: 20,
-                      height: 54,
+                      borderRadius: 20.r,
+                      height: 52.h,
                       onTap: () {
                         context.pushReplacement('/gameplay', extra: {
                           'level': level,
@@ -262,13 +270,13 @@ class LevelResultsScreen extends StatelessWidget {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          const Icon(Icons.refresh_rounded, color: Colors.white, size: 24),
-                          const SizedBox(width: 8),
+                          Icon(Icons.refresh_rounded, color: Colors.white, size: 22.r),
+                          SizedBox(width: 8.w),
                           Text(
                             'RETRY LEVEL ${level?.levelNumber ?? ''} 🔄',
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: Colors.white,
-                              fontSize: 14.5,
+                              fontSize: 14.sp,
                               fontWeight: FontWeight.w900,
                               letterSpacing: 0.6,
                             ),
@@ -280,8 +288,8 @@ class LevelResultsScreen extends StatelessWidget {
                   // QUICK PRACTICE / GAME / CUSTOM QUIZ -> PLAY AGAIN
                   Neumorphic3DCard(
                     gradientColors: const [Color(0xFF2563EB), Color(0xFF1D4ED8)],
-                    borderRadius: 20,
-                    height: 54,
+                    borderRadius: 20.r,
+                    height: 52.h,
                     onTap: () {
                       context.pushReplacement('/gameplay', extra: {
                         'level': level,
@@ -291,17 +299,17 @@ class LevelResultsScreen extends StatelessWidget {
                     },
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
-                      children: const [
-                        Icon(Icons.replay_rounded, color: Colors.white, size: 24),
-                        SizedBox(width: 8),
+                      children: [
+                        Icon(Icons.replay_rounded, color: Colors.white, size: 22.r),
+                        SizedBox(width: 8.w),
                         Text(
                           'PLAY AGAIN',
                           style: TextStyle(
                             color: Colors.white,
-                            fontSize: 15,
+                            fontSize: 14.5.sp,
                             fontWeight: FontWeight.w900,
                             letterSpacing: 0.8,
-                            shadows: [
+                            shadows: const [
                               Shadow(color: Colors.black45, offset: Offset(0, 1.5), blurRadius: 3),
                             ],
                           ),
@@ -310,7 +318,7 @@ class LevelResultsScreen extends StatelessWidget {
                     ),
                   ),
                 ],
-                const SizedBox(height: 12),
+                SizedBox(height: 10.h),
 
                 // SECONDARY ACTION (BACK TO LEVEL MAP / HOME)
                 TextButton(
@@ -319,7 +327,7 @@ class LevelResultsScreen extends StatelessWidget {
                     isAdventure ? 'Back to Level Map' : 'Back to Home',
                     style: TextStyle(
                       fontWeight: FontWeight.w800,
-                      fontSize: 13.5,
+                      fontSize: 13.sp,
                       color: isDark ? Colors.white70 : AppColors.secondaryText,
                     ),
                   ),
@@ -351,16 +359,16 @@ class _ResultStatBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
       decoration: BoxDecoration(
         color: isDark ? Colors.white.withOpacity(0.06) : Colors.black.withOpacity(0.04),
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(18.r),
         border: Border.all(color: isDark ? Colors.white12 : Colors.black12),
       ),
       child: Row(
         children: [
-          Icon(icon, color: color, size: 26),
-          const SizedBox(width: 10),
+          Icon(icon, color: color, size: 24.r),
+          SizedBox(width: 8.w),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -368,7 +376,7 @@ class _ResultStatBox extends StatelessWidget {
                 Text(
                   value,
                   style: AppTheme.numericTextStyle.copyWith(
-                    fontSize: 17,
+                    fontSize: 16.sp,
                     fontWeight: FontWeight.w900,
                     color: isDark ? Colors.white : AppColors.darkNavy,
                   ),
@@ -376,7 +384,7 @@ class _ResultStatBox extends StatelessWidget {
                 Text(
                   label,
                   style: TextStyle(
-                    fontSize: 10.5,
+                    fontSize: 10.sp,
                     fontWeight: FontWeight.w600,
                     color: isDark ? Colors.white60 : AppColors.secondaryText,
                   ),

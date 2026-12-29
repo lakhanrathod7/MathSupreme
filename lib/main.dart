@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'core/local_storage/local_storage_service.dart';
 import 'core/providers/user_provider.dart';
 import 'core/router/app_router.dart';
@@ -26,13 +27,31 @@ class MathSupremeApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final userProfile = ref.watch(userProvider);
 
-    return MaterialApp.router(
-      title: 'Math Supreme',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.lightTheme,
-      darkTheme: AppTheme.darkTheme,
-      themeMode: userProfile.isDarkMode ? ThemeMode.dark : ThemeMode.light,
-      routerConfig: AppRouter.router,
+    return ScreenUtilInit(
+      designSize: const Size(375, 812),
+      minTextAdapt: true,
+      splitScreenMode: true,
+      builder: (context, child) {
+        return MaterialApp.router(
+          title: 'Math Supreme',
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.lightTheme,
+          darkTheme: AppTheme.darkTheme,
+          themeMode: userProfile.isDarkMode ? ThemeMode.dark : ThemeMode.light,
+          routerConfig: AppRouter.router,
+          builder: (context, child) {
+            final mediaQueryData = MediaQuery.of(context);
+            final clampedTextScaler = mediaQueryData.textScaler.clamp(
+              minScaleFactor: 0.85,
+              maxScaleFactor: 1.15,
+            );
+            return MediaQuery(
+              data: mediaQueryData.copyWith(textScaler: clampedTextScaler),
+              child: child!,
+            );
+          },
+        );
+      },
     );
   }
 }

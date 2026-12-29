@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/app_colors.dart';
@@ -92,7 +93,7 @@ class _SquaresListScreenState extends ConsumerState<SquaresListScreen> {
             icon: Icon(
               Icons.arrow_back_ios_new_rounded,
               color: foreground,
-              size: 20,
+              size: 20.r,
             ),
             onPressed: () => context.pop(),
           ),
@@ -102,7 +103,7 @@ class _SquaresListScreenState extends ConsumerState<SquaresListScreen> {
                   keyboardType: TextInputType.number,
                   style: TextStyle(
                     color: foreground,
-                    fontSize: 16,
+                    fontSize: 15.sp,
                     fontWeight: FontWeight.w600,
                   ),
                   onChanged: (value) {
@@ -112,7 +113,7 @@ class _SquaresListScreenState extends ConsumerState<SquaresListScreen> {
                     hintText: 'Search number, square or cube...',
                     hintStyle: TextStyle(
                       color: isDark ? AppColors.darkSecondaryText : AppColors.secondaryText,
-                      fontSize: 14,
+                      fontSize: 13.sp,
                     ),
                     border: InputBorder.none,
                   ),
@@ -121,7 +122,7 @@ class _SquaresListScreenState extends ConsumerState<SquaresListScreen> {
                   'Squares, Roots & Cubes',
                   style: TextStyle(
                     color: foreground,
-                    fontSize: 18,
+                    fontSize: 18.sp,
                     fontWeight: FontWeight.w800,
                     letterSpacing: -0.4,
                   ),
@@ -156,41 +157,41 @@ class _SquaresListScreenState extends ConsumerState<SquaresListScreen> {
                 color: foreground,
               ),
             ),
-            const SizedBox(width: 4),
+            SizedBox(width: 4.w),
           ],
           bottom: PreferredSize(
-            preferredSize: const Size.fromHeight(56),
+            preferredSize: Size.fromHeight(56.h),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+              padding: EdgeInsets.symmetric(horizontal: 16.w),
               child: Container(
-                height: 46,
+                height: 46.h,
                 decoration: BoxDecoration(
                   color: isDark ? AppColors.darkCardSurface : const Color(0xFFEEF0F7),
-                  borderRadius: BorderRadius.circular(15),
+                  borderRadius: BorderRadius.circular(15.r),
                 ),
                 child: TabBar(
                   indicatorSize: TabBarIndicatorSize.tab,
                   dividerColor: Colors.transparent,
                   indicator: BoxDecoration(
                     color: isDark ? const Color(0xFF34415B) : Colors.white,
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(12.r),
                     boxShadow: [
                       BoxShadow(
                         color: Colors.black.withOpacity(
                           isDark ? 0.12 : 0.06,
                         ),
-                        blurRadius: 5,
-                        offset: const Offset(0, 2),
+                        blurRadius: 5.r,
+                        offset: Offset(0, 2.h),
                       ),
                     ],
                   ),
                   labelColor: isDark ? Colors.white : AppColors.primaryBlue,
                   unselectedLabelColor: isDark ? AppColors.darkSecondaryText : AppColors.secondaryText,
-                  labelStyle: const TextStyle(
-                    fontSize: 12,
+                  labelStyle: TextStyle(
+                    fontSize: 12.sp,
                     fontWeight: FontWeight.w800,
                   ),
-                  tabs: const [
+                  tabs: [
                     Tab(
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
@@ -198,12 +199,12 @@ class _SquaresListScreenState extends ConsumerState<SquaresListScreen> {
                           Text(
                             'x²',
                             style: TextStyle(
-                              fontSize: 17,
+                              fontSize: 16.sp,
                               fontWeight: FontWeight.w900,
                             ),
                           ),
-                          SizedBox(width: 4),
-                          Text('Squares'),
+                          SizedBox(width: 4.w),
+                          const Text('Squares'),
                         ],
                       ),
                     ),
@@ -214,12 +215,12 @@ class _SquaresListScreenState extends ConsumerState<SquaresListScreen> {
                           Text(
                             '√x',
                             style: TextStyle(
-                              fontSize: 17,
+                              fontSize: 16.sp,
                               fontWeight: FontWeight.w900,
                             ),
                           ),
-                          SizedBox(width: 4),
-                          Text('Roots'),
+                          SizedBox(width: 4.w),
+                          const Text('Roots'),
                         ],
                       ),
                     ),
@@ -230,12 +231,12 @@ class _SquaresListScreenState extends ConsumerState<SquaresListScreen> {
                           Text(
                             'x³',
                             style: TextStyle(
-                              fontSize: 17,
+                              fontSize: 16.sp,
                               fontWeight: FontWeight.w900,
                             ),
                           ),
-                          SizedBox(width: 4),
-                          Text('Cubes'),
+                          SizedBox(width: 4.w),
+                          const Text('Cubes'),
                         ],
                       ),
                     ),
@@ -266,7 +267,7 @@ class _SquaresListScreenState extends ConsumerState<SquaresListScreen> {
     return SafeArea(
       child: Column(
         children: [
-          const SizedBox(height: 15),
+          SizedBox(height: 12.h),
           _buildRangeFilters(
             selectedRange: _squaresRange,
             accentColor: const Color(0xFF7041D9),
@@ -275,7 +276,7 @@ class _SquaresListScreenState extends ConsumerState<SquaresListScreen> {
               setState(() => _squaresRange = index);
             },
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: 12.h),
           Expanded(
             child: numbers.isEmpty
                 ? _buildEmptyState(isDark)
@@ -283,13 +284,13 @@ class _SquaresListScreenState extends ConsumerState<SquaresListScreen> {
                     physics: const BouncingScrollPhysics(),
                     slivers: [
                       SliverPadding(
-                        padding: const EdgeInsets.fromLTRB(16, 7, 16, 12),
+                        padding: EdgeInsets.fromLTRB(16.w, 6.h, 16.w, 12.h),
                         sliver: SliverGrid(
-                          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                             crossAxisCount: 3,
                             childAspectRatio: 2.1,
-                            crossAxisSpacing: 12,
-                            mainAxisSpacing: 15,
+                            crossAxisSpacing: 10.w,
+                            mainAxisSpacing: 12.h,
                           ),
                           delegate: SliverChildBuilderDelegate(
                             (context, index) {
@@ -308,11 +309,11 @@ class _SquaresListScreenState extends ConsumerState<SquaresListScreen> {
                       ),
                       SliverToBoxAdapter(
                         child: Padding(
-                          padding: const EdgeInsets.fromLTRB(16, 4, 16, 26),
+                          padding: EdgeInsets.fromLTRB(16.w, 4.h, 16.w, 24.h),
                           child: Neumorphic3DCard(
                             gradientColors: const [Color(0xFF7041D9), Color(0xFF5B21B6)],
-                            borderRadius: 18,
-                            height: 48,
+                            borderRadius: 18.r,
+                            height: 48.h,
                             onTap: () {
                               setState(() {
                                 _maxSquaresCount += 100;
@@ -321,14 +322,14 @@ class _SquaresListScreenState extends ConsumerState<SquaresListScreen> {
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                const Icon(Icons.add_circle_outline_rounded, color: Colors.white, size: 20),
-                                const SizedBox(width: 8),
+                                Icon(Icons.add_circle_outline_rounded, color: Colors.white, size: 20.r),
+                                SizedBox(width: 8.w),
                                 Text(
                                   'LOAD MORE SQUARES (+100) ➔  [1–${_maxSquaresCount + 100}]',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     color: Colors.white,
                                     fontWeight: FontWeight.w900,
-                                    fontSize: 12.5,
+                                    fontSize: 12.sp,
                                     letterSpacing: 0.5,
                                   ),
                                 ),
@@ -353,7 +354,7 @@ class _SquaresListScreenState extends ConsumerState<SquaresListScreen> {
     return SafeArea(
       child: Column(
         children: [
-          const SizedBox(height: 15),
+          SizedBox(height: 12.h),
           _buildRangeFilters(
             selectedRange: _rootsRange,
             accentColor: const Color(0xFF0891B2),
@@ -362,7 +363,7 @@ class _SquaresListScreenState extends ConsumerState<SquaresListScreen> {
               setState(() => _rootsRange = index);
             },
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: 12.h),
           Expanded(
             child: numbers.isEmpty
                 ? _buildEmptyState(isDark)
@@ -370,13 +371,13 @@ class _SquaresListScreenState extends ConsumerState<SquaresListScreen> {
                     physics: const BouncingScrollPhysics(),
                     slivers: [
                       SliverPadding(
-                        padding: const EdgeInsets.fromLTRB(16, 7, 16, 12),
+                        padding: EdgeInsets.fromLTRB(16.w, 6.h, 16.w, 12.h),
                         sliver: SliverGrid(
-                          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                             crossAxisCount: 3,
                             childAspectRatio: 2.1,
-                            crossAxisSpacing: 12,
-                            mainAxisSpacing: 15,
+                            crossAxisSpacing: 10.w,
+                            mainAxisSpacing: 12.h,
                           ),
                           delegate: SliverChildBuilderDelegate(
                             (context, index) {
@@ -395,11 +396,11 @@ class _SquaresListScreenState extends ConsumerState<SquaresListScreen> {
                       ),
                       SliverToBoxAdapter(
                         child: Padding(
-                          padding: const EdgeInsets.fromLTRB(16, 4, 16, 26),
+                          padding: EdgeInsets.fromLTRB(16.w, 4.h, 16.w, 24.h),
                           child: Neumorphic3DCard(
                             gradientColors: const [Color(0xFF0891B2), Color(0xFF0E7490)],
-                            borderRadius: 18,
-                            height: 48,
+                            borderRadius: 18.r,
+                            height: 48.h,
                             onTap: () {
                               setState(() {
                                 _maxRootsCount += 100;
@@ -408,14 +409,14 @@ class _SquaresListScreenState extends ConsumerState<SquaresListScreen> {
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                const Icon(Icons.add_circle_outline_rounded, color: Colors.white, size: 20),
-                                const SizedBox(width: 8),
+                                Icon(Icons.add_circle_outline_rounded, color: Colors.white, size: 20.r),
+                                SizedBox(width: 8.w),
                                 Text(
                                   'LOAD MORE ROOTS (+100) ➔  [1–${_maxRootsCount + 100}]',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     color: Colors.white,
                                     fontWeight: FontWeight.w900,
-                                    fontSize: 12.5,
+                                    fontSize: 12.sp,
                                     letterSpacing: 0.5,
                                   ),
                                 ),
@@ -440,7 +441,7 @@ class _SquaresListScreenState extends ConsumerState<SquaresListScreen> {
     return SafeArea(
       child: Column(
         children: [
-          const SizedBox(height: 15),
+          SizedBox(height: 12.h),
           _buildRangeFilters(
             selectedRange: _cubesRange,
             accentColor: const Color(0xFFD97706),
@@ -449,7 +450,7 @@ class _SquaresListScreenState extends ConsumerState<SquaresListScreen> {
               setState(() => _cubesRange = index);
             },
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: 12.h),
           Expanded(
             child: numbers.isEmpty
                 ? _buildEmptyState(isDark)
@@ -457,13 +458,13 @@ class _SquaresListScreenState extends ConsumerState<SquaresListScreen> {
                     physics: const BouncingScrollPhysics(),
                     slivers: [
                       SliverPadding(
-                        padding: const EdgeInsets.fromLTRB(16, 7, 16, 12),
+                        padding: EdgeInsets.fromLTRB(16.w, 6.h, 16.w, 12.h),
                         sliver: SliverGrid(
-                          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                             crossAxisCount: 3,
                             childAspectRatio: 2.1,
-                            crossAxisSpacing: 12,
-                            mainAxisSpacing: 15,
+                            crossAxisSpacing: 10.w,
+                            mainAxisSpacing: 12.h,
                           ),
                           delegate: SliverChildBuilderDelegate(
                             (context, index) {
@@ -482,11 +483,11 @@ class _SquaresListScreenState extends ConsumerState<SquaresListScreen> {
                       ),
                       SliverToBoxAdapter(
                         child: Padding(
-                          padding: const EdgeInsets.fromLTRB(16, 4, 16, 26),
+                          padding: EdgeInsets.fromLTRB(16.w, 4.h, 16.w, 24.h),
                           child: Neumorphic3DCard(
                             gradientColors: const [Color(0xFFD97706), Color(0xFFB45309)],
-                            borderRadius: 18,
-                            height: 48,
+                            borderRadius: 18.r,
+                            height: 48.h,
                             onTap: () {
                               setState(() {
                                 _maxCubesCount += 100;
@@ -495,14 +496,14 @@ class _SquaresListScreenState extends ConsumerState<SquaresListScreen> {
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                const Icon(Icons.add_circle_outline_rounded, color: Colors.white, size: 20),
-                                const SizedBox(width: 8),
+                                Icon(Icons.add_circle_outline_rounded, color: Colors.white, size: 20.r),
+                                SizedBox(width: 8.w),
                                 Text(
                                   'LOAD MORE CUBES (+100) ➔  [1–${_maxCubesCount + 100}]',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     color: Colors.white,
                                     fontWeight: FontWeight.w900,
-                                    fontSize: 12.5,
+                                    fontSize: 12.sp,
                                     letterSpacing: 0.5,
                                   ),
                                 ),
@@ -527,22 +528,27 @@ class _SquaresListScreenState extends ConsumerState<SquaresListScreen> {
   }) {
     return Neumorphic3DCard(
       baseColor: baseColor,
-      borderRadius: 18,
-      child: Text(
-        equation,
-        textAlign: TextAlign.center,
-        style: const TextStyle(
-          fontSize: 13,
-          fontWeight: FontWeight.w900,
-          color: Colors.white,
-          letterSpacing: 0.1,
-          shadows: [
-            Shadow(
-              color: Colors.black54,
-              offset: Offset(0, 1.5),
-              blurRadius: 3,
+      borderRadius: 18.r,
+      child: Center(
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            equation,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 12.5.sp,
+              fontWeight: FontWeight.w900,
+              color: Colors.white,
+              letterSpacing: 0.1,
+              shadows: const [
+                Shadow(
+                  color: Colors.black54,
+                  offset: Offset(0, 1.5),
+                  blurRadius: 3,
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );
@@ -565,12 +571,12 @@ class _SquaresListScreenState extends ConsumerState<SquaresListScreen> {
     ];
 
     return SizedBox(
-      height: 40,
+      height: 40.h,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 16),
+        padding: EdgeInsets.symmetric(horizontal: 16.w),
         itemCount: labels.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 8),
+        separatorBuilder: (_, __) => SizedBox(width: 8.w),
         itemBuilder: (context, index) {
           final isSelected = selectedRange == index;
 
@@ -583,27 +589,27 @@ class _SquaresListScreenState extends ConsumerState<SquaresListScreen> {
           return GestureDetector(
             onTap: () => onSelected(index),
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+              padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 8.h),
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   colors: gradient,
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                 ),
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(14.r),
                 border: Border.all(
                   color: isSelected
                       ? Colors.white.withOpacity(0.5)
                       : (isDark ? Colors.white12 : Colors.black.withOpacity(0.08)),
-                  width: 1.2,
+                  width: 1.2.w,
                 ),
                 boxShadow: [
                   BoxShadow(
                     color: isSelected
                         ? accentColor.withOpacity(0.35)
                         : Colors.black.withOpacity(isDark ? 0.2 : 0.05),
-                    blurRadius: 6,
-                    offset: const Offset(0, 3),
+                    blurRadius: 6.r,
+                    offset: Offset(0, 3.h),
                   ),
                 ],
               ),
@@ -611,17 +617,17 @@ class _SquaresListScreenState extends ConsumerState<SquaresListScreen> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   if (isSelected) ...[
-                    const Icon(
+                    Icon(
                       Icons.check_rounded,
-                      size: 14,
+                      size: 14.r,
                       color: Colors.white,
                     ),
-                    const SizedBox(width: 5),
+                    SizedBox(width: 5.w),
                   ],
                   Text(
                     labels[index],
                     style: TextStyle(
-                      fontSize: 11.5,
+                      fontSize: 11.5.sp,
                       fontWeight: FontWeight.w900,
                       color: isSelected
                           ? Colors.white
@@ -646,12 +652,12 @@ class _SquaresListScreenState extends ConsumerState<SquaresListScreen> {
 
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(24),
+        padding: EdgeInsets.all(24.r),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Container(
-              padding: const EdgeInsets.all(20),
+              padding: EdgeInsets.all(20.r),
               decoration: BoxDecoration(
                 color: isDark ? AppColors.darkCardSurface : Colors.white,
                 shape: BoxShape.circle,
@@ -661,24 +667,24 @@ class _SquaresListScreenState extends ConsumerState<SquaresListScreen> {
               ),
               child: Icon(
                 Icons.search_off_rounded,
-                size: 38,
+                size: 38.r,
                 color: secondaryColor,
               ),
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: 16.h),
             Text(
               'No matching numbers found',
               style: TextStyle(
-                fontSize: 15,
+                fontSize: 15.sp,
                 fontWeight: FontWeight.w800,
                 color: isDark ? Colors.white : AppColors.darkNavy,
               ),
             ),
-            const SizedBox(height: 6),
+            SizedBox(height: 6.h),
             Text(
               'Try another number or range.',
               style: TextStyle(
-                fontSize: 12,
+                fontSize: 12.sp,
                 color: secondaryColor,
               ),
             ),

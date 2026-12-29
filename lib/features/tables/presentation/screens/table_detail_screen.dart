@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/app_colors.dart';
@@ -45,7 +46,7 @@ class TableDetailScreen extends ConsumerWidget {
           'Table of $tableNumber',
           style: TextStyle(
             color: foreground,
-            fontSize: 20,
+            fontSize: 18.sp,
             fontWeight: FontWeight.w800,
           ),
         ),
@@ -55,11 +56,11 @@ class TableDetailScreen extends ConsumerWidget {
             icon: Icon(
               Icons.sports_esports_rounded,
               color: foreground,
-              size: 24,
+              size: 24.r,
             ),
             onPressed: () => _openTableQuiz(context, 'practice'),
           ),
-          const SizedBox(width: 6),
+          SizedBox(width: 6.w),
         ],
       ),
 
@@ -68,31 +69,34 @@ class TableDetailScreen extends ConsumerWidget {
           top: false,
           child: Column(
             children: [
-              const SizedBox(height: 8),
+              SizedBox(height: 8.h),
 
               // 3D Neumorphic Start Random Quiz Banner
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 18),
+                padding: EdgeInsets.symmetric(horizontal: 16.w),
                 child: Neumorphic3DCard(
                   gradientColors: const [Color(0xFF2563EB), Color(0xFF7C3AED)],
-                  borderRadius: 20,
-                  height: 54,
+                  borderRadius: 20.r,
+                  height: 52.h,
                   onTap: () => _openTableQuiz(context, 'practice'),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Icon(Icons.sports_esports_rounded, color: Colors.white, size: 24),
-                      const SizedBox(width: 8),
-                      Text(
-                        'PRACTICE TABLE $tableNumber RANDOM QUIZ 🎮',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w900,
-                          letterSpacing: 0.5,
-                          shadows: [
-                            Shadow(color: Colors.black45, offset: Offset(0, 1.5), blurRadius: 3),
-                          ],
+                      Icon(Icons.sports_esports_rounded, color: Colors.white, size: 22.r),
+                      SizedBox(width: 8.w),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          'PRACTICE TABLE $tableNumber RANDOM QUIZ 🎮',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 12.5.sp,
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: 0.5,
+                            shadows: const [
+                              Shadow(color: Colors.black45, offset: Offset(0, 1.5), blurRadius: 3),
+                            ],
+                          ),
                         ),
                       ),
                     ],
@@ -100,23 +104,23 @@ class TableDetailScreen extends ConsumerWidget {
                 ),
               ),
 
-              const SizedBox(height: 18),
+              SizedBox(height: 16.h),
 
               // Table heading
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 19),
+                padding: EdgeInsets.symmetric(horizontal: 18.w),
                 child: Row(
                   children: [
                     Icon(
                       Icons.functions_rounded,
-                      size: 21,
+                      size: 20.r,
                       color: foreground,
                     ),
-                    const SizedBox(width: 9),
+                    SizedBox(width: 8.w),
                     Text(
                       'Multiplication Grid',
                       style: TextStyle(
-                        fontSize: 16,
+                        fontSize: 15.sp,
                         fontWeight: FontWeight.w800,
                         color: foreground,
                       ),
@@ -125,7 +129,7 @@ class TableDetailScreen extends ConsumerWidget {
                     Text(
                       '1–$_totalMultipliers',
                       style: TextStyle(
-                        fontSize: 12,
+                        fontSize: 11.5.sp,
                         fontWeight: FontWeight.w700,
                         color: isDark
                             ? Colors.white60
@@ -136,16 +140,15 @@ class TableDetailScreen extends ConsumerWidget {
                 ),
               ),
 
-              const SizedBox(height: 12),
+              SizedBox(height: 10.h),
 
               // One equation per row
               Expanded(
                 child: ListView.separated(
                   physics: const BouncingScrollPhysics(),
-                  padding: const EdgeInsets.fromLTRB(18, 2, 18, 20),
+                  padding: EdgeInsets.fromLTRB(16.w, 2.h, 16.w, 20.h),
                   itemCount: _totalMultipliers,
-                  separatorBuilder: (_, __) =>
-                  const SizedBox(height: 10),
+                  separatorBuilder: (_, __) => SizedBox(height: 10.h),
                   itemBuilder: (context, index) {
                     final multiplier = index + 1;
                     final result = tableNumber * multiplier;
@@ -173,34 +176,34 @@ class TableDetailScreen extends ConsumerWidget {
     required Color color,
   }) {
     return SizedBox(
-      height: 64,
+      height: 60.h,
       child: Neumorphic3DCard(
         baseColor: color,
-        borderRadius: 19,
+        borderRadius: 18.r,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 15),
+          padding: EdgeInsets.symmetric(horizontal: 14.w),
           child: Row(
             children: [
               // Step number
               Container(
-                width: 32,
-                height: 32,
+                width: 32.r,
+                height: 32.r,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: Colors.white.withOpacity(0.20),
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(10.r),
                 ),
                 child: Text(
                   '$multiplier',
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: Colors.white,
-                    fontSize: 13,
+                    fontSize: 13.sp,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
               ),
 
-              const SizedBox(width: 14),
+              SizedBox(width: 12.w),
 
               // Equation
               Expanded(
@@ -236,18 +239,18 @@ class TableDetailScreen extends ConsumerWidget {
                           ),
                           TextSpan(
                             text: '$result',
-                            style: const TextStyle(
-                              fontSize: 25,
+                            style: TextStyle(
+                              fontSize: 24.sp,
                               fontWeight: FontWeight.w900,
                             ),
                           ),
                         ],
                       ),
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: Colors.white,
-                        fontSize: 21,
+                        fontSize: 20.sp,
                         letterSpacing: 0.2,
-                        shadows: [
+                        shadows: const [
                           Shadow(
                             color: Colors.black26,
                             offset: Offset(0, 2),
@@ -260,11 +263,11 @@ class TableDetailScreen extends ConsumerWidget {
                 ),
               ),
 
-              const SizedBox(width: 8),
+              SizedBox(width: 8.w),
 
               Icon(
                 Icons.functions_rounded,
-                size: 19,
+                size: 18.r,
                 color: Colors.white.withOpacity(0.75),
               ),
             ],

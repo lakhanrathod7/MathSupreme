@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
-import '../../../../core/constants/app_colors.dart';
 import '../../../../core/math_engine/math_question_engine.dart';
 import '../../../../core/models/math_question.dart';
 import '../../../../core/shared_widgets/math_background.dart';
@@ -65,104 +65,117 @@ class _ZenScreenState extends State<ZenScreen> {
       body: MathBackground(
         child: SafeArea(
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 12.0),
+            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
             child: Column(
               children: [
-                // 3D Stat Header Pill
+                // 3D Stat Header Pill (Responsive & Unclipped)
                 Neumorphic3DCard(
                   gradientColors: const [Color(0xFF059669), Color(0xFF10B981)],
-                  borderRadius: 18,
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  borderRadius: 18.r,
+                  padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Row(
-                        children: const [
-                          Icon(Icons.spa_rounded, color: Colors.white, size: 20),
-                          SizedBox(width: 8),
-                          Text(
-                            'UNTIMED & RELAXED',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w900,
-                              letterSpacing: 0.8,
+                      Expanded(
+                        child: Row(
+                          children: [
+                            Icon(Icons.spa_rounded, color: Colors.white, size: 20.r),
+                            SizedBox(width: 6.w),
+                            Expanded(
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                alignment: Alignment.centerLeft,
+                                child: Text(
+                                  'UNTIMED & RELAXED',
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 12.sp,
+                                    fontWeight: FontWeight.w900,
+                                    letterSpacing: 0.6,
+                                  ),
+                                  maxLines: 1,
+                                ),
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
+                      SizedBox(width: 8.w),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
                         decoration: BoxDecoration(
                           color: Colors.white.withOpacity(0.2),
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(12.r),
                         ),
                         child: Text(
                           'Solved: $_solvedCount',
                           style: AppTheme.numericTextStyle.copyWith(
                             color: Colors.white,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w900,
+                            fontSize: 12.5.sp,
+                            fontWeight: FontWeight.bold,
                           ),
                         ),
                       ),
                     ],
                   ),
                 ),
-                const SizedBox(height: 16),
+                SizedBox(height: 16.h),
 
                 // 3D Neumorphic Expression Card
                 Expanded(
                   flex: 3,
                   child: Neumorphic3DCard(
                     gradientColors: const [Color(0xFF0F766E), Color(0xFF0D9488), Color(0xFF14B8A6)],
-                    borderRadius: 26,
-                    padding: const EdgeInsets.all(24),
+                    borderRadius: 26.r,
+                    padding: EdgeInsets.all(20.r),
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const Text(
+                        Text(
                           'SOLVE AT YOUR OWN PACE',
                           style: TextStyle(
                             color: Colors.white70,
-                            fontSize: 11,
+                            fontSize: 11.sp,
                             fontWeight: FontWeight.w800,
                             letterSpacing: 1.2,
                           ),
                         ),
-                        const SizedBox(height: 10),
-                        Text(
-                          _currentQuestion.expression,
-                          textAlign: TextAlign.center,
-                          style: AppTheme.numericTextStyle.copyWith(
-                            fontSize: 42,
-                            fontWeight: FontWeight.w900,
-                            color: Colors.white,
-                            shadows: const [
-                              Shadow(
-                                color: Colors.black38,
-                                offset: Offset(0, 3),
-                                blurRadius: 6,
-                              ),
-                            ],
+                        SizedBox(height: 10.h),
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            _currentQuestion.expression,
+                            textAlign: TextAlign.center,
+                            style: AppTheme.numericTextStyle.copyWith(
+                              fontSize: 38.sp,
+                              fontWeight: FontWeight.w900,
+                              color: Colors.white,
+                              shadows: const [
+                                Shadow(
+                                  color: Colors.black38,
+                                  offset: Offset(0, 3),
+                                  blurRadius: 6,
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ],
                     ),
                   ),
                 ),
-                const SizedBox(height: 18),
+                SizedBox(height: 18.h),
 
                 // 3D Neumorphic Option Grid
                 Expanded(
                   flex: 4,
                   child: GridView.builder(
                     physics: const NeverScrollableScrollPhysics(),
-                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                       crossAxisCount: 2,
                       childAspectRatio: 2.1,
-                      crossAxisSpacing: 14,
-                      mainAxisSpacing: 14,
+                      crossAxisSpacing: 12.w,
+                      mainAxisSpacing: 12.h,
                     ),
                     itemCount: _currentQuestion.options.length,
                     itemBuilder: (context, idx) {
@@ -182,17 +195,19 @@ class _ZenScreenState extends State<ZenScreen> {
 
                       return Neumorphic3DCard(
                         gradientColors: optionColors,
-                        borderRadius: 20,
+                        borderRadius: 18.r,
                         onTap: () => _handleOption(option),
-                        child: Text(
-                          option,
-                          style: AppTheme.numericTextStyle.copyWith(
-                            fontSize: 24,
-                            fontWeight: FontWeight.w900,
-                            color: Colors.white,
-                            shadows: const [
-                              Shadow(color: Colors.black38, offset: Offset(0, 1.5), blurRadius: 3),
-                            ],
+                        child: Center(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              option,
+                              style: AppTheme.numericTextStyle.copyWith(
+                                fontSize: 22.sp,
+                                fontWeight: FontWeight.w900,
+                                color: Colors.white,
+                              ),
+                            ),
                           ),
                         ),
                       );

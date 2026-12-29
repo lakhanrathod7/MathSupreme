@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/data/math_games_data.dart';
@@ -31,24 +32,24 @@ class _GameSetupDialogState extends State<GameSetupDialog> {
 
     return Dialog(
       backgroundColor: Colors.transparent,
-      insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+      insetPadding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 24.h),
       child: Container(
         decoration: BoxDecoration(
           color: dialogBg,
-          borderRadius: BorderRadius.circular(28),
+          borderRadius: BorderRadius.circular(28.r),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withOpacity(0.35),
-              blurRadius: 24,
-              offset: const Offset(0, 10),
+              blurRadius: 24.r,
+              offset: Offset(0, 10.h),
             ),
           ],
           border: Border.all(
             color: isDark ? Colors.white12 : Colors.black.withOpacity(0.08),
-            width: 1.5,
+            width: 1.5.w,
           ),
         ),
-        padding: const EdgeInsets.all(22.0),
+        padding: EdgeInsets.all(20.r),
         child: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -59,29 +60,34 @@ class _GameSetupDialogState extends State<GameSetupDialog> {
                 children: [
                   Neumorphic3DCard(
                     baseColor: widget.game.color,
-                    borderRadius: 18,
-                    height: 54,
-                    width: 54,
-                    child: Icon(widget.game.icon, color: Colors.white, size: 28),
+                    borderRadius: 18.r,
+                    height: 52.r,
+                    width: 52.r,
+                    child: Icon(widget.game.icon, color: Colors.white, size: 26.r),
                   ),
-                  const SizedBox(width: 14),
+                  SizedBox(width: 12.w),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          widget.game.title,
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w900,
-                            color: textThemeColor,
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            widget.game.title,
+                            style: TextStyle(
+                              fontSize: 18.sp,
+                              fontWeight: FontWeight.w900,
+                              color: textThemeColor,
+                            ),
+                            maxLines: 1,
                           ),
                         ),
-                        const SizedBox(height: 2),
+                        SizedBox(height: 2.h),
                         Text(
                           widget.game.description,
                           style: TextStyle(
-                            fontSize: 11.5,
+                            fontSize: 11.sp,
                             color: isDark ? Colors.white70 : AppColors.secondaryText,
                             height: 1.2,
                           ),
@@ -92,24 +98,24 @@ class _GameSetupDialogState extends State<GameSetupDialog> {
                     ),
                   ),
                   IconButton(
-                    icon: const Icon(Icons.close_rounded, size: 22),
+                    icon: Icon(Icons.close_rounded, size: 22.r),
                     onPressed: () => Navigator.pop(context),
                   ),
                 ],
               ),
-              const SizedBox(height: 18),
+              SizedBox(height: 16.h),
               Divider(color: isDark ? Colors.white12 : Colors.black12),
-              const SizedBox(height: 14),
+              SizedBox(height: 12.h),
 
               // Difficulty Selector
               Row(
                 children: [
-                  const Icon(Icons.speed_rounded, size: 16, color: Color(0xFF3B82F6)),
-                  const SizedBox(width: 6),
-                  Text('Difficulty Level', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13, color: textThemeColor)),
+                  Icon(Icons.speed_rounded, size: 16.r, color: const Color(0xFF3B82F6)),
+                  SizedBox(width: 6.w),
+                  Text('Difficulty Level', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13.sp, color: textThemeColor)),
                 ],
               ),
-              const SizedBox(height: 8),
+              SizedBox(height: 8.h),
               Row(
                 children: ['Easy', 'Medium', 'Hard'].map((diff) {
                   final isSelected = _difficulty == diff;
@@ -119,25 +125,25 @@ class _GameSetupDialogState extends State<GameSetupDialog> {
 
                   return Expanded(
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 3),
+                      padding: EdgeInsets.symmetric(horizontal: 3.w),
                       child: GestureDetector(
                         onTap: () => setState(() => _difficulty = diff),
                         child: AnimatedContainer(
                           duration: const Duration(milliseconds: 180),
-                          padding: const EdgeInsets.symmetric(vertical: 10),
+                          padding: EdgeInsets.symmetric(vertical: 10.h),
                           decoration: BoxDecoration(
                             color: isSelected ? btnColor : (isDark ? Colors.white.withOpacity(0.06) : Colors.black.withOpacity(0.04)),
-                            borderRadius: BorderRadius.circular(14),
+                            borderRadius: BorderRadius.circular(14.r),
                             border: Border.all(
                               color: isSelected ? btnColor : Colors.transparent,
-                              width: 1.5,
+                              width: 1.5.w,
                             ),
                             boxShadow: isSelected
                                 ? [
                                     BoxShadow(
                                       color: btnColor.withOpacity(0.4),
-                                      blurRadius: 8,
-                                      offset: const Offset(0, 3),
+                                      blurRadius: 8.r,
+                                      offset: Offset(0, 3.h),
                                     )
                                   ]
                                 : [],
@@ -146,7 +152,7 @@ class _GameSetupDialogState extends State<GameSetupDialog> {
                             diff,
                             textAlign: TextAlign.center,
                             style: TextStyle(
-                              fontSize: 12.5,
+                              fontSize: 12.sp,
                               fontWeight: FontWeight.w900,
                               color: isSelected ? Colors.white : (isDark ? Colors.white70 : Colors.black87),
                             ),
@@ -157,17 +163,17 @@ class _GameSetupDialogState extends State<GameSetupDialog> {
                   );
                 }).toList(),
               ),
-              const SizedBox(height: 18),
+              SizedBox(height: 16.h),
 
               // Question Count
               Row(
                 children: [
-                  const Icon(Icons.quiz_rounded, size: 16, color: Color(0xFF8B5CF6)),
-                  const SizedBox(width: 6),
-                  Text('Question Count', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13, color: textThemeColor)),
+                  Icon(Icons.quiz_rounded, size: 16.r, color: const Color(0xFF8B5CF6)),
+                  SizedBox(width: 6.w),
+                  Text('Question Count', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13.sp, color: textThemeColor)),
                 ],
               ),
-              const SizedBox(height: 8),
+              SizedBox(height: 8.h),
               Row(
                 children: [5, 10, 15, 20].map((count) {
                   final isSelected = _questionCount == count;
@@ -175,25 +181,25 @@ class _GameSetupDialogState extends State<GameSetupDialog> {
 
                   return Expanded(
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 3),
+                      padding: EdgeInsets.symmetric(horizontal: 3.w),
                       child: GestureDetector(
                         onTap: () => setState(() => _questionCount = count),
                         child: AnimatedContainer(
                           duration: const Duration(milliseconds: 180),
-                          padding: const EdgeInsets.symmetric(vertical: 10),
+                          padding: EdgeInsets.symmetric(vertical: 10.h),
                           decoration: BoxDecoration(
                             color: isSelected ? pillColor : (isDark ? Colors.white.withOpacity(0.06) : Colors.black.withOpacity(0.04)),
-                            borderRadius: BorderRadius.circular(14),
+                            borderRadius: BorderRadius.circular(14.r),
                             border: Border.all(
                               color: isSelected ? pillColor : Colors.transparent,
-                              width: 1.5,
+                              width: 1.5.w,
                             ),
                             boxShadow: isSelected
                                 ? [
                                     BoxShadow(
                                       color: pillColor.withOpacity(0.4),
-                                      blurRadius: 8,
-                                      offset: const Offset(0, 3),
+                                      blurRadius: 8.r,
+                                      offset: Offset(0, 3.h),
                                     )
                                   ]
                                 : [],
@@ -202,7 +208,7 @@ class _GameSetupDialogState extends State<GameSetupDialog> {
                             '$count',
                             textAlign: TextAlign.center,
                             style: AppTheme.numericTextStyle.copyWith(
-                              fontSize: 13,
+                              fontSize: 13.sp,
                               fontWeight: FontWeight.w900,
                               color: isSelected ? Colors.white : (isDark ? Colors.white70 : Colors.black87),
                             ),
@@ -213,17 +219,17 @@ class _GameSetupDialogState extends State<GameSetupDialog> {
                   );
                 }).toList(),
               ),
-              const SizedBox(height: 18),
+              SizedBox(height: 16.h),
 
               // Time Limit
               Row(
                 children: [
-                  const Icon(Icons.timer_rounded, size: 16, color: Color(0xFFF59E0B)),
-                  const SizedBox(width: 6),
-                  Text('Time Limit', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13, color: textThemeColor)),
+                  Icon(Icons.timer_rounded, size: 16.r, color: const Color(0xFFF59E0B)),
+                  SizedBox(width: 6.w),
+                  Text('Time Limit', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13.sp, color: textThemeColor)),
                 ],
               ),
-              const SizedBox(height: 8),
+              SizedBox(height: 8.h),
               Row(
                 children: [30, 60, 90].map((sec) {
                   final isSelected = _timeLimit == sec;
@@ -231,25 +237,25 @@ class _GameSetupDialogState extends State<GameSetupDialog> {
 
                   return Expanded(
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 3),
+                      padding: EdgeInsets.symmetric(horizontal: 3.w),
                       child: GestureDetector(
                         onTap: () => setState(() => _timeLimit = sec),
                         child: AnimatedContainer(
                           duration: const Duration(milliseconds: 180),
-                          padding: const EdgeInsets.symmetric(vertical: 10),
+                          padding: EdgeInsets.symmetric(vertical: 10.h),
                           decoration: BoxDecoration(
                             color: isSelected ? timerColor : (isDark ? Colors.white.withOpacity(0.06) : Colors.black.withOpacity(0.04)),
-                            borderRadius: BorderRadius.circular(14),
+                            borderRadius: BorderRadius.circular(14.r),
                             border: Border.all(
                               color: isSelected ? timerColor : Colors.transparent,
-                              width: 1.5,
+                              width: 1.5.w,
                             ),
                             boxShadow: isSelected
                                 ? [
                                     BoxShadow(
                                       color: timerColor.withOpacity(0.4),
-                                      blurRadius: 8,
-                                      offset: const Offset(0, 3),
+                                      blurRadius: 8.r,
+                                      offset: Offset(0, 3.h),
                                     )
                                   ]
                                 : [],
@@ -258,7 +264,7 @@ class _GameSetupDialogState extends State<GameSetupDialog> {
                             '${sec}s',
                             textAlign: TextAlign.center,
                             style: AppTheme.numericTextStyle.copyWith(
-                              fontSize: 13,
+                              fontSize: 13.sp,
                               fontWeight: FontWeight.w900,
                               color: isSelected ? Colors.white : (isDark ? Colors.white70 : Colors.black87),
                             ),
@@ -269,37 +275,37 @@ class _GameSetupDialogState extends State<GameSetupDialog> {
                   );
                 }).toList(),
               ),
-              const SizedBox(height: 16),
+              SizedBox(height: 16.h),
 
               // Input Mode Keypad Switch
               Container(
                 decoration: BoxDecoration(
                   color: isDark ? Colors.white.withOpacity(0.04) : Colors.black.withOpacity(0.03),
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(16.r),
                 ),
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 4.h),
                 child: SwitchListTile(
                   contentPadding: EdgeInsets.zero,
                   activeColor: widget.game.color,
                   title: Text(
                     'Custom Numeric Keypad',
-                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: textThemeColor),
+                    style: TextStyle(fontSize: 12.5.sp, fontWeight: FontWeight.w800, color: textThemeColor),
                   ),
                   subtitle: Text(
                     'Default is 4 Multiple-Choice options',
-                    style: TextStyle(fontSize: 11, color: isDark ? Colors.white60 : AppColors.secondaryText),
+                    style: TextStyle(fontSize: 10.5.sp, color: isDark ? Colors.white60 : AppColors.secondaryText),
                   ),
                   value: _useKeypad,
                   onChanged: (val) => setState(() => _useKeypad = val),
                 ),
               ),
-              const SizedBox(height: 22),
+              SizedBox(height: 20.h),
 
               // 3D Neumorphic Start Game Button
               Neumorphic3DCard(
                 gradientColors: [widget.game.color, widget.game.color.withOpacity(0.8)],
-                borderRadius: 18,
-                height: 52,
+                borderRadius: 18.r,
+                height: 52.h,
                 onTap: () {
                   Navigator.pop(context);
                   context.push('/gameplay', extra: {
@@ -313,17 +319,17 @@ class _GameSetupDialogState extends State<GameSetupDialog> {
                 },
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
-                  children: const [
-                    Icon(Icons.play_arrow_rounded, color: Colors.white, size: 26),
-                    SizedBox(width: 8),
+                  children: [
+                    Icon(Icons.play_arrow_rounded, color: Colors.white, size: 26.r),
+                    SizedBox(width: 8.w),
                     Text(
                       'START GAME ➔',
                       style: TextStyle(
                         color: Colors.white,
-                        fontSize: 15,
+                        fontSize: 15.sp,
                         fontWeight: FontWeight.w900,
                         letterSpacing: 0.8,
-                        shadows: [
+                        shadows: const [
                           Shadow(color: Colors.black45, offset: Offset(0, 1.5), blurRadius: 3),
                         ],
                       ),

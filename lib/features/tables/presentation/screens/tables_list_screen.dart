@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/constants/app_colors.dart';
-import '../../../../core/providers/user_provider.dart';
 import '../../../../core/shared_widgets/math_background.dart';
 import '../../../../core/shared_widgets/neumorphic_3d_card.dart';
 
@@ -81,7 +81,7 @@ class _TablesListScreenState extends ConsumerState<TablesListScreen> {
               });
             },
           ),
-          const SizedBox(width: 8),
+          SizedBox(width: 8.w),
         ],
       ),
       body: MathBackground(
@@ -89,14 +89,14 @@ class _TablesListScreenState extends ConsumerState<TablesListScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const SizedBox(height: 12),
+              SizedBox(height: 12.h),
 
               // Filter Chips in 3D Neumorphic Buttons
               SizedBox(
-                height: 40,
+                height: 42.h,
                 child: ListView(
                   scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  padding: EdgeInsets.symmetric(horizontal: 16.w),
                   children: [
                     _buildRangeChip(0, 'All (1–$_maxTableCount)'),
                     _buildRangeChip(1, 'Tables 1–10'),
@@ -106,7 +106,7 @@ class _TablesListScreenState extends ConsumerState<TablesListScreen> {
                   ],
                 ),
               ),
-              const SizedBox(height: 12),
+              SizedBox(height: 12.h),
 
               // 3D Neumorphic Color Grid with Load More Button
               Expanded(
@@ -116,13 +116,13 @@ class _TablesListScreenState extends ConsumerState<TablesListScreen> {
                         physics: const BouncingScrollPhysics(),
                         slivers: [
                           SliverPadding(
-                            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+                            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
                             sliver: SliverGrid(
-                              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                                 crossAxisCount: 3,
                                 childAspectRatio: 0.92,
-                                crossAxisSpacing: 14,
-                                mainAxisSpacing: 14,
+                                crossAxisSpacing: 12.w,
+                                mainAxisSpacing: 12.h,
                               ),
                               delegate: SliverChildBuilderDelegate(
                                 (context, index) {
@@ -131,7 +131,7 @@ class _TablesListScreenState extends ConsumerState<TablesListScreen> {
 
                                   return Neumorphic3DCard(
                                     baseColor: cardColor,
-                                    borderRadius: 22,
+                                    borderRadius: 22.r,
                                     onTap: () {
                                       context.push('/tables/detail', extra: number);
                                     },
@@ -140,26 +140,29 @@ class _TablesListScreenState extends ConsumerState<TablesListScreen> {
                                       crossAxisAlignment: CrossAxisAlignment.center,
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
-                                        Text(
-                                          '$number',
-                                          style: const TextStyle(
-                                            fontSize: 34,
-                                            fontWeight: FontWeight.w900,
-                                            color: Colors.white,
-                                            shadows: [
-                                              Shadow(
-                                                color: Colors.black45,
-                                                offset: Offset(0, 2.5),
-                                                blurRadius: 4,
-                                              ),
-                                            ],
+                                        FittedBox(
+                                          fit: BoxFit.scaleDown,
+                                          child: Text(
+                                            '$number',
+                                            style: TextStyle(
+                                              fontSize: 32.sp,
+                                              fontWeight: FontWeight.w900,
+                                              color: Colors.white,
+                                              shadows: const [
+                                                Shadow(
+                                                  color: Colors.black45,
+                                                  offset: Offset(0, 2.5),
+                                                  blurRadius: 4,
+                                                ),
+                                              ],
+                                            ),
                                           ),
                                         ),
-                                        const SizedBox(height: 2),
+                                        SizedBox(height: 2.h),
                                         Text(
                                           'Table $number',
                                           style: TextStyle(
-                                            fontSize: 11.5,
+                                            fontSize: 11.sp,
                                             color: Colors.white.withOpacity(0.95),
                                             fontWeight: FontWeight.w800,
                                             shadows: const [
@@ -183,11 +186,11 @@ class _TablesListScreenState extends ConsumerState<TablesListScreen> {
                           // Infinite Load More (+100) Button
                           SliverToBoxAdapter(
                             child: Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+                              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
                               child: Neumorphic3DCard(
                                 gradientColors: const [Color(0xFF2563EB), Color(0xFF7C3AED)],
-                                borderRadius: 20,
-                                height: 52,
+                                borderRadius: 20.r,
+                                height: 52.h,
                                 onTap: () {
                                   setState(() {
                                     _maxTableCount += 100;
@@ -196,14 +199,14 @@ class _TablesListScreenState extends ConsumerState<TablesListScreen> {
                                 child: Row(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
-                                    const Icon(Icons.add_circle_outline_rounded, color: Colors.white, size: 22),
-                                    const SizedBox(width: 8),
+                                    Icon(Icons.add_circle_outline_rounded, color: Colors.white, size: 22.r),
+                                    SizedBox(width: 8.w),
                                     Text(
                                       'LOAD MORE TABLES (+100) ➔  [1–${_maxTableCount + 100}]',
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         color: Colors.white,
                                         fontWeight: FontWeight.w900,
-                                        fontSize: 13,
+                                        fontSize: 12.5.sp,
                                         letterSpacing: 0.6,
                                       ),
                                     ),
@@ -233,31 +236,31 @@ class _TablesListScreenState extends ConsumerState<TablesListScreen> {
             : const [Color(0xFFFFFFFF), Color(0xFFE2E8F0)]);
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+      padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 2.h),
       child: GestureDetector(
         onTap: () => setState(() => _selectedRange = index),
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 8.h),
           decoration: BoxDecoration(
             gradient: LinearGradient(
               colors: gradient,
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
             ),
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(14.r),
             border: Border.all(
               color: isSelected
                   ? Colors.white.withOpacity(0.5)
                   : (isDark ? Colors.white12 : Colors.black.withOpacity(0.08)),
-              width: 1.2,
+              width: 1.2.w,
             ),
             boxShadow: [
               BoxShadow(
                 color: isSelected
                     ? const Color(0xFF2563EB).withOpacity(0.35)
                     : Colors.black.withOpacity(isDark ? 0.2 : 0.05),
-                blurRadius: 6,
-                offset: const Offset(0, 3),
+                blurRadius: 6.r,
+                offset: Offset(0, 3.h),
               ),
             ],
           ),
@@ -265,13 +268,13 @@ class _TablesListScreenState extends ConsumerState<TablesListScreen> {
             mainAxisSize: MainAxisSize.min,
             children: [
               if (isSelected) ...[
-                const Icon(Icons.check_rounded, size: 14, color: Colors.white),
-                const SizedBox(width: 5),
+                Icon(Icons.check_rounded, size: 14.r, color: Colors.white),
+                SizedBox(width: 5.w),
               ],
               Text(
                 label,
                 style: TextStyle(
-                  fontSize: 12,
+                  fontSize: 12.sp,
                   fontWeight: FontWeight.w900,
                   color: isSelected
                       ? Colors.white

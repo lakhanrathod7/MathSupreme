@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
 
@@ -19,21 +20,21 @@ class NumericKeypad extends StatelessWidget {
   Widget _buildKey(BuildContext context, String text, {Color? color, VoidCallback? onTap}) {
     return Expanded(
       child: Padding(
-        padding: const EdgeInsets.all(4.0),
+        padding: EdgeInsets.all(4.r),
         child: Material(
           color: color ?? Theme.of(context).cardTheme.color,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(14.r),
           elevation: 1,
           child: InkWell(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(14.r),
             onTap: onTap ?? () => onKeyPress(text),
             child: Container(
-              height: 52,
+              height: 48.h,
               alignment: Alignment.center,
               child: Text(
                 text,
                 style: AppTheme.numericTextStyle.copyWith(
-                  fontSize: 22,
+                  fontSize: 20.sp,
                   fontWeight: FontWeight.bold,
                   color: color != null ? Colors.white : Theme.of(context).textTheme.bodyLarge?.color,
                 ),
@@ -48,29 +49,30 @@ class NumericKeypad extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Column(
+      mainAxisSize: MainAxisSize.min,
       children: [
         // Live Display Box
         Container(
           width: double.infinity,
-          margin: const EdgeInsets.only(bottom: 12),
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          margin: EdgeInsets.only(bottom: 10.h),
+          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
           decoration: BoxDecoration(
             color: Theme.of(context).brightness == Brightness.dark
                 ? AppColors.darkCardSurface
                 : AppColors.lightBackground,
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(16.r),
             border: Border.all(
               color: currentInput.isEmpty
                   ? AppColors.lightBorder
                   : AppColors.primaryBlue,
-              width: 2,
+              width: 2.w,
             ),
           ),
           child: Text(
             currentInput.isEmpty ? 'Tap digits...' : currentInput,
             textAlign: TextAlign.center,
             style: AppTheme.numericTextStyle.copyWith(
-              fontSize: 28,
+              fontSize: 24.sp,
               fontWeight: FontWeight.bold,
               color: currentInput.isEmpty
                   ? AppColors.secondaryText.withOpacity(0.5)

@@ -1,16 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/data/math_tricks_data.dart';
 import '../../../../core/models/math_trick.dart';
-import '../../../../core/models/trick_progress.dart';
 import '../../../../core/providers/trick_progress_provider.dart';
 import '../../../../core/providers/user_provider.dart';
 import '../../../../core/shared_widgets/math_background.dart';
 import '../../../../core/shared_widgets/neumorphic_3d_card.dart';
-import '../../../../core/theme/app_theme.dart';
 
 class TricksListScreen extends ConsumerStatefulWidget {
   const TricksListScreen({super.key});
@@ -50,21 +49,6 @@ class _TricksListScreenState extends ConsumerState<TricksListScreen> {
     final progressMap = ref.watch(trickProgressProvider);
     final tricks = _filteredTricks;
 
-    // Progress summary stats
-    int confidentCount = 0;
-    int practisingCount = 0;
-    int reviewDueCount = 0;
-
-    for (var t in MathTricksData.tricks) {
-      final p = progressMap[t.id];
-      if (p != null) {
-        final st = p.computedStatus;
-        if (st == LearningStatus.confident) confidentCount++;
-        if (st == LearningStatus.practising) practisingCount++;
-        if (st == LearningStatus.reviewDue) reviewDueCount++;
-      }
-    }
-
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
@@ -74,7 +58,7 @@ class _TricksListScreenState extends ConsumerState<TricksListScreen> {
         title: _isSearching
             ? TextField(
                 autofocus: true,
-                style: TextStyle(color: textThemeColor, fontSize: 15, fontWeight: FontWeight.w600),
+                style: TextStyle(color: textThemeColor, fontSize: 15.sp, fontWeight: FontWeight.w600),
                 onChanged: (val) => setState(() => _searchQuery = val),
                 decoration: const InputDecoration(
                   hintText: 'Search trick, formula, Vedic or Trachtenberg...',
@@ -92,7 +76,7 @@ class _TricksListScreenState extends ConsumerState<TricksListScreen> {
               });
             },
           ),
-          const SizedBox(width: 8),
+          SizedBox(width: 8.w),
         ],
       ),
       body: MathBackground(
@@ -102,19 +86,17 @@ class _TricksListScreenState extends ConsumerState<TricksListScreen> {
             slivers: [
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                  padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-
-
                       // Difficulty Filter Chips Header
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text(
                             'Techniques (${tricks.length})',
-                            style: TextStyle(fontWeight: FontWeight.w900, fontSize: 15, color: textThemeColor),
+                            style: TextStyle(fontWeight: FontWeight.w900, fontSize: 14.5.sp, color: textThemeColor),
                           ),
                           Row(
                             children: [
@@ -131,81 +113,85 @@ class _TricksListScreenState extends ConsumerState<TricksListScreen> {
                 ),
               ),
 
-              // Techniques List with Rich App 3D Palette Colors!
+              // Techniques List
               tricks.isEmpty
                   ? SliverToBoxAdapter(
                       child: Padding(
-                        padding: const EdgeInsets.all(30),
+                        padding: EdgeInsets.all(30.r),
                         child: Center(
                           child: Text(
                             'No technique matched your search.',
                             style: TextStyle(
                               color: isDark ? Colors.white60 : AppColors.secondaryText,
                               fontWeight: FontWeight.bold,
+                              fontSize: 13.sp,
                             ),
                           ),
                         ),
                       ),
                     )
                   : SliverPadding(
-                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
                       sliver: SliverList(
                         delegate: SliverChildBuilderDelegate(
                           (context, index) {
                             final trick = tricks[index];
-                            final progress = progressMap[trick.id] ?? TrickProgress(trickId: trick.id);
-                            final status = progress.computedStatus;
                             final cardGradients = AppColors.get3DGradient(index);
 
                             return Padding(
-                              padding: const EdgeInsets.only(bottom: 14),
+                              padding: EdgeInsets.only(bottom: 12.h),
                               child: Neumorphic3DCard(
                                 gradientColors: cardGradients,
-                                borderRadius: 22,
+                                borderRadius: 22.r,
                                 onTap: () => context.push('/tricks/detail', extra: trick),
                                 child: Padding(
-                                  padding: const EdgeInsets.all(16.0),
+                                  padding: EdgeInsets.all(14.r),
                                   child: Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
                                       Row(
                                         children: [
                                           Container(
-                                            padding: const EdgeInsets.all(8),
+                                            padding: EdgeInsets.all(8.r),
                                             decoration: BoxDecoration(
                                               color: Colors.white.withOpacity(0.25),
                                               shape: BoxShape.circle,
                                             ),
-                                            child: Icon(trick.category.icon, color: Colors.white, size: 20),
+                                            child: Icon(trick.category.icon, color: Colors.white, size: 20.r),
                                           ),
-                                          const SizedBox(width: 12),
+                                          SizedBox(width: 10.w),
                                           Expanded(
                                             child: Column(
                                               crossAxisAlignment: CrossAxisAlignment.start,
                                               children: [
                                                 Text(
                                                   trick.collection.displayName.toUpperCase(),
-                                                  style: const TextStyle(
-                                                    fontSize: 9.5,
+                                                  style: TextStyle(
+                                                    fontSize: 9.5.sp,
                                                     color: Colors.white70,
                                                     fontWeight: FontWeight.w900,
                                                     letterSpacing: 0.6,
                                                   ),
                                                 ),
-                                                const SizedBox(height: 1),
-                                                Text(
-                                                  trick.title,
-                                                  style: const TextStyle(
-                                                    fontSize: 16,
-                                                    fontWeight: FontWeight.w900,
-                                                    color: Colors.white,
-                                                    shadows: [
-                                                      Shadow(
-                                                        color: Colors.black38,
-                                                        offset: Offset(0, 1.5),
-                                                        blurRadius: 3,
-                                                      ),
-                                                    ],
+                                                SizedBox(height: 1.h),
+                                                FittedBox(
+                                                  fit: BoxFit.scaleDown,
+                                                  alignment: Alignment.centerLeft,
+                                                  child: Text(
+                                                    trick.title,
+                                                    style: TextStyle(
+                                                      fontSize: 15.sp,
+                                                      fontWeight: FontWeight.w900,
+                                                      color: Colors.white,
+                                                      shadows: const [
+                                                        Shadow(
+                                                          color: Colors.black38,
+                                                          offset: Offset(0, 1.5),
+                                                          blurRadius: 3,
+                                                        ),
+                                                      ],
+                                                    ),
+                                                    maxLines: 1,
                                                   ),
                                                 ),
                                               ],
@@ -213,43 +199,43 @@ class _TricksListScreenState extends ConsumerState<TricksListScreen> {
                                           ),
                                         ],
                                       ),
-                                      const SizedBox(height: 12),
+                                      SizedBox(height: 10.h),
                                       Text(
                                         trick.shortDescription,
-                                        style: const TextStyle(
-                                          fontSize: 11.5,
+                                        style: TextStyle(
+                                          fontSize: 11.sp,
                                           color: Colors.white70,
                                           height: 1.25,
                                         ),
                                         maxLines: 2,
                                         overflow: TextOverflow.ellipsis,
                                       ),
-                                      const SizedBox(height: 14),
+                                      SizedBox(height: 12.h),
                                       Row(
                                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                         children: [
                                           Row(
                                             children: [
                                               Container(
-                                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                                padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 3.h),
                                                 decoration: BoxDecoration(
                                                   color: Colors.white.withOpacity(0.2),
-                                                  borderRadius: BorderRadius.circular(8),
+                                                  borderRadius: BorderRadius.circular(8.r),
                                                 ),
                                                 child: Text(
                                                   trick.difficulty.displayName,
-                                                  style: const TextStyle(
-                                                    fontSize: 10,
+                                                  style: TextStyle(
+                                                    fontSize: 10.sp,
                                                     fontWeight: FontWeight.w900,
                                                     color: Colors.white,
                                                   ),
                                                 ),
                                               ),
-                                              const SizedBox(width: 8),
+                                              SizedBox(width: 8.w),
                                               Text(
                                                 '⏱️ ${trick.estimatedLearningTimeMinutes} min',
-                                                style: const TextStyle(
-                                                  fontSize: 11,
+                                                style: TextStyle(
+                                                  fontSize: 10.5.sp,
                                                   color: Colors.white70,
                                                   fontWeight: FontWeight.w800,
                                                 ),
@@ -257,10 +243,10 @@ class _TricksListScreenState extends ConsumerState<TricksListScreen> {
                                             ],
                                           ),
                                           Container(
-                                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                                            padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 5.h),
                                             decoration: BoxDecoration(
                                               color: Colors.white,
-                                              borderRadius: BorderRadius.circular(12),
+                                              borderRadius: BorderRadius.circular(12.r),
                                               boxShadow: const [
                                                 BoxShadow(color: Colors.black26, blurRadius: 4, offset: Offset(0, 2)),
                                               ],
@@ -268,7 +254,7 @@ class _TricksListScreenState extends ConsumerState<TricksListScreen> {
                                             child: Text(
                                               'Learn ➔',
                                               style: TextStyle(
-                                                fontSize: 11.5,
+                                                fontSize: 11.sp,
                                                 fontWeight: FontWeight.w900,
                                                 color: cardGradients.first,
                                               ),
@@ -286,7 +272,7 @@ class _TricksListScreenState extends ConsumerState<TricksListScreen> {
                         ),
                       ),
                     ),
-              const SliverToBoxAdapter(child: SizedBox(height: 40)),
+              SliverToBoxAdapter(child: SizedBox(height: 40.h)),
             ],
           ),
         ),
@@ -294,32 +280,22 @@ class _TricksListScreenState extends ConsumerState<TricksListScreen> {
     );
   }
 
-  Widget _buildProgressStat(String label, String value, Color color) {
-    return Column(
-      children: [
-        Text(value, style: AppTheme.numericTextStyle.copyWith(fontSize: 17, fontWeight: FontWeight.w900, color: color)),
-        const SizedBox(height: 2),
-        Text(label, style: const TextStyle(fontSize: 10, color: Colors.white70, fontWeight: FontWeight.w700)),
-      ],
-    );
-  }
-
   Widget _buildMiniDiffChip(String label, bool isSelected, VoidCallback onTap, bool isDark) {
     return Padding(
-      padding: const EdgeInsets.only(left: 3),
+      padding: EdgeInsets.only(left: 3.w),
       child: GestureDetector(
         onTap: onTap,
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+          padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
           decoration: BoxDecoration(
             color: isSelected ? const Color(0xFF2563EB) : (isDark ? Colors.white.withOpacity(0.06) : Colors.black.withOpacity(0.04)),
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(10.r),
             border: Border.all(color: isSelected ? const Color(0xFF2563EB) : Colors.transparent),
           ),
           child: Text(
             label,
             style: TextStyle(
-              fontSize: 10.5,
+              fontSize: 10.sp,
               fontWeight: FontWeight.w900,
               color: isSelected ? Colors.white : (isDark ? Colors.white60 : AppColors.secondaryText),
             ),
