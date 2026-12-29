@@ -8,6 +8,7 @@ import '../../../../core/data/adventure_data.dart';
 import '../../../../core/models/adventure_level.dart';
 import '../../../../core/models/rank_system.dart';
 import '../../../../core/providers/user_provider.dart';
+import '../../../../core/shared_widgets/neumorphic_3d_card.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../widgets/adventure_background.dart';
 import '../widgets/level_detail_sheet.dart';
@@ -109,9 +110,12 @@ class _AdventureScreenState extends ConsumerState<AdventureScreen>
 
   void _showInfoHUDDialog(BuildContext context, RankInfo currentRank, int currentLevelNum, int totalStars) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final sheetBg = isDark ? const Color(0xFF1E293B) : const Color(0xFFF8FAFC);
+    final textThemeColor = isDark ? Colors.white : AppColors.darkNavy;
 
     final rankLevelsCompleted = max(0, currentLevelNum - currentRank.startLevel);
     final totalInRank = currentRank.totalLevelsInRank;
+    final levelsRemainingInRank = currentRank.endLevel - currentLevelNum + 1;
     final rankProgressRatio = (rankLevelsCompleted / totalInRank).clamp(0.0, 1.0);
 
     showModalBottomSheet(
@@ -121,16 +125,31 @@ class _AdventureScreenState extends ConsumerState<AdventureScreen>
       builder: (context) => Container(
         padding: const EdgeInsets.all(24),
         decoration: BoxDecoration(
-          color: isDark ? const Color(0xFF1E293B) : Colors.white,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-          boxShadow: const [
-            BoxShadow(color: Colors.black38, blurRadius: 20, offset: Offset(0, -4)),
-          ],
+          color: sheetBg,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
+          border: Border.all(
+            color: isDark ? Colors.white12 : Colors.black.withOpacity(0.08),
+            width: 1.5,
+          ),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // Header Handle Bar
+            Center(
+              child: Container(
+                width: 44,
+                height: 5,
+                decoration: BoxDecoration(
+                  color: isDark ? Colors.white24 : Colors.black12,
+                  borderRadius: BorderRadius.circular(3),
+                ),
+              ),
+            ),
+            const SizedBox(height: 18),
+
+            // Rank Header Info
             Row(
               children: [
                 CircleAvatar(
@@ -147,14 +166,19 @@ class _AdventureScreenState extends ConsumerState<AdventureScreen>
                         currentRank.fullRankTitle.toUpperCase(),
                         style: TextStyle(
                           fontWeight: FontWeight.w900,
-                          fontSize: 19,
-                          color: isDark ? Colors.white : AppColors.darkNavy,
+                          fontSize: 20,
+                          color: textThemeColor,
                           letterSpacing: 0.6,
                         ),
                       ),
+                      const SizedBox(height: 2),
                       Text(
-                        'Level $currentLevelNum • Rank Progression',
-                        style: const TextStyle(fontSize: 12, color: AppColors.secondaryText, fontWeight: FontWeight.w700),
+                        'Level $currentLevelNum • $levelsRemainingInRank levels until promotion',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: AppColors.secondaryText,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ],
                   ),
@@ -165,19 +189,24 @@ class _AdventureScreenState extends ConsumerState<AdventureScreen>
                 ),
               ],
             ),
-            const SizedBox(height: 18),
+            const SizedBox(height: 20),
 
+            // 3D Rank Progress Card
             Container(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(18),
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   colors: [currentRank.primaryColor, currentRank.badgeColor],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
-                borderRadius: BorderRadius.circular(18),
+                borderRadius: BorderRadius.circular(22),
                 boxShadow: [
-                  BoxShadow(color: currentRank.primaryColor.withOpacity(0.3), blurRadius: 10, offset: const Offset(0, 4)),
+                  BoxShadow(
+                    color: currentRank.primaryColor.withOpacity(0.4),
+                    blurRadius: 12,
+                    offset: const Offset(0, 5),
+                  ),
                 ],
               ),
               child: Column(
@@ -187,21 +216,30 @@ class _AdventureScreenState extends ConsumerState<AdventureScreen>
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       const Text(
-                        'Rank Advancement Progress',
-                        style: TextStyle(fontSize: 12, color: Colors.white70, fontWeight: FontWeight.bold),
+                        'RANK PROMOTION PROGRESS',
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w900,
+                          color: Colors.white70,
+                          letterSpacing: 0.8,
+                        ),
                       ),
                       Text(
                         '$rankLevelsCompleted/$totalInRank Lvl',
-                        style: AppTheme.numericTextStyle.copyWith(fontSize: 13, fontWeight: FontWeight.w900, color: Colors.white),
+                        style: AppTheme.numericTextStyle.copyWith(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w900,
+                          color: Colors.white,
+                        ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 10),
                   ClipRRect(
                     borderRadius: BorderRadius.circular(8),
                     child: LinearProgressIndicator(
                       value: rankProgressRatio,
-                      minHeight: 8,
+                      minHeight: 10,
                       backgroundColor: Colors.white24,
                       valueColor: const AlwaysStoppedAnimation<Color>(Colors.white),
                     ),
@@ -209,46 +247,60 @@ class _AdventureScreenState extends ConsumerState<AdventureScreen>
                 ],
               ),
             ),
-            const SizedBox(height: 18),
+            const SizedBox(height: 20),
 
+            // 3D Stat Grid Cards (Matching App Design)
             Row(
               children: [
-                Expanded(child: _buildHUDStatCard('Stars Earned', '⭐ $totalStars', const Color(0xFFF59E0B), isDark)),
+                Expanded(
+                  child: _HUDStatBox(
+                    icon: Icons.star_rounded,
+                    label: 'Stars Earned',
+                    value: '⭐ $totalStars',
+                    color: const Color(0xFFF59E0B),
+                  ),
+                ),
                 const SizedBox(width: 12),
-                Expanded(child: _buildHUDStatCard('Current Level', 'Lvl $currentLevelNum', const Color(0xFF2563EB), isDark)),
+                Expanded(
+                  child: _HUDStatBox(
+                    icon: Icons.military_tech_rounded,
+                    label: 'Current Stage',
+                    value: 'Lvl $currentLevelNum',
+                    color: const Color(0xFF2563EB),
+                  ),
+                ),
               ],
             ),
-            const SizedBox(height: 12),
-            _buildHUDStatCard('Current Tier', currentRank.fullRankTitle, currentRank.primaryColor, isDark),
-            const SizedBox(height: 20),
+            const SizedBox(height: 24),
+
+            // 3D Neumorphic Got It / Close Button
+            Neumorphic3DCard(
+              gradientColors: const [Color(0xFF2563EB), Color(0xFF7C3AED)],
+              borderRadius: 20,
+              height: 52,
+              onTap: () => Navigator.pop(context),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: const [
+                  Icon(Icons.check_circle_rounded, color: Colors.white, size: 22),
+                  SizedBox(width: 8),
+                  Text(
+                    'GOT IT!',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: 0.8,
+                      shadows: [
+                        Shadow(color: Colors.black45, offset: Offset(0, 1.5), blurRadius: 3),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _buildHUDStatCard(String label, String value, Color color, bool isDark) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      decoration: BoxDecoration(
-        color: color.withOpacity(0.12),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: color.withOpacity(0.4)),
-      ),
-      child: Column(
-        children: [
-          Text(
-            value,
-            style: AppTheme.numericTextStyle.copyWith(
-              fontSize: 17,
-              fontWeight: FontWeight.w900,
-              color: color,
-            ),
-          ),
-          const SizedBox(height: 2),
-          Text(label, style: const TextStyle(fontSize: 11, color: AppColors.secondaryText, fontWeight: FontWeight.w700)),
-        ],
       ),
     );
   }
@@ -595,6 +647,63 @@ class _AdventureScreenState extends ConsumerState<AdventureScreen>
 }
 
 // -----------------------------------------------------------------------------
+// HUD STAT BOX COMPONENT (MATCHING APP UI 3D DESIGN)
+// -----------------------------------------------------------------------------
+class _HUDStatBox extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final String value;
+  final Color color;
+
+  const _HUDStatBox({
+    required this.icon,
+    required this.label,
+    required this.value,
+    required this.color,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.12),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: color.withOpacity(0.35),
+          width: 1.2,
+        ),
+      ),
+      child: Column(
+        children: [
+          Icon(icon, size: 24, color: color),
+          const SizedBox(height: 6),
+          Text(
+            value,
+            style: AppTheme.numericTextStyle.copyWith(
+              fontWeight: FontWeight.w900,
+              fontSize: 16,
+              color: color,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+              color: isDark ? Colors.white60 : AppColors.secondaryText,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// -----------------------------------------------------------------------------
 // S-CURVE HYPHEN-DASHED PATH PAINTER (WITH TRIMMING OUTSIDE BUTTON BOUNDARIES)
 // -----------------------------------------------------------------------------
 class _SegmentPathPainter extends CustomPainter {
@@ -805,7 +914,7 @@ class _OptimizedLevelNodeWidget extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final activeBase = isCurrentPlayable ? const Color(0xFFF59E0B) : (isUnlocked ? palette['base']! : const Color(0xFFCBD5E1));
     final activeHighlight = isCurrentPlayable ? const Color(0xFFFCD34D) : (isUnlocked ? palette['highlight']! : const Color(0xFFE2E8F0));
-    final activeShadow = isCurrentPlayable ? const Color(0xFFB45309) : (isUnlocked ? palette['shadow']! : const Color(0xFF94A3B8));
+    final activeShadow = isCurrentPlayable ? const Color(0xFFD97706) : (isUnlocked ? palette['shadow']! : const Color(0xFF94A3B8));
 
     final canvasBg = isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC);
 
@@ -852,7 +961,7 @@ class _OptimizedLevelNodeWidget extends StatelessWidget {
                 end: Alignment.bottomCenter,
               ),
               border: Border.all(
-                color: Colors.white.withOpacity(0.6),
+                color: Colors.white.withOpacity(0.5),
                 width: 1.2,
               ),
             ),
