@@ -412,16 +412,21 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         style: TextStyle(color: Colors.white, fontSize: 9.5.sp, fontWeight: FontWeight.bold),
                       ),
                     ),
-                    RichText(
-                      text: TextSpan(
-                        style: TextStyle(fontSize: 15.5.sp, fontWeight: FontWeight.w900, height: 1.1),
-                        children: [
-                          TextSpan(text: titlePrefix, style: const TextStyle(color: Colors.white)),
-                          TextSpan(text: titleHighlight, style: const TextStyle(color: Color(0xFFFBBF24))),
-                        ],
+                    SizedBox(height: 2.h),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: RichText(
+                        text: TextSpan(
+                          style: TextStyle(fontSize: 15.5.sp, fontWeight: FontWeight.w900, height: 1.1),
+                          children: [
+                            TextSpan(text: titlePrefix, style: const TextStyle(color: Colors.white)),
+                            TextSpan(text: titleHighlight, style: const TextStyle(color: Color(0xFFFBBF24))),
+                          ],
+                        ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
                       ),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
                     ),
                     Text(
                       subtitle,
@@ -429,6 +434,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
+                    SizedBox(height: 2.h),
                     ElevatedButton(
                       onPressed: onTapButton,
                       style: ElevatedButton.styleFrom(

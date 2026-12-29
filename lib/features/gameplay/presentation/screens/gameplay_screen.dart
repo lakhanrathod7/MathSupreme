@@ -1,13 +1,12 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/constants/app_colors.dart';
-import '../../../../core/data/adventure_data.dart';
 import '../../../../core/math_engine/math_question_engine.dart';
 import '../../../../core/models/adventure_level.dart';
 import '../../../../core/models/math_question.dart';
-import '../../../../core/models/math_skill_type.dart';
 import '../../../../core/models/quiz_result.dart';
 import '../../../../core/models/rank_system.dart';
 import '../../../../core/providers/user_provider.dart';
@@ -18,11 +17,11 @@ import '../widgets/numeric_keypad.dart';
 import '../widgets/pause_dialog.dart';
 
 class GameplayScreen extends ConsumerStatefulWidget {
-  final Map<String, dynamic> gameArgs;
+  final Map<String, dynamic>? gameArgs;
 
   const GameplayScreen({
     super.key,
-    required this.gameArgs,
+    this.gameArgs,
   });
 
   @override
@@ -30,96 +29,64 @@ class GameplayScreen extends ConsumerStatefulWidget {
 }
 
 class _GameplayScreenState extends ConsumerState<GameplayScreen> {
-  late List<MathQuestion> _questions;
+  late String _mode;
+  late String _topic;
+  late String _difficulty;
+  late int _questionCount;
+  late int _timeLimitSeconds;
+  AdventureLevel? _adventureLevel;
+
+  List<MathQuestion> _questions = [];
   int _currentIndex = 0;
   int _correctCount = 0;
   int _secondsRemaining = 60;
   int _totalTimeTaken = 0;
   Timer? _timer;
 
-  bool _isNumericMode = false;
-
-  String _typedInput = '';
   String? _selectedOption;
+  String _typedInput = '';
   bool _isAnswerChecked = false;
   bool _isAnswerCorrect = false;
+  bool _isNumericMode = false;
 
   final List<MistakeRecord> _mistakes = [];
-
-  AdventureLevel? _adventureLevel;
-  String _mode = 'practice';
-  String _topic = 'Addition';
-  int? _tableNumber;
 
   @override
   void initState() {
     super.initState();
-    _parseArgs();
-    _initQuestions();
-    _startTimer();
+    _initializeGameSetup();
   }
 
-  void _parseArgs() {
-    _mode = widget.gameArgs['mode'] ?? 'practice';
-    _tableNumber = widget.gameArgs['tableNumber'] as int?;
-    if (_mode == 'adventure' && widget.gameArgs['level'] != null) {
-      _adventureLevel = widget.gameArgs['level'] as AdventureLevel;
+  void _initializeGameSetup() {
+    final args = widget.gameArgs ?? {};
+
+    _mode = args['mode'] as String? ?? 'practice';
+    _adventureLevel = args['level'] as AdventureLevel?;
+
+    if (_adventureLevel != null) {
       _topic = _adventureLevel!.topic;
-      _secondsRemaining = _adventureLevel!.timeLimitSeconds;
-    } else if (widget.gameArgs['topic'] != null) {
-      _topic = widget.gameArgs['topic'] as String;
-      _secondsRemaining = _mode == 'timed' ? 60 : 120;
-    } else if (_mode == 'daily') {
-      _topic = 'Mixed Mental Maths';
-      _secondsRemaining = 60;
-    }
-  }
-
-  void _initQuestions() {
-    final user = ref.read(userProvider);
-    final completedCount = user.completedLevelIds.length;
-    final currentLevelNum = completedCount + 1;
-    final currentLevel = AdventureData.getLevel(currentLevelNum);
-
-    final count = _adventureLevel?.questionCount ?? 10;
-    final diff = _adventureLevel?.difficulty ?? currentLevel.difficulty;
-
-    if (_mode == 'adventure' && _adventureLevel != null) {
-      final Map<MathSkillType, double> weights = {};
-      user.skillPerformances.forEach((skill, perf) {
-        double weight = 1.0 + ((100 - perf.accuracyPercentage) / 20);
-        weights[skill] = weight;
-      });
-
-      _questions = MathQuestionEngine.generateMixedAdventureQuestions(
-        skillsPool: _adventureLevel!.skillsPool,
-        difficulty: diff,
-        count: count,
-        adaptiveSkillWeights: weights,
-      );
-    } else if (_mode == 'practice') {
-      // DYNAMIC LEVEL-ADAPTED QUICK PRACTICE!
-      // Practice difficulty automatically scales with player's active level & rank
-      final Map<MathSkillType, double> weights = {};
-      user.skillPerformances.forEach((skill, perf) {
-        double weight = 1.0 + ((100 - perf.accuracyPercentage) / 20);
-        weights[skill] = weight;
-      });
-
-      _questions = MathQuestionEngine.generateQuestions(
-        topic: _topic,
-        difficulty: currentLevel.difficulty,
-        count: count,
-        tableNumber: _tableNumber,
-      );
+      _difficulty = 'Medium';
+      _questionCount = _adventureLevel!.questionCount;
+      _timeLimitSeconds = _adventureLevel!.timeLimitSeconds;
     } else {
-      _questions = MathQuestionEngine.generateQuestions(
-        topic: _topic,
-        difficulty: diff,
-        count: count,
-        tableNumber: _tableNumber,
-      );
+      _topic = args['topic'] as String? ?? 'Addition';
+      _difficulty = args['difficulty'] as String? ?? 'Medium';
+      _questionCount = args['questionCount'] as int? ?? 10;
+      _timeLimitSeconds = args['timeLimit'] as int? ?? 60;
+      _isNumericMode = args['useKeypad'] as bool? ?? false;
     }
+
+    final tableNum = args['tableNumber'] as int?;
+
+    _questions = MathQuestionEngine.generateQuestions(
+      topic: _topic,
+      difficulty: _difficulty,
+      count: _questionCount,
+      tableNumber: tableNum,
+    );
+
+    _secondsRemaining = _timeLimitSeconds;
+    _startTimer();
   }
 
   void _startTimer() {
@@ -137,36 +104,11 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen> {
     });
   }
 
-  void _pauseGame() {
-    _timer?.cancel();
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (context) => PauseDialog(
-        onResume: () => _startTimer(),
-        onRestart: () {
-          setState(() {
-            _currentIndex = 0;
-            _correctCount = 0;
-            _mistakes.clear();
-            _secondsRemaining = _adventureLevel?.timeLimitSeconds ?? 60;
-            _totalTimeTaken = 0;
-            _typedInput = '';
-            _selectedOption = null;
-            _isAnswerChecked = false;
-          });
-          _startTimer();
-        },
-        onQuit: () => context.pop(),
-      ),
-    );
-  }
-
   void _submitAnswer(String answer) {
     if (_isAnswerChecked) return;
 
-    final currentQ = _questions[_currentIndex];
-    final isCorrect = answer.trim() == currentQ.correctAnswer.trim();
+    final question = _questions[_currentIndex];
+    final isCorrect = answer.trim() == question.correctAnswer.trim();
 
     setState(() {
       _selectedOption = answer;
@@ -174,48 +116,24 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen> {
       _isAnswerCorrect = isCorrect;
     });
 
-    final notifier = ref.read(userProvider.notifier);
-    final skill = _getSkillForTopic(currentQ.topic);
-    notifier.recordSkillAttempt(
-      skill,
-      isCorrect,
-      5.0,
-      mistakeDetail: isCorrect ? null : '${currentQ.expression} (Selected $answer, Correct ${currentQ.correctAnswer})',
-    );
-
     if (isCorrect) {
       _correctCount++;
-      Future.delayed(const Duration(milliseconds: 700), () {
+      Future.delayed(const Duration(milliseconds: 600), () {
         if (mounted) _nextQuestion();
       });
     } else {
       _mistakes.add(MistakeRecord(
-        question: currentQ,
-        userAnswer: answer,
-        correctAnswer: currentQ.correctAnswer,
+        question: question,
+        userAnswer: answer.isEmpty ? 'Time Out' : answer,
+        correctAnswer: question.correctAnswer,
       ));
-      _showExplanationSheet(currentQ);
+      _showIncorrectFeedback(question);
     }
   }
 
-  MathSkillType _getSkillForTopic(String topic) {
-    final t = topic.toLowerCase();
-    if (t.contains('addition') || t.contains('subtraction')) return MathSkillType.additionSubtraction;
-    if (t.contains('multiplication') || t.contains('division')) return MathSkillType.multiplicationDivision;
-    if (t.contains('table')) return MathSkillType.multiplicationTables;
-    if (t.contains('square root')) return MathSkillType.squareRoots;
-    if (t.contains('square')) return MathSkillType.squares;
-    if (t.contains('percentage')) return MathSkillType.percentages;
-    if (t.contains('fraction') || t.contains('decimal')) return MathSkillType.fractionsDecimals;
-    if (t.contains('missing')) return MathSkillType.missingNumbers;
-    if (t.contains('bodmas')) return MathSkillType.bodmas;
-    if (t.contains('ratio')) return MathSkillType.ratiosProportions;
-    if (t.contains('average')) return MathSkillType.averages;
-    if (t.contains('power')) return MathSkillType.powersExponents;
-    return MathSkillType.mentalShortcuts;
-  }
+  void _showIncorrectFeedback(MathQuestion question) {
+    _timer?.cancel();
 
-  void _showExplanationSheet(MathQuestion question) {
     showModalBottomSheet(
       context: context,
       isDismissible: false,
@@ -225,10 +143,10 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen> {
         return SafeArea(
           top: false,
           child: Container(
-            padding: const EdgeInsets.fromLTRB(24, 20, 24, 24),
+            padding: EdgeInsets.fromLTRB(20.w, 20.h, 20.w, 24.h),
             decoration: BoxDecoration(
               color: Theme.of(context).cardTheme.color,
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+              borderRadius: BorderRadius.vertical(top: Radius.circular(28.r)),
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -236,58 +154,60 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen> {
               children: [
                 Row(
                   children: [
-                    const Icon(Icons.cancel_rounded, color: AppColors.errorRed, size: 28),
-                    const SizedBox(width: 10),
+                    Icon(Icons.cancel_rounded, color: AppColors.errorRed, size: 28.r),
+                    SizedBox(width: 10.w),
                     Text(
                       'Incorrect Answer',
                       style: Theme.of(context).textTheme.titleLarge?.copyWith(
                             color: AppColors.errorRed,
                             fontWeight: FontWeight.bold,
+                            fontSize: 18.sp,
                           ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 12),
+                SizedBox(height: 12.h),
                 Container(
                   width: double.infinity,
-                  padding: const EdgeInsets.all(12),
+                  padding: EdgeInsets.all(12.r),
                   decoration: BoxDecoration(
                     color: AppColors.errorRed.withOpacity(0.08),
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(12.r),
                   ),
                   child: Text(
                     'Correct Answer: ${question.correctAnswer}',
                     style: AppTheme.numericTextStyle.copyWith(
-                      fontSize: 18,
+                      fontSize: 16.sp,
                       fontWeight: FontWeight.bold,
                       color: AppColors.errorRed,
                     ),
                   ),
                 ),
-                const SizedBox(height: 12),
-                const Text(
+                SizedBox(height: 12.h),
+                Text(
                   'EXPLANATION:',
-                  style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.secondaryText),
+                  style: TextStyle(fontSize: 11.sp, fontWeight: FontWeight.bold, color: AppColors.secondaryText),
                 ),
-                const SizedBox(height: 4),
+                SizedBox(height: 4.h),
                 Text(
                   question.explanation,
-                  style: Theme.of(context).textTheme.bodyLarge,
+                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(fontSize: 13.sp),
                 ),
-                const SizedBox(height: 20),
+                SizedBox(height: 20.h),
                 SizedBox(
                   width: double.infinity,
                   child: ElevatedButton(
                     onPressed: () {
                       Navigator.pop(context);
+                      _startTimer();
                       _nextQuestion();
                     },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primaryBlue,
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                      padding: EdgeInsets.symmetric(vertical: 14.h),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14.r)),
                     ),
-                    child: const Text('Got it! Next Question', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                    child: Text('Got it! Next Question', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13.5.sp)),
                   ),
                 ),
               ],
@@ -364,6 +284,25 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen> {
     });
   }
 
+  void _pauseGame() {
+    _timer?.cancel();
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => PauseDialog(
+        onResume: () {
+          _startTimer();
+        },
+        onRestart: () {
+          _initializeGameSetup();
+        },
+        onQuit: () {
+          context.pop();
+        },
+      ),
+    );
+  }
+
   @override
   void dispose() {
     _timer?.cancel();
@@ -372,29 +311,25 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (_questions.isEmpty) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
-    }
-
     final currentQ = _questions[_currentIndex];
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded),
+          icon: Icon(Icons.arrow_back_ios_new_rounded, size: 20.r),
           onPressed: _pauseGame,
         ),
         title: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(Icons.timer_outlined, size: 18, color: AppColors.secondaryText),
-            const SizedBox(width: 6),
+            Icon(Icons.timer_outlined, size: 18.r, color: AppColors.secondaryText),
+            SizedBox(width: 6.w),
             Text(
               '${_secondsRemaining}s',
               style: AppTheme.numericTextStyle.copyWith(
                 fontWeight: FontWeight.bold,
-                fontSize: 18,
+                fontSize: 16.sp,
                 color: _secondsRemaining < 10 ? AppColors.errorRed : null,
               ),
             ),
@@ -405,6 +340,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen> {
             icon: Icon(
               _isNumericMode ? Icons.grid_view_rounded : Icons.dialpad_rounded,
               color: AppColors.primaryBlue,
+              size: 22.r,
             ),
             tooltip: 'Switch Input Mode',
             onPressed: () {
@@ -414,6 +350,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen> {
               });
             },
           ),
+          SizedBox(width: 4.w),
         ],
       ),
       body: MathBackground(
@@ -422,52 +359,52 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen> {
             children: [
               // Top Progress Bar
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
                 child: Row(
                   children: [
                     Expanded(
                       child: ClipRRect(
-                        borderRadius: BorderRadius.circular(6),
+                        borderRadius: BorderRadius.circular(6.r),
                         child: LinearProgressIndicator(
                           value: (_currentIndex + 1) / _questions.length,
-                          minHeight: 8,
+                          minHeight: 8.h,
                           backgroundColor: AppColors.lightBorder,
                           valueColor: const AlwaysStoppedAnimation<Color>(AppColors.primaryBlue),
                         ),
                       ),
                     ),
-                    const SizedBox(width: 12),
+                    SizedBox(width: 12.w),
                     Text(
                       '${_currentIndex + 1}/${_questions.length}',
                       style: AppTheme.numericTextStyle.copyWith(
                         fontWeight: FontWeight.bold,
-                        fontSize: 14,
+                        fontSize: 13.sp,
                       ),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(height: 12),
+              SizedBox(height: 8.h),
 
               // Center Math Expression Card
               Expanded(
                 flex: 3,
                 child: Container(
                   width: double.infinity,
-                  margin: const EdgeInsets.symmetric(horizontal: 16),
-                  padding: const EdgeInsets.all(24),
+                  margin: EdgeInsets.symmetric(horizontal: 16.w),
+                  padding: EdgeInsets.all(20.r),
                   decoration: BoxDecoration(
                     color: Theme.of(context).cardTheme.color,
-                    borderRadius: BorderRadius.circular(28),
+                    borderRadius: BorderRadius.circular(28.r),
                     border: Border.all(
                       color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
-                      width: 1.5,
+                      width: 1.5.w,
                     ),
                     boxShadow: [
                       BoxShadow(
                         color: Colors.black.withOpacity(isDark ? 0.3 : 0.06),
-                        blurRadius: 14,
-                        offset: const Offset(0, 6),
+                        blurRadius: 14.r,
+                        offset: Offset(0, 6.h),
                       ),
                     ],
                   ),
@@ -475,42 +412,45 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
+                        padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 4.h),
                         decoration: BoxDecoration(
                           color: AppColors.primaryBlue.withOpacity(0.12),
-                          borderRadius: BorderRadius.circular(14),
+                          borderRadius: BorderRadius.circular(12.r),
                         ),
                         child: Text(
                           currentQ.topic.toUpperCase(),
-                          style: const TextStyle(
-                            fontSize: 11,
+                          style: TextStyle(
+                            fontSize: 10.5.sp,
                             fontWeight: FontWeight.bold,
                             color: AppColors.primaryBlue,
                             letterSpacing: 1,
                           ),
                         ),
                       ),
-                      const SizedBox(height: 24),
-                      Text(
-                        currentQ.expression,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 42,
-                          fontWeight: FontWeight.w900,
-                          color: isDark ? Colors.white : AppColors.darkNavy,
+                      SizedBox(height: 16.h),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          currentQ.expression,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 38.sp,
+                            fontWeight: FontWeight.w900,
+                            color: isDark ? Colors.white : AppColors.darkNavy,
+                          ),
                         ),
                       ),
                     ],
                   ),
                 ),
               ),
-              const SizedBox(height: 16),
+              SizedBox(height: 14.h),
 
-              // Input Section (3D MCQ Options)
+              // Input Section (3D MCQ Options - Sleek 2.1 aspect ratio)
               Expanded(
                 flex: 4,
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  padding: EdgeInsets.symmetric(horizontal: 16.w),
                   child: currentQ.inputType == QuestionInputType.trueFalse
                       ? _buildTrueFalseOptions(currentQ)
                       : (_isNumericMode
@@ -549,11 +489,11 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen> {
   Widget _buildMcqOptions(MathQuestion question) {
     return GridView.builder(
       physics: const NeverScrollableScrollPhysics(),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 2,
-        childAspectRatio: 1.25,
-        crossAxisSpacing: 14,
-        mainAxisSpacing: 14,
+        childAspectRatio: 2.1,
+        crossAxisSpacing: 12.w,
+        mainAxisSpacing: 12.h,
       ),
       itemCount: question.options.length,
       itemBuilder: (context, index) {
@@ -567,22 +507,25 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen> {
 
         return Neumorphic3DCard(
           baseColor: cardColor,
-          borderRadius: 24,
+          borderRadius: 22.r,
           onTap: () => _submitAnswer(option),
           child: Center(
-            child: Text(
-              option,
-              style: const TextStyle(
-                fontSize: 34,
-                fontWeight: FontWeight.w900,
-                color: Colors.white,
-                shadows: [
-                  Shadow(
-                    color: Colors.black54,
-                    offset: Offset(0, 2),
-                    blurRadius: 4,
-                  ),
-                ],
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                option,
+                style: TextStyle(
+                  fontSize: 28.sp,
+                  fontWeight: FontWeight.w900,
+                  color: Colors.white,
+                  shadows: const [
+                    Shadow(
+                      color: Colors.black54,
+                      offset: Offset(0, 2),
+                      blurRadius: 4,
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -597,16 +540,16 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen> {
         Expanded(
           child: Neumorphic3DCard(
             baseColor: AppColors.successGreen,
-            borderRadius: 22,
+            borderRadius: 22.r,
             onTap: () => _submitAnswer('True'),
-            child: const Center(
+            child: Center(
               child: Text(
                 'TRUE',
                 style: TextStyle(
-                  fontSize: 22,
+                  fontSize: 20.sp,
                   fontWeight: FontWeight.w900,
                   color: Colors.white,
-                  shadows: [
+                  shadows: const [
                     Shadow(color: Colors.black54, offset: Offset(0, 2), blurRadius: 4),
                   ],
                 ),
@@ -614,20 +557,20 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen> {
             ),
           ),
         ),
-        const SizedBox(width: 16),
+        SizedBox(width: 14.w),
         Expanded(
           child: Neumorphic3DCard(
             baseColor: AppColors.errorRed,
-            borderRadius: 22,
+            borderRadius: 22.r,
             onTap: () => _submitAnswer('False'),
-            child: const Center(
+            child: Center(
               child: Text(
                 'FALSE',
                 style: TextStyle(
-                  fontSize: 22,
+                  fontSize: 20.sp,
                   fontWeight: FontWeight.w900,
                   color: Colors.white,
-                  shadows: [
+                  shadows: const [
                     Shadow(color: Colors.black54, offset: Offset(0, 2), blurRadius: 4),
                   ],
                 ),
