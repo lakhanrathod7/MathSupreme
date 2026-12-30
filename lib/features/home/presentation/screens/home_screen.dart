@@ -170,12 +170,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       ),
       body: MathBackground(
         child: SafeArea(
-          child: SingleChildScrollView(
-            physics: const BouncingScrollPhysics(),
-            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final contentFitsScreen = constraints.maxHeight >= 680.h;
+              return SingleChildScrollView(
+                physics: contentFitsScreen
+                    ? const NeverScrollableScrollPhysics()
+                    : const BouncingScrollPhysics(),
+                padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
                 SizedBox(height: 10.h),
 
                 // 1. AUTO-SCROLLING HERO PROMOTIONAL BANNER CAROUSEL
@@ -350,9 +355,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 SizedBox(height: 80.h),
               ],
             ),
-          ),
-        ),
+          );
+        },
       ),
+    ),
+  ),
       floatingActionButton: GestureDetector(
         onTap: () => context.push('/adventure'),
         child: SizedBox(
