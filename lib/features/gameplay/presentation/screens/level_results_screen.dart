@@ -163,7 +163,7 @@ class LevelResultsScreen extends StatelessWidget {
                     SizedBox(width: 10.w),
                     Expanded(
                       child: _ResultStatBox(
-                        label: 'Avg Speed/Question',
+                        label: 'Avg Speed/Attempt',
                         value: '${result.avgSecondsPerQuestion.toStringAsFixed(1)}s',
                         icon: Icons.speed_rounded,
                         color: const Color(0xFF2563EB),
@@ -174,45 +174,160 @@ class LevelResultsScreen extends StatelessWidget {
                 ),
                 SizedBox(height: 20.h),
 
-                // Review Mistakes Section
+                // Enhanced Review Mistakes Section
                 if (result.mistakes.isNotEmpty) ...[
                   Align(
                     alignment: Alignment.centerLeft,
-                    child: Text(
-                      'Review Mistakes (${result.mistakes.length})',
-                      style: TextStyle(fontWeight: FontWeight.w900, fontSize: 15.sp, color: textThemeColor),
+                    child: Row(
+                      children: [
+                        Icon(Icons.error_outline_rounded, color: AppColors.errorRed, size: 20.r),
+                        SizedBox(width: 6.w),
+                        Text(
+                          'Review Mistakes (${result.mistakes.length})',
+                          style: TextStyle(fontWeight: FontWeight.w900, fontSize: 15.sp, color: textThemeColor),
+                        ),
+                      ],
                     ),
                   ),
-                  SizedBox(height: 8.h),
-                  ...result.mistakes.map(
-                    (m) => Container(
-                      margin: EdgeInsets.only(bottom: 8.h),
-                      decoration: BoxDecoration(
-                        color: isDark ? Colors.white.withOpacity(0.06) : Colors.black.withOpacity(0.04),
-                        borderRadius: BorderRadius.circular(16.r),
-                        border: Border.all(color: isDark ? Colors.white12 : Colors.black12),
-                      ),
-                      child: ExpansionTile(
-                        leading: Icon(Icons.cancel_rounded, color: AppColors.errorRed, size: 22.r),
-                        title: Text(
-                          m.question.expression,
-                          style: AppTheme.numericTextStyle.copyWith(fontWeight: FontWeight.bold, fontSize: 14.sp, color: textThemeColor),
-                        ),
-                        subtitle: Text(
-                          'Your Answer: ${m.userAnswer} | Correct: ${m.correctAnswer}',
-                          style: TextStyle(color: isDark ? Colors.white70 : AppColors.secondaryText, fontSize: 11.sp),
-                        ),
-                        children: [
-                          Padding(
-                            padding: EdgeInsets.all(12.r),
-                            child: Text(
-                              m.question.explanation,
-                              style: TextStyle(color: textThemeColor, fontSize: 12.5.sp),
-                            ),
+                  SizedBox(height: 10.h),
+                  ...result.mistakes.asMap().entries.map(
+                    (entry) {
+                      final idx = entry.key;
+                      final m = entry.value;
+
+                      return Container(
+                        margin: EdgeInsets.only(bottom: 10.h),
+                        decoration: BoxDecoration(
+                          color: isDark ? const Color(0xFF1E293B) : Colors.white,
+                          borderRadius: BorderRadius.circular(18.r),
+                          border: Border.all(
+                            color: AppColors.errorRed.withOpacity(0.3),
+                            width: 1.5.w,
                           ),
-                        ],
-                      ),
-                    ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(isDark ? 0.3 : 0.05),
+                              blurRadius: 8.r,
+                              offset: Offset(0, 3.h),
+                            ),
+                          ],
+                        ),
+                        child: Theme(
+                          data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+                          child: ExpansionTile(
+                            tilePadding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 4.h),
+                            childrenPadding: EdgeInsets.fromLTRB(14.w, 0, 14.w, 14.h),
+                            leading: Container(
+                              width: 32.r,
+                              height: 32.r,
+                              decoration: BoxDecoration(
+                                color: AppColors.errorRed.withOpacity(0.12),
+                                shape: BoxShape.circle,
+                              ),
+                              child: Center(
+                                child: Text(
+                                  '${idx + 1}',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w900,
+                                    fontSize: 13.sp,
+                                    color: AppColors.errorRed,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            title: Text(
+                              m.question.expression.contains('=') ? m.question.expression : '${m.question.expression} = ?',
+                              style: AppTheme.numericTextStyle.copyWith(
+                                fontWeight: FontWeight.w900,
+                                fontSize: 16.sp,
+                                color: textThemeColor,
+                              ),
+                            ),
+                            subtitle: Padding(
+                              padding: EdgeInsets.only(top: 4.h),
+                              child: Row(
+                                children: [
+                                  Container(
+                                    padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 2.h),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.errorRed.withOpacity(0.1),
+                                      borderRadius: BorderRadius.circular(8.r),
+                                    ),
+                                    child: Text(
+                                      'Your: ${m.userAnswer}',
+                                      style: TextStyle(
+                                        color: AppColors.errorRed,
+                                        fontSize: 11.sp,
+                                        fontWeight: FontWeight.w800,
+                                      ),
+                                    ),
+                                  ),
+                                  SizedBox(width: 8.w),
+                                  Container(
+                                    padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 2.h),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.successGreen.withOpacity(0.1),
+                                      borderRadius: BorderRadius.circular(8.r),
+                                    ),
+                                    child: Text(
+                                      'Correct: ${m.correctAnswer}',
+                                      style: TextStyle(
+                                        color: AppColors.successGreen,
+                                        fontSize: 11.sp,
+                                        fontWeight: FontWeight.w800,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            children: [
+                              Container(
+                                width: double.infinity,
+                                padding: EdgeInsets.all(12.r),
+                                decoration: BoxDecoration(
+                                  color: AppColors.primaryBlue.withOpacity(0.06),
+                                  borderRadius: BorderRadius.circular(12.r),
+                                  border: Border.all(
+                                    color: AppColors.primaryBlue.withOpacity(0.2),
+                                    width: 1.w,
+                                  ),
+                                ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Row(
+                                      children: [
+                                        Icon(Icons.lightbulb_outline_rounded, color: AppColors.primaryBlue, size: 16.r),
+                                        SizedBox(width: 4.w),
+                                        Text(
+                                          'SOLUTION EXPLANATION',
+                                          style: TextStyle(
+                                            fontSize: 10.5.sp,
+                                            fontWeight: FontWeight.w900,
+                                            color: AppColors.primaryBlue,
+                                            letterSpacing: 0.5,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    SizedBox(height: 6.h),
+                                    Text(
+                                      m.question.explanation,
+                                      style: TextStyle(
+                                        color: textThemeColor,
+                                        fontSize: 12.5.sp,
+                                        height: 1.35,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    },
                   ),
                   SizedBox(height: 18.h),
                 ],
@@ -220,7 +335,6 @@ class LevelResultsScreen extends StatelessWidget {
                 // 3D DYNAMIC PRIMARY ACTION BUTTON
                 if (isAdventure) ...[
                   if (isPassed && nextLevel != null)
-                    // DIRECT MOVE TO NEXT LEVEL BUTTON
                     Neumorphic3DCard(
                       gradientColors: const [Color(0xFF2563EB), Color(0xFF7C3AED)],
                       borderRadius: 20.r,
@@ -255,7 +369,6 @@ class LevelResultsScreen extends StatelessWidget {
                       ),
                     )
                   else
-                    // RETRY ADVENTURE LEVEL
                     Neumorphic3DCard(
                       gradientColors: const [Color(0xFFEF4444), Color(0xFFDC2626)],
                       borderRadius: 20.r,
@@ -285,7 +398,6 @@ class LevelResultsScreen extends StatelessWidget {
                       ),
                     ),
                 ] else ...[
-                  // QUICK PRACTICE / GAME / CUSTOM QUIZ -> PLAY AGAIN
                   Neumorphic3DCard(
                     gradientColors: const [Color(0xFF2563EB), Color(0xFF1D4ED8)],
                     borderRadius: 20.r,

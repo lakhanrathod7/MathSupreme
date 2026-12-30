@@ -16,28 +16,33 @@ class TablesListScreen extends ConsumerStatefulWidget {
 class _TablesListScreenState extends ConsumerState<TablesListScreen> {
   bool _isSearching = false;
   String _searchQuery = '';
-  int _selectedRange = 0; // 0: All, 1: 1-10, 2: 11-20, 3: 21-50, 4: 51-100+
+  int _selectedRange = 0; // 0: All, 1+: Dynamic Ranges
   int _maxTableCount = 100; // Unlimited pagination: Starts at 100, grows by +100 infinitely!
 
-  List<int> get _filteredTables {
-    int maxLimit = _maxTableCount;
-
-    if (_searchQuery.trim().isNotEmpty) {
-      final queryNum = int.tryParse(_searchQuery.trim());
-      if (queryNum != null && queryNum > maxLimit) {
-        maxLimit = queryNum + 20; // Auto-expand if searching beyond current limit
-      }
+  List<(int, int)> _getDynamicRanges(int maxCount) {
+    final List<(int, int)> list = [(1, maxCount)];
+    const step = 25;
+    for (int i = 1; i <= maxCount; i += step) {
+      final end = (i + step - 1) > maxCount ? maxCount : (i + step - 1);
+      list.add((i, end));
     }
+    return list;
+  }
 
-    List<int> list = List.generate(maxLimit, (index) => index + 1);
+  List<int> get _filteredTables {
+    final dynamicRanges = _getDynamicRanges(_maxTableCount);
+    final selectedRange = (_selectedRange >= 0 && _selectedRange < dynamicRanges.length)
+        ? dynamicRanges[_selectedRange]
+        : dynamicRanges[0];
+    final (minRange, maxRange) = selectedRange;
 
-    if (_selectedRange == 1) list = list.where((n) => n >= 1 && n <= 10).toList();
-    if (_selectedRange == 2) list = list.where((n) => n >= 11 && n <= 20).toList();
-    if (_selectedRange == 3) list = list.where((n) => n >= 21 && n <= 50).toList();
-    if (_selectedRange == 4) list = list.where((n) => n >= 51 && n <= 100).toList();
+    final query = _searchQuery.trim();
 
-    if (_searchQuery.trim().isNotEmpty) {
-      final query = _searchQuery.trim();
+    var list = List.generate(_maxTableCount, (index) => index + 1)
+        .where((n) => n >= minRange && n <= maxRange)
+        .toList();
+
+    if (query.isNotEmpty) {
       final queryNum = int.tryParse(query);
       if (queryNum != null) {
         list = list.where((n) => n == queryNum || n.toString().contains(query)).toList();
@@ -52,6 +57,7 @@ class _TablesListScreenState extends ConsumerState<TablesListScreen> {
   @override
   Widget build(BuildContext context) {
     final tables = _filteredTables;
+    final dynamicRanges = _getDynamicRanges(_maxTableCount);
 
     return Scaffold(
       appBar: AppBar(
@@ -63,8 +69,10 @@ class _TablesListScreenState extends ConsumerState<TablesListScreen> {
             ? TextField(
                 autofocus: true,
                 keyboardType: TextInputType.number,
+                maxLength: 6,
                 onChanged: (val) => setState(() => _searchQuery = val),
                 decoration: const InputDecoration(
+                  counterText: '',
                   hintText: 'Search table (e.g. 7, 24, 150)...',
                   border: InputBorder.none,
                 ),
@@ -91,19 +99,18 @@ class _TablesListScreenState extends ConsumerState<TablesListScreen> {
             children: [
               SizedBox(height: 12.h),
 
-              // Filter Chips in 3D Neumorphic Buttons
+              // Filter Chips in 3D Neumorphic Buttons (Dynamic recalculation on unlock)
               SizedBox(
                 height: 42.h,
-                child: ListView(
+                child: ListView.builder(
                   scrollDirection: Axis.horizontal,
                   padding: EdgeInsets.symmetric(horizontal: 16.w),
-                  children: [
-                    _buildRangeChip(0, 'All (1–$_maxTableCount)'),
-                    _buildRangeChip(1, 'Tables 1–10'),
-                    _buildRangeChip(2, 'Tables 11–20'),
-                    _buildRangeChip(3, 'Tables 21–50'),
-                    _buildRangeChip(4, 'Tables 51–100'),
-                  ],
+                  itemCount: dynamicRanges.length,
+                  itemBuilder: (context, index) {
+                    final (start, end) = dynamicRanges[index];
+                    final label = index == 0 ? 'All (1–$_maxTableCount)' : 'Tables $start–$end';
+                    return _buildRangeChip(index, label);
+                  },
                 ),
               ),
               SizedBox(height: 12.h),
@@ -183,7 +190,7 @@ class _TablesListScreenState extends ConsumerState<TablesListScreen> {
                             ),
                           ),
 
-                          // Infinite Load More (+100) Button
+                          // Infinite Load More (+100) Button (Auto-selects "All" range tab)
                           SliverToBoxAdapter(
                             child: Padding(
                               padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
@@ -194,6 +201,7 @@ class _TablesListScreenState extends ConsumerState<TablesListScreen> {
                                 onTap: () {
                                   setState(() {
                                     _maxTableCount += 100;
+                                    _selectedRange = 0; // Auto switch to "All" range tab so newly added tables appear immediately!
                                   });
                                 },
                                 child: Row(

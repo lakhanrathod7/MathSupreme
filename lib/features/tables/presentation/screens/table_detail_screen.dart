@@ -53,10 +53,17 @@ class TableDetailScreen extends ConsumerWidget {
         actions: [
           IconButton(
             tooltip: 'Play Random Quiz for Table $tableNumber',
-            icon: Icon(
-              Icons.sports_esports_rounded,
-              color: foreground,
-              size: 24.r,
+            icon: Image.asset(
+              'assets/gaming_controller.gif',
+              width: 26.r,
+              height: 26.r,
+              fit: BoxFit.cover,
+              gaplessPlayback: true,
+              errorBuilder: (_, __, ___) => Icon(
+                Icons.sports_esports_rounded,
+                color: foreground,
+                size: 24.r,
+              ),
             ),
             onPressed: () => _openTableQuiz(context, 'practice'),
           ),
@@ -70,77 +77,6 @@ class TableDetailScreen extends ConsumerWidget {
           child: Column(
             children: [
               SizedBox(height: 8.h),
-
-              // 3D Neumorphic Start Random Quiz Banner
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: 16.w),
-                child: Neumorphic3DCard(
-                  gradientColors: const [Color(0xFF2563EB), Color(0xFF7C3AED)],
-                  borderRadius: 20.r,
-                  height: 52.h,
-                  onTap: () => _openTableQuiz(context, 'practice'),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(Icons.sports_esports_rounded, color: Colors.white, size: 22.r),
-                      SizedBox(width: 8.w),
-                      FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(
-                          'PRACTICE TABLE $tableNumber RANDOM QUIZ 🎮',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 12.5.sp,
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: 0.5,
-                            shadows: const [
-                              Shadow(color: Colors.black45, offset: Offset(0, 1.5), blurRadius: 3),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-
-              SizedBox(height: 16.h),
-
-              // Table heading
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: 18.w),
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.functions_rounded,
-                      size: 20.r,
-                      color: foreground,
-                    ),
-                    SizedBox(width: 8.w),
-                    Text(
-                      'Multiplication Grid',
-                      style: TextStyle(
-                        fontSize: 15.sp,
-                        fontWeight: FontWeight.w800,
-                        color: foreground,
-                      ),
-                    ),
-                    const Spacer(),
-                    Text(
-                      '1–$_totalMultipliers',
-                      style: TextStyle(
-                        fontSize: 11.5.sp,
-                        fontWeight: FontWeight.w700,
-                        color: isDark
-                            ? Colors.white60
-                            : AppColors.secondaryText,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-
-              SizedBox(height: 10.h),
 
               // One equation per row
               Expanded(

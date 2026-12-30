@@ -360,44 +360,67 @@ class VisualExplanationWidget extends StatelessWidget {
               Text('Percentage Breakdown (15% of 240)', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12.5.sp)),
             ],
           ),
-          SizedBox(height: 12.h),
+          SizedBox(height: 14.h),
           ClipRRect(
             borderRadius: BorderRadius.circular(10.r),
             child: Row(
               children: [
                 Expanded(
                   flex: 10,
-                  child: Container(
-                    height: 24.h,
-                    color: const Color(0xFF2563EB),
-                    alignment: Alignment.center,
-                    child: Text('10% = 24', style: TextStyle(color: Colors.white, fontSize: 9.5.sp, fontWeight: FontWeight.bold)),
-                  ),
+                  child: Container(height: 16.h, color: const Color(0xFF2563EB)),
                 ),
                 Expanded(
                   flex: 5,
-                  child: Container(
-                    height: 24.h,
-                    color: const Color(0xFF10B981),
-                    alignment: Alignment.center,
-                    child: Text('5% = 12', style: TextStyle(color: Colors.white, fontSize: 9.5.sp, fontWeight: FontWeight.bold)),
-                  ),
+                  child: Container(height: 16.h, color: const Color(0xFF10B981)),
                 ),
                 Expanded(
                   flex: 85,
-                  child: Container(
-                    height: 24.h,
-                    color: isDark ? Colors.white12 : Colors.black.withOpacity(0.08),
-                    alignment: Alignment.center,
-                    child: Text('Remaining 85%', style: TextStyle(fontSize: 8.5.sp, color: AppColors.secondaryText)),
-                  ),
+                  child: Container(height: 16.h, color: isDark ? Colors.white24 : Colors.black12),
                 ),
               ],
             ),
           ),
-          SizedBox(height: 10.h),
-          Text('15% Total = 24 + 12 = 36', style: AppTheme.numericTextStyle.copyWith(fontSize: 12.5.sp, fontWeight: FontWeight.w900, color: const Color(0xFF059669))),
+          SizedBox(height: 12.h),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [
+              _buildPercentBadge('10% = 24', const Color(0xFF2563EB)),
+              _buildPercentBadge('5% = 12', const Color(0xFF10B981)),
+              _buildPercentBadge('85% (Remaining)', isDark ? Colors.white60 : AppColors.secondaryText),
+            ],
+          ),
+          SizedBox(height: 12.h),
+          Container(
+            padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
+            decoration: BoxDecoration(
+              color: const Color(0xFF059669).withOpacity(0.15),
+              borderRadius: BorderRadius.circular(12.r),
+            ),
+            child: Text(
+              '15% Total = 24 + 12 = 36',
+              style: AppTheme.numericTextStyle.copyWith(
+                fontSize: 13.sp,
+                fontWeight: FontWeight.w900,
+                color: const Color(0xFF059669),
+              ),
+            ),
+          ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildPercentBadge(String label, Color color) {
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.12),
+        borderRadius: BorderRadius.circular(10.r),
+        border: Border.all(color: color.withOpacity(0.4)),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(fontSize: 10.5.sp, fontWeight: FontWeight.bold, color: color),
       ),
     );
   }

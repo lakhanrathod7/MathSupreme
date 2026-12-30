@@ -71,8 +71,7 @@ void main() {
 
     test('9. Vedic Urdhva-Tiryagbhyam: 23 × 14 = 322', () {
       const a = 23;
-      const b = 14;
-      final result = a * b;
+      final result = a * 14;
       expect(result, equals(322));
     });
 

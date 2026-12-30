@@ -276,9 +276,15 @@ class _TrickDetailScreenState extends ConsumerState<TrickDetailScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text('Problem: ${example.problem}', style: AppTheme.numericTextStyle.copyWith(fontSize: 14.sp, fontWeight: FontWeight.w900, color: const Color(0xFF2563EB))),
+                              Expanded(
+                                child: Text(
+                                  'Problem: ${example.problem}',
+                                  style: AppTheme.numericTextStyle.copyWith(fontSize: 13.5.sp, fontWeight: FontWeight.w900, color: const Color(0xFF2563EB)),
+                                ),
+                              ),
+                              SizedBox(width: 8.w),
                               Container(
                                 padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 3.h),
                                 decoration: BoxDecoration(color: const Color(0xFF10B981).withOpacity(0.2), borderRadius: BorderRadius.circular(8.r)),

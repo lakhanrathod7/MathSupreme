@@ -473,6 +473,26 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen> {
                               onSubmit: () {
                                 if (_typedInput.isNotEmpty) {
                                   _submitAnswer(_typedInput);
+                                } else {
+                                  ScaffoldMessenger.of(context).hideCurrentSnackBar();
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Row(
+                                        children: [
+                                          Icon(Icons.warning_amber_rounded, color: Colors.white, size: 20.r),
+                                          SizedBox(width: 8.w),
+                                          const Text(
+                                            'Please enter a number first!',
+                                            style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white),
+                                          ),
+                                        ],
+                                      ),
+                                      backgroundColor: const Color(0xFFF59E0B),
+                                      duration: const Duration(seconds: 2),
+                                      behavior: SnackBarBehavior.floating,
+                                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
+                                    ),
+                                  );
                                 }
                               },
                             )

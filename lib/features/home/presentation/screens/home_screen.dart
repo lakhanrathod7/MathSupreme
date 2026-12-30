@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -352,17 +353,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           ),
         ),
       ),
-      floatingActionButton: SizedBox(
-        width: 60.r,
-        height: 60.r,
-        child: Neumorphic3DCard(
-          gradientColors: const [Color(0xFF6366F1), Color(0xFF4F46E5), Color(0xFF3730A3)],
-          borderRadius: 30.r,
-          onTap: () => context.push('/adventure'),
-          child: Icon(
-            Icons.sports_esports_rounded,
-            color: Colors.white,
-            size: 30.r,
+      floatingActionButton: InkWell(
+        onTap: () => context.push('/adventure'),
+        child: SizedBox(
+          width: 90.r,
+          height: 90.r,
+          child: Image.asset(
+            'assets/gaming_controller.gif',
+            fit: BoxFit.contain,
+            gaplessPlayback: true,
+            errorBuilder: (_, __, ___) => Icon(
+              Icons.sports_esports_rounded,
+              color: Colors.white,
+              size: 30.r,
+            ),
           ),
         ),
       ),
@@ -456,7 +460,28 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           Positioned(
             right: 2.w,
             bottom: -2.h,
-            child: Illustration3D(type: illustrationType, size: 76.r),
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Illustration3D(type: illustrationType, size: 76.r),
+                if (illustrationType == 'zen_3d')
+                  Positioned.fill(
+                    child: _ZenFallingLeavesOverlay(size: 76.r),
+                  ),
+                if (illustrationType == 'trophy_3d')
+                  Positioned.fill(
+                    child: _GoldSparklesOverlay(size: 76.r),
+                  ),
+                if (illustrationType == 'icon_tricks_3d')
+                  Positioned.fill(
+                    child: _ElectricSparksOverlay(size: 76.r),
+                  ),
+                if (illustrationType == 'swords_3d')
+                  Positioned.fill(
+                    child: _FieryEmbersOverlay(size: 76.r),
+                  ),
+              ],
+            ),
           ),
         ],
       ),
@@ -797,6 +822,265 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _ZenFallingLeavesOverlay extends StatefulWidget {
+  final double size;
+
+  const _ZenFallingLeavesOverlay({
+    required this.size,
+  });
+
+  @override
+  State<_ZenFallingLeavesOverlay> createState() => _ZenFallingLeavesOverlayState();
+}
+
+class _ZenFallingLeavesOverlayState extends State<_ZenFallingLeavesOverlay> with SingleTickerProviderStateMixin {
+  late AnimationController _controller;
+
+  static const List<Map<String, double>> _leafSeeds = [
+    {'x': 0.15, 'speed': 1.0, 'delay': 0.0, 'scale': 0.7, 'sway': 1.2},
+    {'x': 0.45, 'speed': 0.8, 'delay': 0.2, 'scale': 0.9, 'sway': -1.5},
+    {'x': 0.75, 'speed': 1.1, 'delay': 0.5, 'scale': 0.6, 'sway': 1.0},
+    {'x': 0.30, 'speed': 0.9, 'delay': 0.7, 'scale': 0.8, 'sway': -1.1},
+    {'x': 0.85, 'speed': 1.2, 'delay': 0.3, 'scale': 0.75, 'sway': 1.4},
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 4),
+    )..repeat();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: widget.size,
+      height: widget.size + 10,
+      child: AnimatedBuilder(
+        animation: _controller,
+        builder: (context, child) {
+          final progress = _controller.value;
+
+          return Stack(
+            clipBehavior: Clip.none,
+            children: _leafSeeds.map((seed) {
+              final adjustedProgress = (progress * seed['speed']! + seed['delay']!) % 1.0;
+              final y = adjustedProgress * (widget.size + 10);
+              final x = seed['x']! * widget.size + sin(adjustedProgress * pi * 4) * 8 * seed['sway']!;
+              final opacity = (1.0 - adjustedProgress).clamp(0.2, 0.9);
+              final rotation = adjustedProgress * pi * 2 * seed['sway']!;
+
+              return Positioned(
+                left: x,
+                top: y - 70,
+                child: Opacity(
+                  opacity: opacity,
+                  child: Transform.rotate(
+                    angle: rotation,
+                    child: Transform.scale(
+                      scale: seed['scale']!,
+                      child: Text(
+                        '🍁',
+                        style: TextStyle(fontSize: 14.sp),
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            }).toList(),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _GoldSparklesOverlay extends StatefulWidget {
+  final double size;
+  const _GoldSparklesOverlay({required this.size});
+  @override
+  State<_GoldSparklesOverlay> createState() => _GoldSparklesOverlayState();
+}
+
+class _GoldSparklesOverlayState extends State<_GoldSparklesOverlay> with SingleTickerProviderStateMixin {
+  late AnimationController _controller;
+  static const List<Map<String, double>> _seeds = [
+    {'x': 0.10, 'y': 0.20, 'speed': 1.0, 'scale': 0.75},
+    {'x': 0.70, 'y': 0.15, 'speed': 0.8, 'scale': 0.90},
+    {'x': 0.85, 'y': 0.60, 'speed': 1.2, 'scale': 0.65},
+    {'x': 0.20, 'y': 0.70, 'speed': 0.9, 'scale': 0.80},
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(vsync: this, duration: const Duration(seconds: 3))..repeat();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: widget.size,
+      height: widget.size,
+      child: AnimatedBuilder(
+        animation: _controller,
+        builder: (context, child) {
+          final progress = _controller.value;
+          return Stack(
+            children: _seeds.map((seed) {
+              final p = (progress * seed['speed']!) % 1.0;
+              final opacity = sin(p * pi).clamp(0.1, 0.95);
+              final y = seed['y']! * widget.size - sin(p * pi) * 12;
+
+              return Positioned(
+                left: seed['x']! * widget.size,
+                top: y,
+                child: Opacity(
+                  opacity: opacity,
+                  child: Transform.scale(
+                    scale: seed['scale']!,
+                    child: Text('✨', style: TextStyle(fontSize: 12.sp)),
+                  ),
+                ),
+              );
+            }).toList(),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _ElectricSparksOverlay extends StatefulWidget {
+  final double size;
+  const _ElectricSparksOverlay({required this.size});
+  @override
+  State<_ElectricSparksOverlay> createState() => _ElectricSparksOverlayState();
+}
+
+class _ElectricSparksOverlayState extends State<_ElectricSparksOverlay> with SingleTickerProviderStateMixin {
+  late AnimationController _controller;
+  static const List<Map<String, double>> _seeds = [
+    {'x': 0.20, 'y': 0.15, 'speed': 1.3},
+    {'x': 0.75, 'y': 0.30, 'speed': 1.0},
+    {'x': 0.10, 'y': 0.65, 'speed': 1.1},
+    {'x': 0.80, 'y': 0.75, 'speed': 0.9},
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 2400))..repeat();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: widget.size,
+      height: widget.size,
+      child: AnimatedBuilder(
+        animation: _controller,
+        builder: (context, child) {
+          final progress = _controller.value;
+          return Stack(
+            children: _seeds.map((seed) {
+              final p = (progress * seed['speed']!) % 1.0;
+              final opacity = (1.0 - sin(p * pi)).clamp(0.2, 0.95);
+
+              return Positioned(
+                left: seed['x']! * widget.size,
+                top: seed['y']! * widget.size,
+                child: Opacity(
+                  opacity: opacity,
+                  child: Text('⚡', style: TextStyle(fontSize: 11.sp)),
+                ),
+              );
+            }).toList(),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _FieryEmbersOverlay extends StatefulWidget {
+  final double size;
+  const _FieryEmbersOverlay({required this.size});
+  @override
+  State<_FieryEmbersOverlay> createState() => _FieryEmbersOverlayState();
+}
+
+class _FieryEmbersOverlayState extends State<_FieryEmbersOverlay> with SingleTickerProviderStateMixin {
+  late AnimationController _controller;
+  static const List<Map<String, double>> _seeds = [
+    {'x': 0.15, 'speed': 1.1, 'delay': 0.0},
+    {'x': 0.50, 'speed': 0.9, 'delay': 0.3},
+    {'x': 0.80, 'speed': 1.2, 'delay': 0.6},
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(vsync: this, duration: const Duration(seconds: 3))..repeat();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: widget.size,
+      height: widget.size,
+      child: AnimatedBuilder(
+        animation: _controller,
+        builder: (context, child) {
+          final progress = _controller.value;
+          return Stack(
+            children: _seeds.map((seed) {
+              final p = (progress * seed['speed']! + seed['delay']!) % 1.0;
+              final y = (1.0 - p) * widget.size;
+              final opacity = sin(p * pi).clamp(0.2, 0.9);
+
+              return Positioned(
+                left: seed['x']! * widget.size + sin(p * pi * 2) * 5,
+                top: y,
+                child: Opacity(
+                  opacity: opacity,
+                  child: Text('🔥', style: TextStyle(fontSize: 10.sp)),
+                ),
+              );
+            }).toList(),
+          );
+        },
       ),
     );
   }

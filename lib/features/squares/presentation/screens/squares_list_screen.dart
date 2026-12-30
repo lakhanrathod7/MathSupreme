@@ -27,31 +27,27 @@ class _SquaresListScreenState extends ConsumerState<SquaresListScreen> {
   int _maxRootsCount = 100;
   int _maxCubesCount = 100;
 
-  static const List<(int, int)> _ranges = [
-    (1, 100),
-    (1, 25),
-    (26, 50),
-    (51, 75),
-    (76, 100),
-  ];
+  List<(int, int)> _getDynamicRanges(int maxCount) {
+    final List<(int, int)> list = [(1, maxCount)];
+    const step = 25;
+    for (int i = 1; i <= maxCount; i += step) {
+      final end = (i + step - 1) > maxCount ? maxCount : (i + step - 1);
+      list.add((i, end));
+    }
+    return list;
+  }
 
   List<int> _filterNumbers(int range, int maxCount) {
-    int maxLimit = maxCount;
+    final dynamicRanges = _getDynamicRanges(maxCount);
+    final selectedRange = (range >= 0 && range < dynamicRanges.length) ? dynamicRanges[range] : dynamicRanges[0];
+    final (minRange, maxRange) = selectedRange;
 
-    if (_searchQuery.trim().isNotEmpty) {
-      final queryNum = int.tryParse(_searchQuery.trim());
-      if (queryNum != null && queryNum > maxLimit) {
-        maxLimit = queryNum + 20;
-      }
-    }
+    // Cap search query string length to 6 digits to prevent OOM/heavy list allocation
+    final query = _searchQuery.trim();
 
-    final (minRange, maxRange) = range == 0 ? (1, maxLimit) : _ranges[range];
-
-    var list = List.generate(maxLimit, (index) => index + 1)
+    var list = List.generate(maxCount, (index) => index + 1)
         .where((number) => number >= minRange && number <= maxRange)
         .toList();
-
-    final query = _searchQuery.trim();
 
     if (query.isNotEmpty) {
       list = list.where((number) {
@@ -101,6 +97,7 @@ class _SquaresListScreenState extends ConsumerState<SquaresListScreen> {
               ? TextField(
                   autofocus: true,
                   keyboardType: TextInputType.number,
+                  maxLength: 6,
                   style: TextStyle(
                     color: foreground,
                     fontSize: 15.sp,
@@ -110,6 +107,7 @@ class _SquaresListScreenState extends ConsumerState<SquaresListScreen> {
                     setState(() => _searchQuery = value);
                   },
                   decoration: InputDecoration(
+                    counterText: '',
                     hintText: 'Search number, square or cube...',
                     hintStyle: TextStyle(
                       color: isDark ? AppColors.darkSecondaryText : AppColors.secondaryText,
@@ -152,9 +150,16 @@ class _SquaresListScreenState extends ConsumerState<SquaresListScreen> {
                   },
                 );
               },
-              icon: Icon(
-                Icons.sports_esports_rounded,
-                color: foreground,
+              icon: Image.asset(
+                'assets/gaming_controller.gif',
+                width: 26.r,
+                height: 26.r,
+                fit: BoxFit.cover,
+                gaplessPlayback: true,
+                errorBuilder: (_, __, ___) => Icon(
+                  Icons.sports_esports_rounded,
+                  color: foreground,
+                ),
               ),
             ),
             SizedBox(width: 4.w),
@@ -270,6 +275,7 @@ class _SquaresListScreenState extends ConsumerState<SquaresListScreen> {
           SizedBox(height: 12.h),
           _buildRangeFilters(
             selectedRange: _squaresRange,
+            maxCount: _maxSquaresCount,
             accentColor: const Color(0xFF7041D9),
             isDark: isDark,
             onSelected: (index) {
@@ -317,6 +323,7 @@ class _SquaresListScreenState extends ConsumerState<SquaresListScreen> {
                             onTap: () {
                               setState(() {
                                 _maxSquaresCount += 100;
+                                _squaresRange = 0; // Automatically switch to "All" range to display newly loaded items
                               });
                             },
                             child: Row(
@@ -357,6 +364,7 @@ class _SquaresListScreenState extends ConsumerState<SquaresListScreen> {
           SizedBox(height: 12.h),
           _buildRangeFilters(
             selectedRange: _rootsRange,
+            maxCount: _maxRootsCount,
             accentColor: const Color(0xFF0891B2),
             isDark: isDark,
             onSelected: (index) {
@@ -404,6 +412,7 @@ class _SquaresListScreenState extends ConsumerState<SquaresListScreen> {
                             onTap: () {
                               setState(() {
                                 _maxRootsCount += 100;
+                                _rootsRange = 0; // Automatically switch to "All" range to display newly loaded items
                               });
                             },
                             child: Row(
@@ -444,6 +453,7 @@ class _SquaresListScreenState extends ConsumerState<SquaresListScreen> {
           SizedBox(height: 12.h),
           _buildRangeFilters(
             selectedRange: _cubesRange,
+            maxCount: _maxCubesCount,
             accentColor: const Color(0xFFD97706),
             isDark: isDark,
             onSelected: (index) {
@@ -491,6 +501,7 @@ class _SquaresListScreenState extends ConsumerState<SquaresListScreen> {
                             onTap: () {
                               setState(() {
                                 _maxCubesCount += 100;
+                                _cubesRange = 0; // Automatically switch to "All" range to display newly loaded items
                               });
                             },
                             child: Row(
@@ -554,31 +565,28 @@ class _SquaresListScreenState extends ConsumerState<SquaresListScreen> {
     );
   }
 
-  // RANGE FILTERS
+  // RANGE FILTERS WITH DYNAMIC RANGE GENERATION & SELECTED UNLOCK HIGHLIGHT
 
   Widget _buildRangeFilters({
     required int selectedRange,
+    required int maxCount,
     required Color accentColor,
     required bool isDark,
     required ValueChanged<int> onSelected,
   }) {
-    const labels = [
-      'All (1–100+)',
-      '1–25',
-      '26–50',
-      '51–75',
-      '76–100',
-    ];
+    final ranges = _getDynamicRanges(maxCount);
 
     return SizedBox(
       height: 40.h,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         padding: EdgeInsets.symmetric(horizontal: 16.w),
-        itemCount: labels.length,
+        itemCount: ranges.length,
         separatorBuilder: (_, __) => SizedBox(width: 8.w),
         itemBuilder: (context, index) {
           final isSelected = selectedRange == index;
+          final (start, end) = ranges[index];
+          final label = index == 0 ? 'All (1–$maxCount)' : '$start–$end';
 
           final gradient = isSelected
               ? [accentColor, Color.lerp(accentColor, Colors.black, 0.2)!]
@@ -600,7 +608,7 @@ class _SquaresListScreenState extends ConsumerState<SquaresListScreen> {
                 border: Border.all(
                   color: isSelected
                       ? Colors.white.withOpacity(0.5)
-                      : (isDark ? Colors.white12 : Colors.black.withOpacity(0.08)),
+                      : (isDark ? Colors.white12 : Colors.black12),
                   width: 1.2.w,
                 ),
                 boxShadow: [
@@ -625,7 +633,7 @@ class _SquaresListScreenState extends ConsumerState<SquaresListScreen> {
                     SizedBox(width: 5.w),
                   ],
                   Text(
-                    labels[index],
+                    label,
                     style: TextStyle(
                       fontSize: 11.5.sp,
                       fontWeight: FontWeight.w900,

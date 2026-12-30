@@ -38,6 +38,8 @@ dependencies:
   lottie: ^3.1.0
   flutter_svg: ^2.0.10
   flutter_screenutil: ^5.9.3
+  flutter_local_notifications: ^17.2.1
+  timezone: ^0.9.4
 
 dev_dependencies:
   flutter_test:
@@ -59,6 +61,7 @@ flutter:
     - assets/logo_anim.gif
     - assets/back_arrow.gif
     - assets/fox.gif
+    - assets/gaming_controller.gif
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

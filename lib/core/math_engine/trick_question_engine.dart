@@ -604,7 +604,6 @@ class TrickQuestionEngine {
     } else if (trickId == 'ekadhikena_purvena') {
       int n = 7;
       int prefixMult = n * (n + 1);
-      int ans = (prefixMult * 100) + 25;
 
       return TrickPracticeQuestion(
         id: id,
@@ -620,7 +619,6 @@ class TrickQuestionEngine {
       );
     } else if (trickId == 'trachtenberg_12') {
       int num = 413;
-      int ans = num * 12;
 
       return TrickPracticeQuestion(
         id: id,

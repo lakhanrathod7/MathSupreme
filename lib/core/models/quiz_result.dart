@@ -26,6 +26,7 @@ class QuizResult {
   });
 
   int get wrongCount => totalQuestions - correctCount;
+  int get attemptedCount => correctCount + mistakes.length;
   double get accuracyPercentage => totalQuestions == 0 ? 0 : (correctCount / totalQuestions) * 100;
-  double get avgSecondsPerQuestion => totalQuestions == 0 ? 0 : timeTakenSeconds / totalQuestions;
+  double get avgSecondsPerQuestion => attemptedCount == 0 ? 0 : timeTakenSeconds / attemptedCount;
 }

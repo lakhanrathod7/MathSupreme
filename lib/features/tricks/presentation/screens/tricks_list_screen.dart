@@ -46,7 +46,6 @@ class _TricksListScreenState extends ConsumerState<TricksListScreen> {
     final isDark = user.isDarkMode;
     final textThemeColor = isDark ? Colors.white : AppColors.darkNavy;
 
-    final progressMap = ref.watch(trickProgressProvider);
     final tricks = _filteredTricks;
 
     return Scaffold(
