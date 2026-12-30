@@ -38,6 +38,13 @@ class LevelResultsScreen extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final textThemeColor = isDark ? Colors.white : AppColors.darkNavy;
 
+    // Parse table number if playing Tables practice mode
+    int? currentTableNum;
+    if (topic.startsWith('Table of ')) {
+      final numStr = topic.replaceFirst('Table of ', '').trim();
+      currentTableNum = int.tryParse(numStr);
+    }
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('Performance Summary'),
@@ -333,7 +340,104 @@ class LevelResultsScreen extends StatelessWidget {
                 ],
 
                 // 3D DYNAMIC PRIMARY ACTION BUTTON
-                if (isAdventure) ...[
+                if (currentTableNum != null) ...[
+                  // TABLES PRACTICE GAME ACTIONS
+                  if (isPassed) ...[
+                    Neumorphic3DCard(
+                      gradientColors: const [Color(0xFF2563EB), Color(0xFF7C3AED)],
+                      borderRadius: 20.r,
+                      height: 52.h,
+                      onTap: () {
+                        context.pushReplacement('/gameplay', extra: {
+                          'topic': 'Table of ${currentTableNum! + 1}',
+                          'tableNumber': currentTableNum + 1,
+                          'mode': 'practice',
+                        });
+                      },
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(Icons.play_arrow_rounded, color: Colors.white, size: 24.r),
+                          SizedBox(width: 8.w),
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              'PRACTICE NEXT TABLE (Table ${currentTableNum + 1}) ➔',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 13.5.sp,
+                                fontWeight: FontWeight.w900,
+                                letterSpacing: 0.6,
+                                shadows: const [
+                                  Shadow(color: Colors.black45, offset: Offset(0, 1.5), blurRadius: 3),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    SizedBox(height: 10.h),
+                    Neumorphic3DCard(
+                      gradientColors: isDark
+                          ? const [Color(0xFF334155), Color(0xFF1E293B)]
+                          : const [Color(0xFFE2E8F0), Color(0xFFCBD5E1)],
+                      borderRadius: 20.r,
+                      height: 48.h,
+                      onTap: () {
+                        context.pushReplacement('/gameplay', extra: {
+                          'topic': 'Table of $currentTableNum',
+                          'tableNumber': currentTableNum,
+                          'mode': 'practice',
+                        });
+                      },
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(Icons.refresh_rounded, color: isDark ? Colors.white : AppColors.darkNavy, size: 20.r),
+                          SizedBox(width: 8.w),
+                          Text(
+                            'RETRY TABLE $currentTableNum',
+                            style: TextStyle(
+                              color: isDark ? Colors.white : AppColors.darkNavy,
+                              fontSize: 13.sp,
+                              fontWeight: FontWeight.w900,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ] else ...[
+                    Neumorphic3DCard(
+                      gradientColors: const [Color(0xFFEF4444), Color(0xFFDC2626)],
+                      borderRadius: 20.r,
+                      height: 52.h,
+                      onTap: () {
+                        context.pushReplacement('/gameplay', extra: {
+                          'topic': 'Table of $currentTableNum',
+                          'tableNumber': currentTableNum,
+                          'mode': 'practice',
+                        });
+                      },
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(Icons.refresh_rounded, color: Colors.white, size: 22.r),
+                          SizedBox(width: 8.w),
+                          Text(
+                            'RETRY TABLE $currentTableNum 🔄',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 14.sp,
+                              fontWeight: FontWeight.w900,
+                              letterSpacing: 0.6,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ] else if (isAdventure) ...[
                   if (isPassed && nextLevel != null)
                     Neumorphic3DCard(
                       gradientColors: const [Color(0xFF2563EB), Color(0xFF7C3AED)],

@@ -154,16 +154,28 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Icon(Icons.cancel_rounded, color: AppColors.errorRed, size: 28.r),
-                    SizedBox(width: 10.w),
-                    Text(
-                      'Incorrect Answer',
-                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                            color: AppColors.errorRed,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 18.sp,
-                          ),
+                    Row(
+                      children: [
+                        GestureDetector(
+                          onTap: () {
+                            Navigator.pop(context);
+                            _startTimer();
+                            _nextQuestion();
+                          },
+                          child: Icon(Icons.cancel_rounded, color: AppColors.errorRed, size: 28.r),
+                        ),
+                        SizedBox(width: 10.w),
+                        Text(
+                          'Incorrect Answer',
+                          style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                                color: AppColors.errorRed,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 18.sp,
+                              ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
@@ -542,50 +554,55 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen> {
   }
 
   Widget _buildTrueFalseOptions(MathQuestion question) {
-    return Row(
-      children: [
-        Expanded(
-          child: Neumorphic3DCard(
-            baseColor: AppColors.successGreen,
-            borderRadius: 22.r,
-            onTap: () => _submitAnswer('True'),
-            child: Center(
-              child: Text(
-                'TRUE',
-                style: TextStyle(
-                  fontSize: 20.sp,
-                  fontWeight: FontWeight.w900,
-                  color: Colors.white,
-                  shadows: const [
-                    Shadow(color: Colors.black54, offset: Offset(0, 2), blurRadius: 4),
-                  ],
+    return Center(
+      child: SizedBox(
+        height: 72.h,
+        child: Row(
+          children: [
+            Expanded(
+              child: Neumorphic3DCard(
+                baseColor: AppColors.successGreen,
+                borderRadius: 22.r,
+                onTap: () => _submitAnswer('True'),
+                child: Center(
+                  child: Text(
+                    'TRUE',
+                    style: TextStyle(
+                      fontSize: 20.sp,
+                      fontWeight: FontWeight.w900,
+                      color: Colors.white,
+                      shadows: const [
+                        Shadow(color: Colors.black54, offset: Offset(0, 2), blurRadius: 4),
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ),
-          ),
-        ),
-        SizedBox(width: 14.w),
-        Expanded(
-          child: Neumorphic3DCard(
-            baseColor: AppColors.errorRed,
-            borderRadius: 22.r,
-            onTap: () => _submitAnswer('False'),
-            child: Center(
-              child: Text(
-                'FALSE',
-                style: TextStyle(
-                  fontSize: 20.sp,
-                  fontWeight: FontWeight.w900,
-                  color: Colors.white,
-                  shadows: const [
-                    Shadow(color: Colors.black54, offset: Offset(0, 2), blurRadius: 4),
-                  ],
+            SizedBox(width: 14.w),
+            Expanded(
+              child: Neumorphic3DCard(
+                baseColor: AppColors.errorRed,
+                borderRadius: 22.r,
+                onTap: () => _submitAnswer('False'),
+                child: Center(
+                  child: Text(
+                    'FALSE',
+                    style: TextStyle(
+                      fontSize: 20.sp,
+                      fontWeight: FontWeight.w900,
+                      color: Colors.white,
+                      shadows: const [
+                        Shadow(color: Colors.black54, offset: Offset(0, 2), blurRadius: 4),
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ),
-          ),
+          ],
         ),
-      ],
+      ),
     );
   }
 }
