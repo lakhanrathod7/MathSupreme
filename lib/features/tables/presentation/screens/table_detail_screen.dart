@@ -55,7 +55,7 @@ class TableDetailScreen extends ConsumerWidget {
             tooltip: 'Play Random Quiz for Table $tableNumber',
             icon: Image.asset(
               'assets/gaming_controller.gif',
-              width: 26.r,
+              width: 40.r,
               height: 26.r,
               fit: BoxFit.cover,
               gaplessPlayback: true,

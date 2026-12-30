@@ -286,7 +286,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   title: 'Special Game Modes',
                   trailing: TextButton(
                     onPressed: () => context.push('/games'),
-                    child: Text('Explore 🎮 ➔', style: TextStyle(color: AppColors.primaryBlue, fontWeight: FontWeight.bold, fontSize: 12.sp)),
+                    child: Text('Explore All ➔', style: TextStyle(color: AppColors.primaryBlue, fontWeight: FontWeight.bold, fontSize: 12.sp)),
                   ),
                 ),
                 SizedBox(height: 6.h),
@@ -353,7 +353,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           ),
         ),
       ),
-      floatingActionButton: InkWell(
+      floatingActionButton: GestureDetector(
         onTap: () => context.push('/adventure'),
         child: SizedBox(
           width: 90.r,

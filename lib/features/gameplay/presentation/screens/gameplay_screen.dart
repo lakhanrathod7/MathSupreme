@@ -10,6 +10,7 @@ import '../../../../core/models/math_question.dart';
 import '../../../../core/models/quiz_result.dart';
 import '../../../../core/models/rank_system.dart';
 import '../../../../core/providers/user_provider.dart';
+import '../../../../core/shared_widgets/app_snack_bar.dart';
 import '../../../../core/shared_widgets/math_background.dart';
 import '../../../../core/shared_widgets/neumorphic_3d_card.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -474,24 +475,10 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen> {
                                 if (_typedInput.isNotEmpty) {
                                   _submitAnswer(_typedInput);
                                 } else {
-                                  ScaffoldMessenger.of(context).hideCurrentSnackBar();
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Row(
-                                        children: [
-                                          Icon(Icons.warning_amber_rounded, color: Colors.white, size: 20.r),
-                                          SizedBox(width: 8.w),
-                                          const Text(
-                                            'Please enter a number first!',
-                                            style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white),
-                                          ),
-                                        ],
-                                      ),
-                                      backgroundColor: const Color(0xFFF59E0B),
-                                      duration: const Duration(seconds: 2),
-                                      behavior: SnackBarBehavior.floating,
-                                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
-                                    ),
+                                  AppSnackBar.show(
+                                    context,
+                                    message: 'Please enter a number first!',
+                                    type: SnackBarType.warning,
                                   );
                                 }
                               },

@@ -4,7 +4,6 @@ import '../../features/home/presentation/screens/home_screen.dart';
 import '../../features/tables/presentation/screens/tables_list_screen.dart';
 import '../../features/tables/presentation/screens/table_detail_screen.dart';
 import '../../features/squares/presentation/screens/squares_list_screen.dart';
-import '../../features/squares/presentation/screens/square_detail_screen.dart';
 import '../../features/adventure/presentation/screens/adventure_screen.dart';
 import '../../features/games/presentation/screens/games_screen.dart';
 import '../../features/tricks/presentation/screens/tricks_list_screen.dart';
@@ -71,13 +70,6 @@ class AppRouter {
       GoRoute(
         path: '/squares',
         builder: (context, state) => const SquaresListScreen(),
-      ),
-      GoRoute(
-        path: '/squares/detail',
-        builder: (context, state) {
-          final args = state.extra;
-          return SquareDetailScreen(detailArgs: args);
-        },
       ),
       GoRoute(
         path: '/games',
