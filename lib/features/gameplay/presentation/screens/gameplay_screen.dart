@@ -59,6 +59,8 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen> {
   }
 
   void _initializeGameSetup() {
+    _timer?.cancel();
+
     final args = widget.gameArgs ?? {};
 
     _mode = args['mode'] as String? ?? 'practice';
@@ -86,7 +88,18 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen> {
       tableNumber: tableNum,
     );
 
-    _secondsRemaining = _timeLimitSeconds;
+    setState(() {
+      _currentIndex = 0;
+      _correctCount = 0;
+      _totalTimeTaken = 0;
+      _secondsRemaining = _timeLimitSeconds;
+      _selectedOption = null;
+      _typedInput = '';
+      _isAnswerChecked = false;
+      _isAnswerCorrect = false;
+      _mistakes.clear();
+    });
+
     _startTimer();
   }
 
@@ -176,6 +189,15 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen> {
                               ),
                         ),
                       ],
+                    ),
+                    IconButton(
+                      icon: Icon(Icons.close_rounded, color: AppColors.secondaryText, size: 24.r),
+                      tooltip: 'Close and Next Question',
+                      onPressed: () {
+                        Navigator.pop(context);
+                        _startTimer();
+                        _nextQuestion();
+                      },
                     ),
                   ],
                 ),
@@ -327,178 +349,186 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen> {
     final currentQ = _questions[_currentIndex];
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    return Scaffold(
-      appBar: AppBar(
-        leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios_new_rounded, size: 20.r),
-          onPressed: _pauseGame,
-        ),
-        title: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(Icons.timer_outlined, size: 18.r, color: AppColors.secondaryText),
-            SizedBox(width: 6.w),
-            Text(
-              '${_secondsRemaining}s',
-              style: AppTheme.numericTextStyle.copyWith(
-                fontWeight: FontWeight.bold,
-                fontSize: 16.sp,
-                color: _secondsRemaining < 10 ? AppColors.errorRed : null,
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          IconButton(
-            icon: Icon(
-              _isNumericMode ? Icons.grid_view_rounded : Icons.dialpad_rounded,
-              color: AppColors.primaryBlue,
-              size: 22.r,
-            ),
-            tooltip: 'Switch Input Mode',
-            onPressed: () {
-              setState(() {
-                _isNumericMode = !_isNumericMode;
-                _typedInput = '';
-              });
-            },
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) {
+        if (!didPop) {
+          _pauseGame();
+        }
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          leading: IconButton(
+            icon: Icon(Icons.arrow_back_ios_new_rounded, size: 20.r),
+            onPressed: _pauseGame,
           ),
-          SizedBox(width: 4.w),
-        ],
-      ),
-      body: MathBackground(
-        child: SafeArea(
-          child: Column(
+          title: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              // Top Progress Bar
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(6.r),
-                        child: LinearProgressIndicator(
-                          value: (_currentIndex + 1) / _questions.length,
-                          minHeight: 8.h,
-                          backgroundColor: AppColors.lightBorder,
-                          valueColor: const AlwaysStoppedAnimation<Color>(AppColors.primaryBlue),
-                        ),
-                      ),
-                    ),
-                    SizedBox(width: 12.w),
-                    Text(
-                      '${_currentIndex + 1}/${_questions.length}',
-                      style: AppTheme.numericTextStyle.copyWith(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 13.sp,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              SizedBox(height: 8.h),
-
-              // Center Math Expression Card
-              Expanded(
-                flex: 3,
-                child: Container(
-                  width: double.infinity,
-                  margin: EdgeInsets.symmetric(horizontal: 16.w),
-                  padding: EdgeInsets.all(20.r),
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).cardTheme.color,
-                    borderRadius: BorderRadius.circular(28.r),
-                    border: Border.all(
-                      color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
-                      width: 1.5.w,
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(isDark ? 0.3 : 0.06),
-                        blurRadius: 14.r,
-                        offset: Offset(0, 6.h),
-                      ),
-                    ],
-                  ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Container(
-                        padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 4.h),
-                        decoration: BoxDecoration(
-                          color: AppColors.primaryBlue.withOpacity(0.12),
-                          borderRadius: BorderRadius.circular(12.r),
-                        ),
-                        child: Text(
-                          currentQ.topic.toUpperCase(),
-                          style: TextStyle(
-                            fontSize: 10.5.sp,
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.primaryBlue,
-                            letterSpacing: 1,
-                          ),
-                        ),
-                      ),
-                      SizedBox(height: 16.h),
-                      FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(
-                          currentQ.expression,
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 38.sp,
-                            fontWeight: FontWeight.w900,
-                            color: isDark ? Colors.white : AppColors.darkNavy,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              SizedBox(height: 14.h),
-
-              // Input Section (3D MCQ Options - Sleek 2.1 aspect ratio)
-              Expanded(
-                flex: 4,
-                child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 16.w),
-                  child: currentQ.inputType == QuestionInputType.trueFalse
-                      ? _buildTrueFalseOptions(currentQ)
-                      : (_isNumericMode
-                          ? NumericKeypad(
-                              currentInput: _typedInput,
-                              onKeyPress: (char) {
-                                if (_typedInput.length < 5) {
-                                  setState(() {
-                                    _typedInput += char;
-                                  });
-                                }
-                              },
-                              onDelete: () {
-                                if (_typedInput.isNotEmpty) {
-                                  setState(() {
-                                    _typedInput = _typedInput.substring(0, _typedInput.length - 1);
-                                  });
-                                }
-                              },
-                              onSubmit: () {
-                                if (_typedInput.isNotEmpty) {
-                                  _submitAnswer(_typedInput);
-                                } else {
-                                  AppSnackBar.show(
-                                    context,
-                                    message: 'Please enter a number first!',
-                                    type: SnackBarType.warning,
-                                  );
-                                }
-                              },
-                            )
-                          : _buildMcqOptions(currentQ)),
+              Icon(Icons.timer_outlined, size: 18.r, color: AppColors.secondaryText),
+              SizedBox(width: 6.w),
+              Text(
+                '${_secondsRemaining}s',
+                style: AppTheme.numericTextStyle.copyWith(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 16.sp,
+                  color: _secondsRemaining < 10 ? AppColors.errorRed : null,
                 ),
               ),
             ],
+          ),
+          actions: [
+            IconButton(
+              icon: Icon(
+                _isNumericMode ? Icons.grid_view_rounded : Icons.dialpad_rounded,
+                color: AppColors.primaryBlue,
+                size: 22.r,
+              ),
+              tooltip: 'Switch Input Mode',
+              onPressed: () {
+                setState(() {
+                  _isNumericMode = !_isNumericMode;
+                  _typedInput = '';
+                });
+              },
+            ),
+            SizedBox(width: 4.w),
+          ],
+        ),
+        body: MathBackground(
+          child: SafeArea(
+            child: Column(
+              children: [
+                // Top Progress Bar
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(6.r),
+                          child: LinearProgressIndicator(
+                            value: (_currentIndex + 1) / _questions.length,
+                            minHeight: 8.h,
+                            backgroundColor: AppColors.lightBorder,
+                            valueColor: const AlwaysStoppedAnimation<Color>(AppColors.primaryBlue),
+                          ),
+                        ),
+                      ),
+                      SizedBox(width: 12.w),
+                      Text(
+                        '${_currentIndex + 1}/${_questions.length}',
+                        style: AppTheme.numericTextStyle.copyWith(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 13.sp,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                SizedBox(height: 8.h),
+
+                // Center Math Expression Card
+                Expanded(
+                  flex: 3,
+                  child: Container(
+                    width: double.infinity,
+                    margin: EdgeInsets.symmetric(horizontal: 16.w),
+                    padding: EdgeInsets.all(20.r),
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).cardTheme.color,
+                      borderRadius: BorderRadius.circular(28.r),
+                      border: Border.all(
+                        color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
+                        width: 1.5.w,
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(isDark ? 0.3 : 0.06),
+                          blurRadius: 14.r,
+                          offset: Offset(0, 6.h),
+                        ),
+                      ],
+                    ),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Container(
+                          padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 4.h),
+                          decoration: BoxDecoration(
+                            color: AppColors.primaryBlue.withOpacity(0.12),
+                            borderRadius: BorderRadius.circular(12.r),
+                          ),
+                          child: Text(
+                            currentQ.topic.toUpperCase(),
+                            style: TextStyle(
+                              fontSize: 10.5.sp,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.primaryBlue,
+                              letterSpacing: 1,
+                            ),
+                          ),
+                        ),
+                        SizedBox(height: 16.h),
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            currentQ.expression,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 38.sp,
+                              fontWeight: FontWeight.w900,
+                              color: isDark ? Colors.white : AppColors.darkNavy,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                SizedBox(height: 14.h),
+
+                // Input Section (3D MCQ Options - Sleek 2.1 aspect ratio)
+                Expanded(
+                  flex: 4,
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 16.w),
+                    child: currentQ.inputType == QuestionInputType.trueFalse
+                        ? _buildTrueFalseOptions(currentQ)
+                        : (_isNumericMode
+                            ? NumericKeypad(
+                                currentInput: _typedInput,
+                                onKeyPress: (char) {
+                                  if (_typedInput.length < 5) {
+                                    setState(() {
+                                      _typedInput += char;
+                                    });
+                                  }
+                                },
+                                onDelete: () {
+                                  if (_typedInput.isNotEmpty) {
+                                    setState(() {
+                                      _typedInput = _typedInput.substring(0, _typedInput.length - 1);
+                                    });
+                                  }
+                                },
+                                onSubmit: () {
+                                  if (_typedInput.isNotEmpty) {
+                                    _submitAnswer(_typedInput);
+                                  } else {
+                                    AppSnackBar.show(
+                                      context,
+                                      message: 'Please enter a number first!',
+                                      type: SnackBarType.warning,
+                                    );
+                                  }
+                                },
+                              )
+                            : _buildMcqOptions(currentQ)),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
